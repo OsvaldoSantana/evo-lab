@@ -1,0 +1,18 @@
+[
+  {"actor_id":"A01","action":{"type":"INSPECT","item_id":"X1"}},
+  {"actor_id":"A02","action":{"type":"INSPECT","item_id":"Y1"}},
+  {"actor_id":"A03","action":{"type":"INSPECT","item_id":"X2"}},
+  {"actor_id":"A04","action":{"type":"WAIT"}},
+  {"actor_id":"A01","action":{"type":"PICK","item_id":"X1"}},
+  {"actor_id":"A02","action":{"type":"PICK","item_id":"Y1"}},
+  {"actor_id":"A03","action":{"type":"PICK","item_id":"X2"}},
+  {"actor_id":"A04","action":{"type":"MOVE","x":1,"y":0}},
+  {"actor_id":"A01","action":{"type":"MOVE","x":1,"y":0}},
+  {"actor_id":"A02","action":{"type":"MOVE","x":1,"y":0}},
+  {"actor_id":"A03","action":{"type":"MOVE","x":1,"y":0}},
+  {"actor_id":"A04","action":{"type":"WAIT"}},
+  {"actor_id":"A01","action":{"type":"DROP","item_id":"X1"}},
+  {"actor_id":"A02","action":{"type":"DROP","item_id":"Y1"}},
+  {"actor_id":"A03","action":{"type":"DROP","item_id":"X2"}},
+  {"actor_id":"A04","action":{"type":"DELIVER","task_id":"T01","item_ids":["Y1","X2","X1"]}}
+]
