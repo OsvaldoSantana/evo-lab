@@ -1,2 +1,5 @@
 # Status — R01-pre, 23/12/2026
 Infraestrutura local, kernel, oráculo, scheduler, CLI e ledger construídos. Testes de autor e QA em sessões independentes; Claude Code/OpenCode não estavam instalados, não os contamos como participantes. Frentes com arquivos separados no mesmo workspace, não worktrees independentes. Revisão do scheduler encontrou dois defeitos na validação de replay, corrigidos e retestados. Commit candidato sujeito à execução de `scripts/verify.py --profile release` em checkout limpo. Dependências gratuitas travadas no uv.lock. Nenhum modelo/API, GitHub remoto ou workflow hospedado iniciado nesta etapa. Não declarar G01 completo: pausa/retomada ao vivo e outros limites permanecem. Ver relatório de aceite e evidências finais.
+
+## Inspeção em clone limpo
+Commit d27d70a: gate release aprovado, 34 testes, 30.112 subtestes, cobertura de ramos 89/90 e 12/12 mutantes críticos detectados. Registro detalhado: evidence/gates/ACCEPTANCE_R01_PRE.md. G01 integral pendente (AT-05 parcial); não iniciar LLM até resolver. GitHub remoto não criado, sessão requer login. Nenhum gasto de API/CI. 
