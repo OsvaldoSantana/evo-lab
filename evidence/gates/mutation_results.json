@@ -1,0 +1,172 @@
+{
+  "schema": "EVO-P0-manual-mutation/1",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "command": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_reference.py"
+  ],
+  "method": "Temporary copies isolated from original kernel; exactly one targeted substitution per mutant; baseline must pass.",
+  "scope": "12 selected critical mutations, not exhaustive mutmut score",
+  "source_files_sha256": {
+    "src/evo/domain.py": "63a05fed1ef674e82c9575af7ae04cf24ec6e7adfb94f08831a67bd8f7b026ef",
+    "tests/test_reference.py": "46da67b8578f71ec49d42d072c25b8f38cda69ad91a3f2da2d71114b8a721cad",
+    "tests/reference_oracle.py": "adff01b736cd20a2ec1466bc6c20e3d51eb6c826bf4059fcc8f8617f58dc3a0a",
+    "fixtures/p0.json": "77eca413fefdc0995e7dc4943290a0c5dff8f415286ee3e8745636e77ace6bb2",
+    "fixtures/p0_solution.json": "5b0960a4c5fd722a2d58d83f75a0897b91a3ffabf06f45c5f68f686ea820141d"
+  },
+  "baseline": {
+    "id": "BASELINE",
+    "status": "PASS",
+    "returncode": 0,
+    "tests_executed": 8,
+    "detected_by_first_test": null,
+    "failure_subcases": 0,
+    "summary": "OK",
+    "diff": "",
+    "mutant_source_sha256": "63a05fed1ef674e82c9575af7ae04cf24ec6e7adfb94f08831a67bd8f7b026ef"
+  },
+  "mutants": [
+    {
+      "id": "M01_WIDTH_BOUNDARY",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "FAIL: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=6, step=13, actor='A04', action={'type': 'MOVE', 'x': 4, 'y': 2})",
+      "failure_subcases": 16,
+      "summary": "FAILED (failures=16)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -44,7 +44,7 @@\n         and len(value) == 2\n         and _integer(value[0])\n         and _integer(value[1])\n-        and 0 <= value[0] < width\n+        and 0 <= value[0] <= width\n         and 0 <= value[1] < height\n     )\n ",
+      "mutant_source_sha256": "f84d4e20c1499c5b6f8fb2d3867dcc95188061f2459fb516a43741c0409b4b24"
+    },
+    {
+      "id": "M02_DIAGONAL",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "FAIL: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=23, step=4, actor='A03', action={'type': 'MOVE', 'x': 1, 'y': 1})",
+      "failure_subcases": 14,
+      "summary": "FAILED (failures=14)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -267,7 +267,7 @@\n         destination = [action[\"x\"], action[\"y\"]]\n         if not _position(destination, state[\"width\"], state[\"height\"]):\n             return \"OUT_OF_BOUNDS\"\n-        if sum(abs(a - b) for a, b in zip(position, destination)) != 1:\n+        if sum(abs(a - b) for a, b in zip(position, destination)) not in (1, 2):\n             return \"NOT_ADJACENT\"\n         state[\"actors\"][actor_id] = destination\n         return \"OK\"",
+      "mutant_source_sha256": "c3750a7be502fcfb9f9b353937050d2fd99183bfdc48162a853bb6230f2017e7"
+    },
+    {
+      "id": "M03_PICK_CAPACITY",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "ERROR: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=13, step=8, actor='A03', action={'type': 'PICK', 'item_id': 'Y1'})",
+      "failure_subcases": 27,
+      "summary": "FAILED (errors=27)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -287,7 +287,7 @@\n     if kind == \"PICK\":\n         if not _ground_at(item, position):\n             return \"NOT_AVAILABLE\"\n-        if _carrying(state, actor_id) >= state[\"capacity\"]:\n+        if False:\n             return \"CAPACITY\"\n         item.update(holder=actor_id, position=None)\n         return \"OK\"",
+      "mutant_source_sha256": "14818afcdbe89f6cf8c35b1ac84262be4901622908102d94455c524f25178c15"
+    },
+    {
+      "id": "M04_HANDOFF_CAPACITY",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "ERROR: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=81, step=20, actor='A03', action={'type': 'HANDOFF', 'item_id': 'X1', 'recipient_id': 'A04'})",
+      "failure_subcases": 2,
+      "summary": "FAILED (errors=2)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -303,7 +303,7 @@\n         return \"UNKNOWN_RECIPIENT\"\n     if recipient == actor_id or state[\"actors\"][recipient] != position:\n         return \"NOT_AVAILABLE\"\n-    if _carrying(state, recipient) >= state[\"capacity\"]:\n+    if False:\n         return \"CAPACITY\"\n     item[\"holder\"] = recipient\n     return \"OK\"",
+      "mutant_source_sha256": "ce292cd1b46470dd6b4890c3f526ad37de10e497de651f8b2b5051c675c4dce6"
+    },
+    {
+      "id": "M05_RECIPE",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "ERROR: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=55, step=17, actor='A04', action={'type': 'DELIVER', 'task_id': 'T02', 'item_ids': ['X2', 'Y1', 'X1']})",
+      "failure_subcases": 3,
+      "summary": "FAILED (errors=3)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -248,7 +248,7 @@\n         return \"UNKNOWN_ITEM\"\n     if not all(_ground_at(item, position) and item[\"inspected\"] for item in selected):\n         return \"NOT_AVAILABLE\"\n-    if Counter(item[\"category\"] for item in selected) != task[\"recipe\"]:\n+    if False:\n         return \"WRONG_RECIPE\"\n \n     for item in selected:",
+      "mutant_source_sha256": "12244e59706e2679865bb2676234ac597a4c6391bdc6185f03b82a5d0e54454a"
+    },
+    {
+      "id": "M06_INSPECTION",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "ERROR: test_deliver_atomic_and_multi_task_score (test_reference.ReferenceTests.test_deliver_atomic_and_multi_task_score)",
+      "failure_subcases": 4,
+      "summary": "FAILED (errors=4)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -246,7 +246,7 @@\n     selected = [state[\"items\"].get(item_id) for item_id in identifiers]\n     if any(item is None for item in selected):\n         return \"UNKNOWN_ITEM\"\n-    if not all(_ground_at(item, position) and item[\"inspected\"] for item in selected):\n+    if not all(_ground_at(item, position) for item in selected):\n         return \"NOT_AVAILABLE\"\n     if Counter(item[\"category\"] for item in selected) != task[\"recipe\"]:\n         return \"WRONG_RECIPE\"",
+      "mutant_source_sha256": "ad01f847098fb61920f92a1210d48c4687908128c6978236f3f731dff0491d60"
+    },
+    {
+      "id": "M07_SCORE",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "ERROR: test_deliver_atomic_and_multi_task_score (test_reference.ReferenceTests.test_deliver_atomic_and_multi_task_score)",
+      "failure_subcases": 313,
+      "summary": "FAILED (failures=285, errors=28)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -254,7 +254,7 @@\n     for item in selected:\n         item.update(delivered=True, holder=None, position=None)\n     task[\"delivered_ids\"] = sorted(identifiers)\n-    state[\"score\"] = sum(bool(task[\"delivered_ids\"]) for task in state[\"tasks\"].values())\n+    state[\"score\"] = 0\n     return \"OK\"\n \n ",
+      "mutant_source_sha256": "b9aa6ba7137fcf3b56c5cced7915d63af0076c7f24886817f9cb8a4be4c50adf"
+    },
+    {
+      "id": "M08_CUSTODY",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "ERROR: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=10, step=27, actor='A01', action={'type': 'HANDOFF', 'item_id': 'X2', 'recipient_id': 'A02'})",
+      "failure_subcases": 403,
+      "summary": "FAILED (failures=344, errors=59)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -292,7 +292,7 @@\n         item.update(holder=actor_id, position=None)\n         return \"OK\"\n \n-    if item[\"holder\"] != actor_id:\n+    if False:\n         return \"NOT_HELD\"\n     if kind == \"DROP\":\n         item.update(holder=None, position=position.copy())",
+      "mutant_source_sha256": "72c22b39917e5389677e359add445421d62eae47b4392770f640519bfd8bc549"
+    },
+    {
+      "id": "M09_ALIAS",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "FAIL: test_deliver_atomic_and_multi_task_score (test_reference.ReferenceTests.test_deliver_atomic_and_multi_task_score)",
+      "failure_subcases": 3001,
+      "summary": "FAILED (failures=3001)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -312,7 +312,7 @@\n def step(state: dict, actor_id: str, action: dict) -> tuple[dict, dict]:\n     \"\"\"Return a new validated snapshot and outcome, even for invalid actions.\"\"\"\n     validate_state(state)\n-    snapshot = deepcopy(state)\n+    snapshot = state\n     kind = _schema_type(action)\n     if not _identifier(actor_id) or actor_id not in state[\"actors\"]:\n         return snapshot, _event(kind, \"UNKNOWN_ACTOR\")",
+      "mutant_source_sha256": "55dcf177569754b4c6442b9d4d8daa4f26479180161260ba90ad3ff2f178d92a"
+    },
+    {
+      "id": "M10_DESTINATION",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "FAIL: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=15, step=16, actor='A01', action={'type': 'DELIVER', 'task_id': 'T01', 'item_ids': ['X1']})",
+      "failure_subcases": 1,
+      "summary": "FAILED (failures=1)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -240,7 +240,7 @@\n         return \"UNKNOWN_TASK\"\n     if task[\"delivered_ids\"]:\n         return \"ALREADY_DELIVERED\"\n-    if position != task[\"destination\"]:\n+    if False:\n         return \"WRONG_DESTINATION\"\n     identifiers = action[\"item_ids\"]\n     selected = [state[\"items\"].get(item_id) for item_id in identifiers]",
+      "mutant_source_sha256": "dc0ec125c91ae1e818731e08a246f56e45d7e65cd013464ef6de20ca22e016d1"
+    },
+    {
+      "id": "M11_INSPECT_IDEMPOTENT",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "FAIL: test_differential_200_sequences_30_steps (test_reference.ReferenceTests.test_differential_200_sequences_30_steps) (seed=6, step=17, actor='A03', action={'type': 'INSPECT', 'item_id': 'Y1'})",
+      "failure_subcases": 37,
+      "summary": "FAILED (failures=37)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -282,7 +282,7 @@\n     if kind == \"INSPECT\":\n         if not (_ground_at(item, position) or item[\"holder\"] == actor_id):\n             return \"NOT_AVAILABLE\"\n-        item[\"inspected\"] = True\n+        item[\"inspected\"] = not item[\"inspected\"]\n         return \"OK\"\n     if kind == \"PICK\":\n         if not _ground_at(item, position):",
+      "mutant_source_sha256": "683994db73b003587e95922b35793d669ec1ba18366a80534ee24796f8d6dd35"
+    },
+    {
+      "id": "M12_SCORE_VALIDATION",
+      "status": "DETECTED",
+      "returncode": 1,
+      "tests_executed": 8,
+      "detected_by_first_test": "FAIL: test_state_corruption_rejected (test_reference.ReferenceTests.test_state_corruption_rejected) (snapshot={'width': 3, 'height': 2, 'capacity': 2, 'actors': {'A01': [0, 0], 'A02': [0, 0], 'A03': [0, 0], 'A04': [0, 0]}, 'items': {'X1': {'category': 'X', 'position': [0, 0], 'holder': None, 'inspected': False, 'delivered': False}, 'X2': {'category': 'X', 'position': [0, 0], 'holder': None, 'inspected': False, 'delivered': False}, 'Y1': {'category': 'Y', 'position': [0, 0], 'holder': None, 'inspected': False, 'delivered': False}}, 'tasks': {'T01': {'destination': [1, 0], 'recipe': {'X': 2, 'Y': 1}, 'delivered_ids': []}}, 'score': 1})",
+      "failure_subcases": 1,
+      "summary": "FAILED (failures=1)",
+      "diff": "--- domain.py\n+++ mutant/domain.py\n@@ -197,7 +197,7 @@\n             claimed_items.update(identifiers)\n             completed += 1\n     _require(claimed_items == delivered_items, \"Unclaimed delivered items\")\n-    _require(state[\"score\"] == completed, \"Score differs from completed tasks\")\n+    pass\n \n \n def _schema_type(action: Any) -> str:",
+      "mutant_source_sha256": "1d71ef2e138e8d1183c2af45922104a95fc967ba12915d2d9b4f765f2b7d7749"
+    }
+  ],
+  "expected_mutants": 12,
+  "detected_count": 12,
+  "source_unchanged": true,
+  "all_selected_detected": true
+}

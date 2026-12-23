@@ -1,0 +1,439 @@
+{
+  "scenario": {
+    "width": 3,
+    "height": 2,
+    "capacity": 2,
+    "actors": {
+      "A01": [
+        0,
+        0
+      ],
+      "A02": [
+        0,
+        0
+      ],
+      "A03": [
+        0,
+        0
+      ],
+      "A04": [
+        0,
+        0
+      ]
+    },
+    "items": {
+      "X1": {
+        "category": "X",
+        "position": [
+          0,
+          0
+        ]
+      },
+      "X2": {
+        "category": "X",
+        "position": [
+          0,
+          0
+        ]
+      },
+      "Y1": {
+        "category": "Y",
+        "position": [
+          0,
+          0
+        ]
+      }
+    },
+    "tasks": {
+      "T01": {
+        "destination": [
+          1,
+          0
+        ],
+        "recipe": {
+          "X": 2,
+          "Y": 1
+        }
+      }
+    }
+  },
+  "seed": 42,
+  "max_rounds": 12,
+  "stop_after": null,
+  "events": [
+    {
+      "seq": 1,
+      "round": 1,
+      "actor_id": "A03",
+      "action": {
+        "type": "INSPECT",
+        "item_id": "Y1"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "INSPECT"
+      },
+      "previous_hash": "1a2966d5e583e3af85c05fd99e9413a0d022eae560ac7b9535beaab03d4d6e1d",
+      "state_hash": "0d89edc49f2c36bc61256ea417552601f770817ca29a8590d8279937047a9f0c"
+    },
+    {
+      "seq": 2,
+      "round": 1,
+      "actor_id": "A02",
+      "action": {
+        "type": "INSPECT",
+        "item_id": "X2"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "INSPECT"
+      },
+      "previous_hash": "0d89edc49f2c36bc61256ea417552601f770817ca29a8590d8279937047a9f0c",
+      "state_hash": "86c9b3434f6e469ef93c286807ff75fefdacb76c14c80eb3cabeeafbc631a1af"
+    },
+    {
+      "seq": 3,
+      "round": 1,
+      "actor_id": "A04",
+      "action": {
+        "type": "MOVE",
+        "x": 1,
+        "y": 0
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "MOVE"
+      },
+      "previous_hash": "86c9b3434f6e469ef93c286807ff75fefdacb76c14c80eb3cabeeafbc631a1af",
+      "state_hash": "58c1009c2e46e437e38c96ce2a7ff5a5e8aebe8f089bfa5a6b83bbe8def3bc86"
+    },
+    {
+      "seq": 4,
+      "round": 1,
+      "actor_id": "A01",
+      "action": {
+        "type": "INSPECT",
+        "item_id": "X1"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "INSPECT"
+      },
+      "previous_hash": "58c1009c2e46e437e38c96ce2a7ff5a5e8aebe8f089bfa5a6b83bbe8def3bc86",
+      "state_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25"
+    },
+    {
+      "seq": 5,
+      "round": 2,
+      "actor_id": "A04",
+      "action": {
+        "type": "WAIT"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "WAIT"
+      },
+      "previous_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25",
+      "state_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25"
+    },
+    {
+      "seq": 6,
+      "round": 2,
+      "actor_id": "A03",
+      "action": {
+        "type": "PICK",
+        "item_id": "Y1"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "PICK"
+      },
+      "previous_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25",
+      "state_hash": "61ea605963bd27582291d9b85e1fa256f226e514d5470216138ea06e251b50ab"
+    },
+    {
+      "seq": 7,
+      "round": 2,
+      "actor_id": "A01",
+      "action": {
+        "type": "PICK",
+        "item_id": "X1"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "PICK"
+      },
+      "previous_hash": "61ea605963bd27582291d9b85e1fa256f226e514d5470216138ea06e251b50ab",
+      "state_hash": "22ab734ed2b11f10dac039f5af7e2232916ba482bfcb616486248ccf6e4fa93f"
+    },
+    {
+      "seq": 8,
+      "round": 2,
+      "actor_id": "A02",
+      "action": {
+        "type": "PICK",
+        "item_id": "X2"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "PICK"
+      },
+      "previous_hash": "22ab734ed2b11f10dac039f5af7e2232916ba482bfcb616486248ccf6e4fa93f",
+      "state_hash": "eb7e72787d395ccb5fa4ea5bef3226898e2fa8c9e47b536e5b3cab4225beeb9f"
+    },
+    {
+      "seq": 9,
+      "round": 3,
+      "actor_id": "A02",
+      "action": {
+        "type": "MOVE",
+        "x": 1,
+        "y": 0
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "MOVE"
+      },
+      "previous_hash": "eb7e72787d395ccb5fa4ea5bef3226898e2fa8c9e47b536e5b3cab4225beeb9f",
+      "state_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3"
+    },
+    {
+      "seq": 10,
+      "round": 3,
+      "actor_id": "A04",
+      "action": {
+        "type": "WAIT"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "WAIT"
+      },
+      "previous_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3",
+      "state_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3"
+    },
+    {
+      "seq": 11,
+      "round": 3,
+      "actor_id": "A03",
+      "action": {
+        "type": "MOVE",
+        "x": 1,
+        "y": 0
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "MOVE"
+      },
+      "previous_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3",
+      "state_hash": "4ef1aae31d1f4fad28181efcae7faa406f4cfeba131f4984943fb8bb8a4ca96e"
+    },
+    {
+      "seq": 12,
+      "round": 3,
+      "actor_id": "A01",
+      "action": {
+        "type": "MOVE",
+        "x": 1,
+        "y": 0
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "MOVE"
+      },
+      "previous_hash": "4ef1aae31d1f4fad28181efcae7faa406f4cfeba131f4984943fb8bb8a4ca96e",
+      "state_hash": "d5fa32d92a4b266229173928f88941da0c3fd63f00c1517d61544653ed5d92b9"
+    },
+    {
+      "seq": 13,
+      "round": 4,
+      "actor_id": "A02",
+      "action": {
+        "type": "DROP",
+        "item_id": "X2"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "DROP"
+      },
+      "previous_hash": "d5fa32d92a4b266229173928f88941da0c3fd63f00c1517d61544653ed5d92b9",
+      "state_hash": "2aa8e77035a03e54e33ea151039f5eacec111f11d738e1cbde444aa5e336c535"
+    },
+    {
+      "seq": 14,
+      "round": 4,
+      "actor_id": "A03",
+      "action": {
+        "type": "DROP",
+        "item_id": "Y1"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "DROP"
+      },
+      "previous_hash": "2aa8e77035a03e54e33ea151039f5eacec111f11d738e1cbde444aa5e336c535",
+      "state_hash": "8c83d7ec10da5e79f96d62a3b746cfc2a46a25b45bc575192d60b1072f1c94dc"
+    },
+    {
+      "seq": 15,
+      "round": 4,
+      "actor_id": "A01",
+      "action": {
+        "type": "DROP",
+        "item_id": "X1"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "DROP"
+      },
+      "previous_hash": "8c83d7ec10da5e79f96d62a3b746cfc2a46a25b45bc575192d60b1072f1c94dc",
+      "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+    },
+    {
+      "seq": 16,
+      "round": 4,
+      "actor_id": "A04",
+      "action": {
+        "type": "WAIT"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "WAIT"
+      },
+      "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+      "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+    },
+    {
+      "seq": 17,
+      "round": 5,
+      "actor_id": "A02",
+      "action": {
+        "type": "WAIT"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "WAIT"
+      },
+      "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+      "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+    },
+    {
+      "seq": 18,
+      "round": 5,
+      "actor_id": "A03",
+      "action": {
+        "type": "WAIT"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "WAIT"
+      },
+      "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+      "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+    },
+    {
+      "seq": 19,
+      "round": 5,
+      "actor_id": "A04",
+      "action": {
+        "type": "DELIVER",
+        "task_id": "T01",
+        "item_ids": [
+          "X1",
+          "X2",
+          "Y1"
+        ]
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "DELIVER"
+      },
+      "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+      "state_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d"
+    }
+  ],
+  "final_state": {
+    "width": 3,
+    "height": 2,
+    "capacity": 2,
+    "actors": {
+      "A01": [
+        1,
+        0
+      ],
+      "A02": [
+        1,
+        0
+      ],
+      "A03": [
+        1,
+        0
+      ],
+      "A04": [
+        1,
+        0
+      ]
+    },
+    "items": {
+      "X1": {
+        "category": "X",
+        "position": null,
+        "holder": null,
+        "inspected": true,
+        "delivered": true
+      },
+      "X2": {
+        "category": "X",
+        "position": null,
+        "holder": null,
+        "inspected": true,
+        "delivered": true
+      },
+      "Y1": {
+        "category": "Y",
+        "position": null,
+        "holder": null,
+        "inspected": true,
+        "delivered": true
+      }
+    },
+    "tasks": {
+      "T01": {
+        "destination": [
+          1,
+          0
+        ],
+        "recipe": {
+          "X": 2,
+          "Y": 1
+        },
+        "delivered_ids": [
+          "X1",
+          "X2",
+          "Y1"
+        ]
+      }
+    },
+    "score": 1
+  },
+  "final_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d",
+  "stop_reason": "complete"
+}
