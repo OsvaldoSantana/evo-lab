@@ -50,7 +50,8 @@ uv run --locked python scripts/verify_windows.py --output evidence/windows
 ### Medições complementares
 ```sh
 # Linux: mutation score em cópia descartável (mutmut não entra no uv.lock)
-uv run --locked --with mutmut==3.10.0 python scripts/measure_mutation.py --output <pasta>
+# Execução longa: ao sair com código 3, repita o mesmo comando para continuar
+uv run --locked --with mutmut==3.10.0 python scripts/measure_mutation.py --output <pasta> --work <pasta-descartável>
 # Dependências (consulta base externa com nomes e versões) e segredos (árvore e histórico)
 uv run --locked python scripts/scan_g01.py --output <pasta>
 # Desempenho contra a base, na mesma máquina
