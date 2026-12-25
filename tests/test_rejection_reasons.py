@@ -16,7 +16,7 @@ from evo.domain import initial_state
 from evo.ledger import Ledger
 from evo.manifest import check_export, parse_export
 from evo.scheduler import _opportunity, _schedule, replay, run_scripted
-from test_control import P, S, ControlCase, reseal, tamper
+from test_control import P, S, ControlCase, canonical, reseal, tamper
 from test_export import ExportCase, resealed
 from test_ledger import event_for
 
@@ -218,6 +218,14 @@ class Persisted(ControlCase):
                 if sealed:
                     reseal(self.db)
                 self.assertRefused(message, self.open().status, "r")
+
+    def test_more_confirmed_events_than_the_manifest_allows(self) -> None:
+        self.paused_at(6)
+        manifest = canonical({"max_rounds": 1, "plans": P, "seed": 42})  # four turns only
+        tamper(self.db, "UPDATE controls SET manifest=?", manifest)
+        reseal(self.db)
+        message = "More events than the run manifest allows"
+        self.assertRefused(message, self.open().status, "r")
 
     def test_run_without_a_control_record(self) -> None:
         self.begin()
