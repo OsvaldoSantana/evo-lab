@@ -518,6 +518,15 @@ class ProcessFailure(ControlCase):
         self.assertEqual(self.open().status("r")["position"], 2)
         self.recover_and_compare()
 
+    def test_operator_interrupt_is_a_clean_process_loss(self) -> None:
+        runner = self.spawn("start", self.db, "r", "--step")
+        self.assertEqual(json.loads(runner.stdout.readline()), {"awaiting": 1})
+        runner.send_signal(signal.SIGINT)
+        _, error = runner.communicate(timeout=60)
+        self.assertEqual(runner.returncode, 2, error)
+        self.assertNotIn("Traceback", error)
+        self.recover_and_compare()
+
 
 class Validation(ControlCase):
     """G01-C06."""
@@ -672,6 +681,13 @@ class Validation(ControlCase):
         text = self.dir / "text.db"
         text.write_text("not a database, just an unrelated file of the operator" * 40)
         self.assertEqual(self.cli("status", text, "r").returncode, 2)
+
+    def test_unreadable_plan_is_a_clean_error(self) -> None:
+        deep = self.dir / "deep.json"
+        deep.write_text("[" * 200_000 + "]" * 200_000)
+        result = self.cli("start", self.db, "r", "--plans", deep)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_paused_prefix_is_not_a_final_run(self) -> None:
         paused = self.paused_at(6)

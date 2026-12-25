@@ -62,6 +62,16 @@ def _wait_for_operator(seq: int) -> None:
 
 
 def execute(args: argparse.Namespace) -> None:
+    """Run one command; every failure reaches the CLI as an ordinary error."""
+    try:
+        _execute(args)
+    except KeyboardInterrupt as exc:
+        raise ValueError("interrupted; use status to see what was confirmed") from exc
+    except RecursionError as exc:
+        raise ValueError("input JSON is nested too deeply") from exc
+
+
+def _execute(args: argparse.Namespace) -> None:
     run_id = args.run_id
     with Controller(args.database, create=args.action == "start") as controller:
         if args.action in ("start", "resume"):
