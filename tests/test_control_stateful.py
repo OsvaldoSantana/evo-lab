@@ -2,13 +2,13 @@
 
 import json
 from pathlib import Path
-import tempfile
 
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, precondition, rule
 
 from evo.control import Controller
 from evo.scheduler import run_scripted
+from open_files import GuardedFolder
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO = json.loads((ROOT / "fixtures/p0.json").read_text())
@@ -20,8 +20,8 @@ class ControlMachine(RuleBasedStateMachine):
 
     def __init__(self):
         super().__init__()
-        self.temp = tempfile.TemporaryDirectory()
-        self.path = Path(self.temp.name) / "lab.db"
+        self.folder = GuardedFolder()
+        self.path = self.folder.path / "lab.db"
         self.controller = Controller(self.path, create=True)
         self.status, self.epoch, self.position = "running", 1, 0
 
@@ -88,7 +88,7 @@ class ControlMachine(RuleBasedStateMachine):
 
     def teardown(self):
         self.controller.close()
-        self.temp.cleanup()
+        self.folder.close()
 
 
 TestControlMachine = ControlMachine.TestCase

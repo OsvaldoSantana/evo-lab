@@ -13,7 +13,6 @@ import signal
 import sqlite3
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import unittest
@@ -23,6 +22,7 @@ from evo.control import Controller
 from evo.domain import step
 from evo.ledger import Ledger
 from evo.scheduler import replay, run_scripted
+from open_files import guarded_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 S = json.loads((ROOT / "fixtures/p0.json").read_text())
@@ -85,9 +85,7 @@ def reseal(path: Path) -> None:
 
 class ControlCase(unittest.TestCase):
     def setUp(self) -> None:
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.dir = Path(temp.name)
+        self.dir = guarded_folder(self)
         self.db = self.dir / "lab.db"
 
     def open(self, **kwargs) -> Controller:
@@ -658,13 +656,15 @@ class Validation(ControlCase):
             event = json.loads(db.execute("SELECT event FROM events").fetchone()[0])
         event["action"]["ms"] = True
         tamper(self.db, "UPDATE events SET event=?", canonical(event))
-        Ledger(self.db).load("r")  # the P0 ledger alone cannot see it
+        with Ledger(self.db) as ledger:
+            ledger.load("r")  # the P0 ledger alone cannot see it
         self.assertRejected()
 
     def test_deleted_final_event_without_material_effect(self) -> None:
         self.paused_at(3, plans={})
         tamper(self.db, "DELETE FROM events WHERE seq=?", 3)
-        self.assertEqual(len(Ledger(self.db).load("r")["events"]), 2)
+        with Ledger(self.db) as ledger:
+            self.assertEqual(len(ledger.load("r")["events"]), 2)
         self.assertRejected()
 
     def test_corrupted_event_and_snapshot(self) -> None:
