@@ -1,0 +1,105 @@
+{
+  "profile": "release",
+  "commit": "b6c6b1f4e94a6488c3576bb38112eb989062c6c5",
+  "tracked_changes_before_evidence": "",
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "qa_sequences": 1000,
+  "steps_per_sequence": 30,
+  "lock_sha256": "8a1951caf9572e1a06e0394a7d706685823fdfd12e00a07b645061dcdcdb9cd2",
+  "checks": [
+    {
+      "name": "lint",
+      "command": [
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/clone-release/.venv/bin/python3",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "exit_code": 0,
+      "seconds": 0.038,
+      "log": "lint.log"
+    },
+    {
+      "name": "format",
+      "command": [
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/clone-release/.venv/bin/python3",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "exit_code": 0,
+      "seconds": 0.038,
+      "log": "format.log"
+    },
+    {
+      "name": "typing",
+      "command": [
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/clone-release/.venv/bin/python3",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "exit_code": 0,
+      "seconds": 1.158,
+      "log": "typing.log"
+    },
+    {
+      "name": "tests",
+      "command": [
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/clone-release/.venv/bin/python3",
+        "-m",
+        "coverage",
+        "run",
+        "--branch",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/out-release/tests.xml"
+      ],
+      "exit_code": 0,
+      "seconds": 104.255,
+      "log": "tests.log"
+    },
+    {
+      "name": "coverage_json",
+      "command": [
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/clone-release/.venv/bin/python3",
+        "-m",
+        "coverage",
+        "json",
+        "-o",
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/out-release/coverage.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.204,
+      "log": "coverage_json.log"
+    },
+    {
+      "name": "kernel_branch_threshold",
+      "exit_code": 0,
+      "value": 100.0,
+      "minimum": 90
+    },
+    {
+      "name": "selected_mutations",
+      "command": [
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/clone-release/.venv/bin/python3",
+        "scripts/check_mutations.py",
+        "--output",
+        "/tmp/claude-0/s/015547442615/scratchpad/gates-b6c6b1f/out-release/mutation_results.json"
+      ],
+      "exit_code": 0,
+      "seconds": 9.419,
+      "log": "selected_mutations.log"
+    }
+  ],
+  "passed": true,
+  "scope": "P0 scripted only; live pause/resume, LLM isolation and scientific benchmarks not homologated"
+}

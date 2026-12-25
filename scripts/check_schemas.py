@@ -22,13 +22,13 @@ from typing import Any, Callable
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from evo.domain import initial_state, step, validate_state
+from evo.manifest import bind, check_export
+from evo.scheduler import replay, run_scripted
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from evo.domain import initial_state, step, validate_state  # noqa: E402
-from evo.manifest import bind, check_export  # noqa: E402
-from evo.scheduler import replay, run_scripted  # noqa: E402
-
 PREFIX = "urn:evo:schema:v1:"
 KINDS = ("action", "scenario", "state", "result", "event", "run", "control-export")
 CATEGORIES = ("valid", "invalid_schema", "invalid_engine")

@@ -58,8 +58,20 @@ uv run --locked python scripts/scan_g01.py --output <pasta>
 uv run --locked python scripts/bench_g01.py --output <pasta>
 ```
 
+## Contratos, matriz e documentos de desenvolvimento
+- Contratos em prosa: `contracts/P0.md`, `contracts/RUNNER.md`, `contracts/CONTROL_G01.md`. O motor e a prosa são a autoridade.
+- JSON Schema v1 em `contracts/schemas/v1/`, com exemplos válidos e inválidos em `contracts/examples/`; o que cada um cobre está em `docs/adr/ADR-003-baseline-contratos.md`.
+- Matriz requisito, teste e evidência: `docs/traceability.csv`.
+- Inventário, ambientes, dependências, ferramentas e decisões: `docs/development/`.
+
+Os schemas não entram em `verify.py`; confira-os à parte (`jsonschema` não é dependência do projeto):
+
+```sh
+uv run --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
+```
+
 ## Qualidade
 `contracts/P0.md`, `contracts/RUNNER.md`, `AGENTS.md`, `docs/sources.md`. O QA independente usa oráculo separado, 200 sequências × 30 passos no perfil integration, 1.000 × 30 no release, Hypothesis stateful, testes transacionais e 12 mutações críticas manuais descartáveis. Os gates não calculam mutation score; a medição ampla é feita à parte por `scripts/measure_mutation.py` e registrada por SHA em `evidence/gates/G01/`. A comparação em processos com PYTHONHASHSEED diferente deve gerar export idêntico. A última evidência ficará em `evidence/`.
 
 ## Limites
-O P0 não demonstra emergência, inteligência coletiva ou transferência. Não há LLM, memória, comunicação, interface gráfica ou experimentos com populações reais. `demo` oferece parada por limite/cancelamento programado; pausa, retomada e cancelamento pelo operador existem em `control`, com homologação de G01 pendente. SQLite local verifica integridade por replay; hashes não autenticam alterações coerentes de todo o histórico. Validação em Windows real e concorrência multiprocesso não realizadas. O ledger revalida histórico em cada append; adequado ao pequeno P0, custo acumulado quadrático ainda não otimizado.
+O P0 não demonstra emergência, inteligência coletiva ou transferência. Não há LLM, memória, comunicação, interface gráfica ou experimentos com populações reais. `demo` oferece parada por limite/cancelamento programado; pausa, retomada e cancelamento pelo operador existem em `control`, com homologação de G01 pendente. SQLite local verifica integridade por replay; hashes não autenticam alterações coerentes de todo o histórico. Validação em Windows real não realizada; a concorrência entre processos foi ensaiada somente em Linux, pelo gate G01. O ledger revalida histórico em cada append; adequado ao pequeno P0, custo acumulado quadrático ainda não otimizado.

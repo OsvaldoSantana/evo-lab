@@ -1,0 +1,26 @@
+A: demo exit=0
+A: arquivo com v=true
+{
+  "verified_ledger": true,
+  "verified_replay": true,
+  "score": 0,
+  "events": 4,
+  "final_hash": "1a2966d5e583e3af85c05fd99e9413a0d022eae560ac7b9535beaab03d4d6e1d"
+}
+A: ledger-check exit=0
+A: arquivo com v=1.0
+{
+  "verified_ledger": true,
+  "verified_replay": true,
+  "score": 0,
+  "events": 4,
+  "final_hash": "1a2966d5e583e3af85c05fd99e9413a0d022eae560ac7b9535beaab03d4d6e1d"
+}
+A: ledger-check exit=0
+A: arquivo com v=2
+EVO: ledger differs from saved run
+A: ledger-check exit=2
+B: replay exit=1
+RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+EVO: input JSON is nested too deeply
+B: check-export exit=2
