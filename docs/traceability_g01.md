@@ -26,4 +26,4 @@ Testes propostos antes do código. Resultados só entram no relatório de aceite
 
 AT-10 continua parcial: não há importação para banco (G06).
 
-Resultados por SHA: `evidence/gates/G01/024a4b1/README.md`.
+Resultados por SHA: `evidence/gates/G01/024a4b1/README.md`; correções W-01, W-02 e SEC-01: `evidence/gates/G01/a4957c7/README.md`.

@@ -1,0 +1,16 @@
+old exit 1
+   evidence/planted/p0_run.json Hex High Entropy String -> 64 hex digits assigned to a name that says hash, sha256 or d
+   planted/a.py Hex High Entropy String -> 64 hex digits assigned to a name that says hash, sha256 or d
+   planted/b.py Hex High Entropy String -> 64 hex digits assigned to a name that says hash, sha256 or d
+   planted/b.py Secret Keyword -> 64 hex digits assigned to a name that says hash, sha256 or d
+   planted/c.py Hex High Entropy String -> 64 hex digits assigned to a name that says hash, sha256 or d
+   planted/d.json Hex High Entropy String -> Git commit id recorded as evidence metadata
+   planted/e.json Hex High Entropy String -> diff_key of a surviving mutant: truncated SHA-256 of its cha
+new exit 1
+   evidence/planted/p0_run.json Hex High Entropy String -> UNEXPLAINED
+   planted/a.py Hex High Entropy String -> UNEXPLAINED
+   planted/b.py Hex High Entropy String -> UNEXPLAINED
+   planted/b.py Secret Keyword -> UNEXPLAINED
+   planted/c.py Hex High Entropy String -> UNEXPLAINED
+   planted/d.json Hex High Entropy String -> UNEXPLAINED
+   planted/e.json Hex High Entropy String -> UNEXPLAINED

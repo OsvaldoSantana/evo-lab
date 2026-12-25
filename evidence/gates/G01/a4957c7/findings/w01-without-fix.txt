@@ -1,0 +1,3 @@
+FAILED tests/test_control.py::Validation::test_deleted_final_event_without_material_effect
+FAILED tests/test_control.py::Validation::test_proposal_types_are_compared_strictly
+2 failed, 31 passed, 366 subtests passed in 17.98s

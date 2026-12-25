@@ -1,3 +1,6 @@
+# Status — candidato G01, correções do reteste (EVO-PROMPT-004), 25/12/2026
+Código `a4957c7` (partida `8315ef6`, `src/` idêntico): W-01, W-02 e SEC-01 corrigidos. Em Linux, em clone limpo: gates release e G01, varreduras e mutação com exit 0. **Windows nativo não executado. G01 não homologado**: falta reteste independente, execução no Windows e decisão do gestor. O limite do ponto de parada foi aceito como declarado (issue #26). Relatório: evidence/gates/G01/a4957c7/README.md. Não iniciar EVO-02.
+
 # Status — candidato G01, pendências do PR #2, 25/12/2026
 Código `024a4b1` (base `17a2fa4`): export vinculado ao plano e ao limite (ADR-002), ator e rodada testados contra a seed, árvore examinada por inteiro. Em Linux, em clone limpo: gates release e G01 com exit 0; mutation score crítico de 97,58% bruto; dependências e segredos sem achados; benchmark sem alerta. **Windows nativo bloqueado, não executado. G01 não homologado**: falta reteste independente e decisão do gestor. Relatório: evidence/gates/G01/024a4b1/README.md. Não iniciar EVO-02.
 
