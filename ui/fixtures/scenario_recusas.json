@@ -1,0 +1,1 @@
+{"width":4,"height":3,"capacity":1,"actors":{"A01":[0,0],"A02":[0,0],"A03":[3,2]},"items":{"X1":{"category":"X","position":[0,0]},"Y1":{"category":"Y","position":[0,0]},"Z1":{"category":"Z","position":[3,2]}},"tasks":{"T01":{"destination":[1,1],"recipe":{"X":1,"Y":1}},"T02":{"destination":[0,2],"recipe":{"Z":1}}}}
