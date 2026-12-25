@@ -1,5 +1,5 @@
 # EVO — contrato complementar de controle do operador (G01) — `evo-control/1`
-Estado: **PROPOSTO, revisão 2**, com as emendas do H1 (`evidence/gates/G01/h1-review.md`). Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
+Estado: **PROPOSTO, revisão 3**. A revisão 2 incorporou as emendas do H1 (`evidence/gates/G01/h1-review.md`); a revisão 3 acrescenta o export vinculado (`docs/adr/ADR-002-export-vinculado.md`, achado IR-03) e ainda não teve revisão independente. Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
 
 ## 1. Camadas e fonte de verdade
 - **Autoridade do progresso: o prefixo de eventos confirmado no ledger.** Posição = número de eventos; próxima oportunidade = `schedule[posição]`, recalculado de `seed`, atores e `max_rounds`.
@@ -51,14 +51,34 @@ Hashes detectam inconsistência e edição acidental; **não autenticam**: quem 
 - `export` só aceita estado terminal e produz o JSON v1 de `RUNNER.md`, aceito por `replay` e `ledger-check` sem mudanças. Em `complete`/`limit`, `stop_after = null` e há igualdade estrutural com `run_scripted` (a ordem das chaves no texto pode diferir). Em `cancelled` com `n` eventos, `stop_after = n`, estruturalmente igual a `run_scripted(..., stop_after=n)`: no v1 esse campo registra a posição do cancelamento, e a origem (operador) fica no controle.
 - Execução `running` ou `paused` não é exportável. `status` a descreve com `final:false`, formato distinto que `replay` rejeita.
 - Bancos v1 continuam legíveis; a tabela `controls` é aditiva. Versão futura exige novo identificador e migração com ADR.
+- Um documento v1 isolado **não prova plano nem limite**: ele não traz os planos, e `replay` aceita, por exemplo, outro `max_rounds` compatível com os eventos. Para evidência, usar o export vinculado (§6.1).
+
+### 6.1 Export vinculado — `evo-control-export/1`
+`export --with-manifest` produz um objeto com exatamente estas chaves: `format` (`"evo-control-export/1"`), `run_id`, `contract` (`"evo-control/1"`), `manifest` (exatamente `seed`, `max_rounds`, `plans`), `manifest_hash` e `run` (o documento v1 da §6, completo). Vale a mesma condição do v1: só estado terminal, sem sobrescrever. `replay` rejeita o envelope; o `run` de dentro continua sendo um v1.
+
+`manifest_hash` é o SHA-256 do JSON canônico de `{contract, run_id, scenario, manifest}`, com `scenario` e `manifest` como objetos. É derivado, não é gravado no banco e não exige migração.
+
+### 6.2 Verificação de arquivo
+`check-export ARQUIVO [--expect-manifest HASH]` lê só o arquivo; não abre nem cria banco. Exige, e falha fechada em qualquer desvio:
+- arquivo JSON em UTF-8, sem chave repetida; chaves exatas e tipos estritos no envelope e no manifesto;
+- `run` aceito por `replay`;
+- `seed` e `max_rounds` iguais em `run` e `manifest`;
+- cada evento igual, em JSON canônico, ao que schedule e planos determinam (a mesma regra da §5);
+- `stop_after` nulo em `complete`/`limit` e igual ao número de eventos em `cancelled` (§6);
+- `manifest_hash` igual ao recalculado e, se informado, igual a `--expect-manifest`.
+
+Sucesso: código 0 e um objeto com `verified, format, contract, run_id, manifest_hash, external_hash_compared, stop_reason, events, final_hash`. Falha: código 2, mensagem em stderr, sem traceback.
+
+**Alcance.** Os hashes não autenticam (§5). `external_hash_compared:false` significa só que o arquivo é coerente consigo mesmo: passa quem faz qualquer alteração coerente e recalcula o `manifest_hash`, inclusive em ação futura do plano, `run_id`, seed (42 e −42 geram o mesmo schedule), limite ou eventos passados. A comparação externa só vale se o operador guardou o `manifest_hash` **fora do banco antes** da adulteração; sem isso o limite permanece (IR-04). O `manifest_hash` prova o que foi pedido, não o que foi executado: não cobre o ponto de parada. Um prefixo menor (reescrito como `cancelled`) ou maior, inclusive de execução nunca realizada, passa mesmo com o hash correto; para provar o término, comparar `stop_reason`, `events` e `final_hash` com o `status` final guardado fora do banco. O envelope não registra pausas nem retomadas.
 
 ## 7. Interface do operador
 Biblioteca: `evo.control.Controller`. CLI `python -m evo control ...`:
 - `start DB RUN_ID [--scenario --plans --seed --rounds] [--step]` cria e executa, com os padrões do `demo`; `resume DB RUN_ID [--step]` retoma e executa;
-- `pause|cancel|status DB RUN_ID`, de outro terminal/processo; `export DB RUN_ID OUTPUT` (não sobrescreve).
+- `pause|cancel|status DB RUN_ID`, de outro terminal/processo; `export DB RUN_ID OUTPUT [--with-manifest]` (não sobrescreve);
+- `check-export ARQUIVO [--expect-manifest HASH]`, sem banco (§6.2).
 
 Saída em stdout, um objeto JSON por linha:
-- **status**: `contract, run_id, status, final, epoch, position, total, next, score, state_hash`. `next` é `{seq, round, actor_id}` ou `null` se terminal; `total` é o tamanho do schedule. `pause` e `cancel` acrescentam `changed`; `export` devolve o status.
+- **status**: `contract, run_id, status, final, epoch, position, total, next, score, state_hash, manifest_hash` (§6.1). `next` é `{seq, round, actor_id}` ou `null` se terminal; `total` é o tamanho do schedule. `pause` e `cancel` acrescentam `changed`; `export` devolve o status.
 - **evento** (runner), só após o commit: `confirmed, round, actor_id, accepted, state_hash`, com `confirmed` = `seq`.
 - **fim do runner**: status mais `runner`: `stopped` (encontrou pausa ou terminal) ou `superseded` (o `epoch` atual difere do seu; prevalece sobre `stopped`).
 
@@ -67,4 +87,4 @@ Códigos: 0 se o comando valeu ou o runner parou em estado válido, inclusive `s
 `--step`: antes de cada oportunidade o runner emite `{"awaiting": seq}` e espera uma linha em stdin, **fora de transação**. O conteúdo é ignorado. EOF encerra com código 2, como perda de processo (§4).
 
 ## 8. Fora do escopo e não alegado
-Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: vários runners como modo de uso, filesystems de rede, Windows, queda de energia/mídia, morte no meio do `COMMIT`, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
+Importação de export para banco (G06): por isso AT-10 continua **parcial**. Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: vários runners como modo de uso, filesystems de rede, Windows (há um ensaio próprio, `scripts/verify_windows.py`, cujo resultado só vale por SHA executado), queda de energia/mídia, morte no meio do `COMMIT`, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
