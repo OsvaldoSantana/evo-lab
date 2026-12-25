@@ -12,6 +12,10 @@ value can be recomputed from the repository or the kernel, checks the value: a
 name alone never makes a value public. A blob of the history must satisfy a rule
 at every path it ever had. Evidence of a new kind stays unexplained until a rule
 is written for it.
+
+A hash in contracts/examples/ is public only if the kernel reproduces it, under
+the same field, from that same document. The invalid examples may also hold the
+two constants they plant on purpose: 64 zeros and a reproduced hash in capitals.
 Usage: uv run --locked python scripts/scan_g01.py --output DIR
 """
 
@@ -63,6 +67,17 @@ EXCEPTIONS = {
 THIS_SCRIPT = "scripts/scan_g01.py"
 EVIDENCE = r"evidence/(?:[^/]+/)*"
 MUTATION_REPORT = EVIDENCE + r"mutation_results(?:_candidate)?\.json"
+# The kinds of example that carry hashes, and the fields that carry them.
+EXAMPLE = (
+    r"contracts/examples/(?:valid|invalid_schema|invalid_engine)/"
+    r"(?:event|run|control-export)/[^/]+\.json"
+)
+INVALID_EXAMPLE = r"contracts/examples/invalid_(?:schema|engine)/.+"
+EXAMPLE_FIELDS = ("previous_hash", "state_hash", "final_hash", "manifest_hash")
+# The one hash that a recorded reproduction prints, and the run of repro.sh that
+# yields it: these plans with the fixture scenario, seed 42, one round.
+REPRO_OUTPUT = "evidence/gates/D00-D01/findings/repro.txt"
+REPRO_PLANS = {"A01": [{"type": "DANCE", "v": 1}]}
 # field: (where evidence writes it, which recomputed set holds its real values)
 DIGEST_FIELDS = {
     "mutant_source_sha256": (MUTATION_REPORT, "mutants"),
@@ -188,6 +203,30 @@ class Known:
                 )
         self.locks = self.digests.get("uv.lock", set())
         self.kernel = self._kernel_hashes(documents)
+        self.starts, self.repro = self._example_inputs()
+        self._examples: dict[str, dict[str, set[str]]] = {}
+
+    @staticmethod
+    def _example_inputs() -> tuple[list[dict], str]:
+        """Initial states a lone example event may start from, and the repro hash."""
+        from evo.domain import initial_state
+        from evo.scheduler import run_scripted
+
+        fixture, *examples = (
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in (
+                ROOT / "fixtures/p0.json",
+                *sorted(ROOT.glob("contracts/examples/valid/scenario/*.json")),
+            )
+        )
+        starts = [initial_state(scenario) for scenario in (fixture, *examples)]
+        return starts, run_scripted(fixture, REPRO_PLANS, 42, 1)["final_hash"]
+
+    def example(self, content: str) -> dict[str, set[str]]:
+        """What reproduced() finds in this document, computed once."""
+        if content not in self._examples:
+            self._examples[content] = reproduced(content, self.starts)
+        return self._examples[content]
 
     def _mutants_of(self, source: str) -> None:
         """What check_mutations.py hashes: this kernel, whole or with one substitution."""
@@ -229,6 +268,50 @@ class Known:
             for event in run["events"]:
                 found.update(event[k] for k in ("state_hash", "previous_hash") if k in event)
         return found
+
+
+def reproduced(content: str, starts: list[dict]) -> dict[str, set[str]]:
+    """Per field, the hashes the kernel reproduces from one example document.
+
+    A run is stepped from its own scenario, action by action. Its final_state,
+    once validated, is hashed too: a run with an event removed records the hash
+    of a state that its remaining events no longer reach. A bound export also
+    yields its manifest hash. A lone event carries no scenario, so its action is
+    applied to each of `starts` that matches its previous_hash (to all of them
+    when the example omits that field). What cannot be computed is left out, so
+    the recorded value stays unexplained.
+    """
+    from evo.domain import initial_state, step, validate_state
+    from evo.manifest import manifest_hash
+    from evo.scheduler import state_hash
+
+    found: dict[str, set[str]] = {field: set() for field in EXAMPLE_FIELDS}
+    try:
+        document = json.loads(content)
+        if "manifest" in document:
+            run = document["run"]
+            digest = manifest_hash(document["run_id"], run["scenario"], document["manifest"])
+            found["manifest_hash"].add(digest)
+            document = run
+        if "events" in document:
+            state = initial_state(document["scenario"])
+            for event in document["events"]:
+                found["previous_hash"].add(state_hash(state))
+                state = step(state, event["actor_id"], event["action"])[0]
+                found["state_hash"].add(state_hash(state))
+            found["final_hash"].add(state_hash(state))
+            validate_state(document["final_state"])
+            found["final_hash"].add(state_hash(document["final_state"]))
+        elif "actor_id" in document:
+            for start in starts:
+                before = state_hash(start)
+                if document.get("previous_hash", before) == before:
+                    after = step(start, document["actor_id"], document["action"])[0]
+                    found["previous_hash"].add(before)
+                    found["state_hash"].add(state_hash(after))
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        pass
+    return found
 
 
 def detect(folder: Path) -> dict:
@@ -303,6 +386,18 @@ def explain(path: str, content: str, line: str, token: str, known: Known) -> str
         and token in known.digests.get(field, ())
     ):
         return "digest of a committed version of the file named in source_files_sha256"
+    if field in EXAMPLE_FIELDS and at(EXAMPLE):
+        hashes = known.example(content)[field]
+        if token in hashes:
+            return f"{field}, reproduced by the kernel from this example"
+        if at(INVALID_EXAMPLE):
+            if token == "0" * 64:
+                return f"{field}: 64 zeros, planted on purpose in an invalid example"
+            if token == token.upper() and token.lower() in hashes:
+                return f"{field}: a reproduced hash in capitals, planted in an invalid example"
+        return None
+    if field == "final_hash" and path == REPRO_OUTPUT and token == known.repro:
+        return "final_hash of the run that findings/repro.sh makes, recomputed"
     if field in DIGEST_FIELDS:
         place, values = DIGEST_FIELDS[field]
         if at(place) and token in getattr(known, values):
