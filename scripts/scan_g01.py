@@ -112,6 +112,11 @@ def explain(
 ) -> str | None:
     """The explicit rule that makes this exact token public data, or None."""
     before = line.split(token)[0]
+    # The keyword detector reads the name of the constant that holds the pin.
+    if token == DETECT_SECRETS and name == "scan_g01.py":
+        return "the scanner's own pinned package requirement"
+    if re.fullmatch(r"[0-9a-f]{16}", token) and before.endswith('"diff_key": "'):
+        return "diff_key of a surviving mutant: truncated SHA-256 of its changed lines"
     # SQLite's documented rollback-journal header, asserted by test_control.py.
     if token == "d9d505f920a163d7":
         return "SQLite rollback journal magic number (public file format constant)"
