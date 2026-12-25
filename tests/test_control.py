@@ -535,7 +535,7 @@ class Validation(ControlCase):
     def assertRejected(self) -> None:
         frozen = rows(self.db)
         controller = self.open()
-        for name in ("status", "pause", "resume", "cancel", "export"):
+        for name in ("status", "pause", "resume", "cancel", "export", "export_bound"):
             with self.subTest(command=name), self.assertRaises(ValueError):
                 getattr(controller, name)("r")
         for epoch in (1, 2):
@@ -613,6 +613,26 @@ class Validation(ControlCase):
             tamper(self.db, "UPDATE controls SET status=?", status)
             reseal(self.db)
             self.assertRejected()
+
+    def test_actor_order_is_checked_against_the_seed(self) -> None:
+        """IR-01: identical actions, so only the seed tells whose turn it was."""
+        for status in ("paused", "running"):
+            with self.subTest(status=status):
+                self.db = self.dir / f"swap-{status}.db"
+                self.paused_at(2, plans={})
+                if status == "running":
+                    self.open().resume("r")
+                with closing(sqlite3.connect(self.db)) as db:
+                    stored = db.execute("SELECT event FROM events ORDER BY seq").fetchall()
+                first, second = (json.loads(row[0]) for row in stored)
+                self.assertEqual((first["round"], first["action"]), (1, second["action"]))
+                first["actor_id"], second["actor_id"] = second["actor_id"], first["actor_id"]
+                for event in (first, second):
+                    sql = "UPDATE events SET event=? WHERE seq=?"
+                    tamper(self.db, sql, canonical(event), event["seq"])
+                with Ledger(self.db) as ledger:  # a valid P0 history on its own
+                    self.assertEqual(len(ledger.load("r")["events"]), 2)
+                self.assertRejected()
 
     def test_proposal_types_are_compared_strictly(self) -> None:
         plans = {actor: [{"type": "TIMEOUT", "ms": 1}] for actor in S["actors"]}

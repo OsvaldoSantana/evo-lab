@@ -1,7 +1,7 @@
 """Complementary G01 gate: operator control only. Does not replace verify.py.
 
-Runs the control tests, compares paused and continuous runs through the real
-CLI, proves the accepted v1 artefacts are untouched since the base commit and
+Runs the control and export tests, compares paused and continuous runs through
+the real CLI, proves the accepted v1 artefacts are untouched since the base commit and
 checks that selected defects of the controller are detected by its tests.
 A check that did not run is a failure. Usage: python scripts/verify_g01.py
 """
@@ -43,6 +43,8 @@ PROTECTED = [
     "tests/test_stateful.py",
 ]
 CONTROL, LEDGER = "src/evo/control.py", "src/evo/ledger.py"
+MANIFEST, CLI = "src/evo/manifest.py", "src/evo/control_cli.py"
+TESTS = ["tests/test_control.py", "tests/test_export.py"]
 MUTATIONS = {
     "K01_IGNORE_PAUSE": (CONTROL, 'if run.status != "running" or run.epoch', "if run.epoch"),
     "K02_IGNORE_EPOCH": (CONTROL, "or run.epoch != epoch or", "or"),
@@ -50,7 +52,7 @@ MUTATIONS = {
     "K04_CONTROL_HASH": (CONTROL, "if control_hash != _seal(", "if False and _seal("),
     "K05_POSITION_WITNESS": (CONTROL, "if position != len(events) or", "if"),
     "K06_PLAN_TYPES": (
-        CONTROL,
+        MANIFEST,
         '_canonical(event["action"]) != _canonical(proposal)',
         'event["action"] != proposal',
     ),
@@ -91,6 +93,46 @@ MUTATIONS = {
         '        self._conn.execute("COMMIT")\n        self._conn.execute("BEGIN")\n'
         '        self._conn.execute(\n            "UPDATE runs SET',
     ),
+    "K19_TURN_UNCHECKED": (MANIFEST, "if not same_turn or _canonical(", "if _canonical("),
+    "K20_EXPECTED_HASH_IGNORED": (
+        MANIFEST,
+        "if expect_manifest is not None and expect_manifest != digest:",
+        "if False:",
+    ),
+    "K21_EMPTY_EXPECTED_HASH": (
+        MANIFEST,
+        "if expect_manifest is not None and",
+        "if expect_manifest and",
+    ),
+    "K22_FILE_HASH_UNCHECKED": (
+        MANIFEST,
+        'if document["manifest_hash"] != digest:',
+        "if False:",
+    ),
+    "K23_FILE_PLAN_UNCHECKED": (
+        MANIFEST,
+        'planned_turns(events, manifest, final["actors"])',
+        "pass",
+    ),
+    "K24_FILE_LIMIT_UNCHECKED": (
+        MANIFEST,
+        'if (manifest["seed"], manifest["max_rounds"]) != (run["seed"], run["max_rounds"]):',
+        "if False:",
+    ),
+    "K25_STOP_AFTER_UNCHECKED": (MANIFEST, 'if run["stop_after"] != stopped:', "if False:"),
+    "K26_RUN_NOT_REPLAYED": (MANIFEST, "final = replay(run)", 'final = run["final_state"]'),
+    "K27_REPEATED_KEY": (MANIFEST, "if len(value) != len(pairs):", "if False:"),
+    "K28_SCENARIO_UNBOUND": (MANIFEST, '"scenario": scenario, "manifest"', '"manifest"'),
+    "K29_CLI_EXPECT_DROPPED": (
+        CLI,
+        "check_export(document, args.expect_manifest)",
+        "check_export(document)",
+    ),
+    "K30_CLI_MANIFEST_DROPPED": (
+        CLI,
+        "controller.export_bound if args.with_manifest else",
+        "controller.export if args.with_manifest else",
+    ),
 }
 
 
@@ -110,7 +152,7 @@ def tests(out: Path) -> dict:
     result = call(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
         + [f"--junitxml={out / 'control-tests.xml'}"]
-        + ["tests/test_control.py", "tests/test_control_stateful.py"]
+        + [*TESTS, "tests/test_control_stateful.py", "tests/test_gate_scripts.py"]
     )
     (out / "control-tests.log").write_text(result.stdout + result.stderr, encoding="utf-8")
     skipped = " skipped" in result.stdout or " xfailed" in result.stdout
@@ -168,6 +210,10 @@ def replays(out: Path) -> dict:
             call([*control, "export", database, "r", export])
             document = json.loads(Path(export).read_text())
             check = call([sys.executable, "-m", "evo", "ledger-check", database, "r", export])
+            bound = f"{base}-bound.json"
+            call([*control, "export", database, "r", bound, "--with-manifest"])
+            kept = json.loads(call([*control, "status", database, "r"]).stdout)["manifest_hash"]
+            verified = call([*control, "check-export", bound, "--expect-manifest", kept])
             records.append(
                 {
                     "seed": seed,
@@ -180,10 +226,14 @@ def replays(out: Path) -> dict:
                     "identical_document": json.dumps(document, sort_keys=True)
                     == json.dumps(continuous, sort_keys=True),
                     "ledger_check_exit": check.returncode,
+                    "check_export_exit": verified.returncode,
                 }
             )
     (out / "replay-checks.json").write_text(json.dumps(records, indent=2) + "\n")
-    ok = all(r["identical_document"] and r["ledger_check_exit"] == 0 for r in records)
+    ok = all(
+        r["identical_document"] and r["ledger_check_exit"] == 0 and r["check_export_exit"] == 0
+        for r in records
+    )
     return {"passed": ok and records[0]["controlled_hash"] == SEED_42_HASH, "runs": records}
 
 
@@ -277,12 +327,20 @@ def stress(out: Path) -> dict:
     }
 
 
-def clean_tree(_: Path) -> dict:
-    """Evidence only identifies a commit if the tested files are the commit's."""
-    folders = ["src", "tests", "scripts", "fixtures", "contracts", "pyproject.toml", "uv.lock"]
-    result = call(["git", "status", "--porcelain", "--untracked-files=all", "--", *folders])
-    dirty = result.stdout.splitlines()
-    return {"passed": result.returncode == 0 and not dirty, "dirty": dirty}
+def clean_tree(_: Path, root: Path = ROOT) -> dict:
+    """Evidence only identifies a commit if the tested files are the commit's.
+
+    The whole repository is examined. The only exception is untracked files
+    under evidence/, where the release gate writes before this one runs. Only
+    the committed root .gitignore excludes paths, so a local or nested ignore
+    rule cannot hide a file.
+    """
+    changed = call(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root)
+    others = call(["git", "ls-files", "-z", "--others", "--exclude-from=.gitignore"], cwd=root)
+    untracked = [p for p in others.stdout.split("\0") if p and not p.startswith("evidence/")]
+    dirty = changed.stdout.splitlines() + [f"?? {path}" for path in untracked]
+    ran = changed.returncode == 0 and others.returncode == 0
+    return {"passed": ran and not dirty, "dirty": dirty}
 
 
 def mutant(name: str) -> dict:
@@ -300,7 +358,7 @@ def mutant(name: str) -> dict:
         (copy / file).write_text(source.replace(old, new) if old else source, encoding="utf-8")
         command = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"]
         try:
-            result = call([*command, "tests/test_control.py"], cwd=copy, timeout=120)
+            result = call([*command, *TESTS], cwd=copy, timeout=180)
         except subprocess.TimeoutExpired:
             return {"id": name, "status": "INCONCLUSIVE", "reason": "timeout"}
     status = {0: "SURVIVED", 1: "DETECTED"}.get(result.returncode, "INCONCLUSIVE")
@@ -345,7 +403,8 @@ def main() -> int:
         "python": sys.version,
         "checks": checks,
         "passed": all(record["passed"] for record in checks.values()),
-        "not_covered": "real decider timeout, Windows, power loss, death inside COMMIT, WAL",
+        "not_covered": "real decider timeout, Windows (see verify_windows.py), power loss, "
+        "death inside COMMIT, WAL, mutation score (see measure_mutation.py)",
     }
     (out / "g01.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"G01 control: {'PASS' if report['passed'] else 'FAIL'}")
