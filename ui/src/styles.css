@@ -1,0 +1,63 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #eceae4;
+  line-height: 1.4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: #ffd166;
+  border-bottom: 2px solid #111;
+  font-weight: 700;
+  text-align: center;
+}
+header, main { max-width: 72rem; margin: 0 auto; padding: 0 0.75rem; }
+header { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
+h1 { font-size: 1.15rem; }
+h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-bottom: 2rem; }
+@media (min-width: 60rem) {
+  main { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+}
+.column { display: grid; gap: 0.75rem; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+section, details { background: #fff; border-radius: 0.5rem; padding: 0.75rem; min-width: 0; }
+.map canvas {
+  display: block;
+  margin: 0 auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.legend, footer { font-size: 0.8rem; color: #4a463d; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.buttons button { flex: 1 1 5.5rem; }
+button, select, input { font: inherit; min-height: 2.75rem; }
+input[type="range"] { width: 100%; }
+input[type="number"] { width: 5rem; }
+select { max-width: 100%; }
+.fields { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.75rem; margin: 0; }
+dt { color: #4a463d; }
+dd { margin: 0; }
+code { overflow-wrap: anywhere; font-size: 0.85em; }
+.outcome { display: inline-block; padding: 0 0.3rem; border: 2px solid transparent; }
+.outcome.ok { border-color: #0a7d32; }
+.outcome.refused {
+  border: 3px dashed #b00020;
+  color: #8a0019;
+  font-weight: 700;
+}
+.agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; }
+article { border: 1px solid #b8b2a3; border-radius: 0.4rem; padding: 0.5rem; min-width: 0; }
+article[data-selected="true"] { border: 3px solid #111; }
+article button { margin-bottom: 0.4rem; min-width: 6rem; }
+.plain { margin: 0 0 0.75rem; padding-left: 1.1rem; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.events { list-style: none; padding: 0; }
+.events button { width: 100%; text-align: left; }
+button[aria-current="step"] { font-weight: 700; border: 3px solid #111; }

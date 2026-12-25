@@ -11,3 +11,9 @@ runs/
 *.db-wal
 *.db-shm
 work/
+
+# D10 (protótipo do observatório)
+ui/node_modules/
+ui/dist/
+ui/test-results/
+ui/playwright-report/
