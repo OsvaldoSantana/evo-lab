@@ -41,11 +41,9 @@ Cada oportunidade é uma única transação de escrita (`BEGIN IMMEDIATE`), nest
 - Se a falha ocorrer depois do commit e antes da resposta, a operação vale; repetir `pause` ou `cancel` é seguro e `status` informa a verdade.
 
 ## 5. Validação (falha fechada)
-Toda operação sobre execução existente valida, na sua própria transação: `run_id` string não vazia existente; registro de controle existente (execução v1 sem controle é recusada, sem adoção automática); `contract` conhecido; tipos estritos (`bool` não é `int`); manifesto canônico, com chaves exatas, valores válidos; `control_hash` igual; prefixo íntegro pelo ledger P0; cada evento igual ao que `schedule` e plano determinam (rodada, ator e proposta), **comparando JSON canônico**, já que em Python `1 == True`; `position` igual ao tamanho do prefixo; `status` coerente com o estado (`complete` se e somente se concluído; `limit` se e somente se schedule esgotado sem conclusão). Erro: `ValueError`, sem escrita.
+Toda operação sobre execução existente valida, na sua própria transação: `run_id` string não vazia existente; registro de controle existente (execução v1 sem controle é recusada, sem adoção automática); `contract` conhecido; tipos estritos (`bool` não é `int`); manifesto canônico, com chaves exatas e valores válidos; `control_hash` igual; prefixo íntegro pelo ledger P0; cada evento igual ao que `schedule` e plano determinam (rodada, ator e proposta), **comparando JSON canônico**, já que em Python `1 == True`; `position` igual ao tamanho do prefixo; `status` coerente com o estado (`complete` se e somente se concluído; `limit` se e somente se schedule esgotado sem conclusão). Erro: `ValueError`, sem escrita. Execução corrompida não pode ser pausada, retomada, cancelada nem exportada; o runner também não consegue avançá-la.
 
 Só `start` pode criar arquivo, tabela e trigger, mesmo que depois seja recusado (nesse caso sem criar execução). As demais operações exigem arquivo e tabela `controls` existentes e não executam DDL efetiva: não criam arquivo nem alteram um banco v1.
-
- Execução corrompida não pode ser pausada, retomada, cancelada nem exportada; o runner também não consegue avançá-la.
 
 Hashes detectam inconsistência e edição acidental; **não autenticam**: quem recalcular os hashes, ou restaurar uma versão anterior coerente do banco, não é detectado.
 
