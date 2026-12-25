@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evo:schema:v1:control-export",
+  "title": "Export vinculado evo-control-export/1",
+  "$comment": "CONTROL_G01.md 6.1 e manifest.py. Só o motor valida (check-export): manifest_hash, seed e limite iguais nos dois blocos, eventos determinados pelos planos, atores dos planos, stop_after igual ao número de eventos em cancelled, chave JSON repetida. Os hashes não autenticam.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "run_id",
+    "contract",
+    "manifest",
+    "manifest_hash",
+    "run"
+  ],
+  "properties": {
+    "format": {
+      "const": "evo-control-export/1"
+    },
+    "run_id": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+    },
+    "contract": {
+      "const": "evo-control/1"
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "max_rounds",
+        "plans"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer"
+        },
+        "max_rounds": {
+          "$ref": "urn:evo:schema:v1:common#/$defs/roundLimit"
+        },
+        "plans": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "manifest_hash": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/hash"
+    },
+    "run": {
+      "allOf": [
+        {
+          "$ref": "urn:evo:schema:v1:run"
+        },
+        {
+          "if": {
+            "properties": {
+              "stop_reason": {
+                "const": "cancelled"
+              }
+            }
+          },
+          "then": true,
+          "else": {
+            "properties": {
+              "stop_after": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

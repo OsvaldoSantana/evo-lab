@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evo:schema:v1:state",
+  "title": "Estado do mundo",
+  "$comment": "Snapshot de domain.validate_state. Só o motor valida: limites do mapa; holder é ator existente; capacidade por ator; delivered_ids ordenado, só com itens entregues, sem item em duas tarefas, categorias iguais à receita; todo item entregue pertence a uma tarefa; score igual ao número de tarefas concluídas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "width",
+    "height",
+    "capacity",
+    "actors",
+    "items",
+    "tasks",
+    "score"
+  ],
+  "properties": {
+    "width": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/dimension"
+    },
+    "height": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/dimension"
+    },
+    "capacity": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/capacity"
+    },
+    "actors": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "propertyNames": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/position"
+      }
+    },
+    "items": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1000,
+      "propertyNames": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "position",
+          "holder",
+          "inspected",
+          "delivered"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "urn:evo:schema:v1:common#/$defs/position"
+              }
+            ]
+          },
+          "holder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+              }
+            ]
+          },
+          "inspected": {
+            "type": "boolean"
+          },
+          "delivered": {
+            "type": "boolean"
+          }
+        },
+        "if": {
+          "properties": {
+            "delivered": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "holder": {
+              "type": "null"
+            },
+            "position": {
+              "type": "null"
+            },
+            "inspected": {
+              "const": true
+            }
+          }
+        },
+        "else": {
+          "oneOf": [
+            {
+              "properties": {
+                "holder": {
+                  "type": "null"
+                },
+                "position": {
+                  "$ref": "urn:evo:schema:v1:common#/$defs/position"
+                }
+              }
+            },
+            {
+              "properties": {
+                "holder": {
+                  "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+                },
+                "position": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "propertyNames": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "destination",
+          "recipe",
+          "delivered_ids"
+        ],
+        "properties": {
+          "destination": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/position"
+          },
+          "recipe": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/recipe"
+          },
+          "delivered_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+            }
+          }
+        }
+      }
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

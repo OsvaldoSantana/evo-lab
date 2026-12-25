@@ -1,0 +1,15 @@
+{
+  "seq": 1,
+  "round": 1,
+  "actor_id": "A01",
+  "action": {
+    "type": "DANCE"
+  },
+  "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "UNKNOWN"
+  },
+  "previous_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9",
+  "state_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9"
+}

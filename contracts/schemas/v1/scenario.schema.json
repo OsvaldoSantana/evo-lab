@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evo:schema:v1:scenario",
+  "title": "Cenário de entrada",
+  "$comment": "Entrada de domain.initial_state. Só o motor valida: posições dentro de width x height.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "width",
+    "height",
+    "capacity",
+    "actors",
+    "items",
+    "tasks"
+  ],
+  "properties": {
+    "width": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/dimension"
+    },
+    "height": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/dimension"
+    },
+    "capacity": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/capacity"
+    },
+    "actors": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "propertyNames": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/position"
+      }
+    },
+    "items": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1000,
+      "propertyNames": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "position"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+          },
+          "position": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/position"
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "propertyNames": {
+        "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "destination",
+          "recipe"
+        ],
+        "properties": {
+          "destination": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/position"
+          },
+          "recipe": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/recipe"
+          }
+        }
+      }
+    }
+  }
+}

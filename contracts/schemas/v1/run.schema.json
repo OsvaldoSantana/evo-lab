@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evo:schema:v1:run",
+  "title": "Documento de execução v1",
+  "$comment": "Saída de run_scripted, demo e control export. stop_after pode ser inteiro também em complete ou limit (demo --stop-after não atingido). Só o motor valida (replay): schedule pela seed, eventos, hashes, estado final, motivo de parada e número de eventos; NaN.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenario",
+    "seed",
+    "max_rounds",
+    "stop_after",
+    "events",
+    "final_state",
+    "final_hash",
+    "stop_reason"
+  ],
+  "properties": {
+    "scenario": {
+      "$ref": "urn:evo:schema:v1:scenario"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "max_rounds": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/roundLimit"
+    },
+    "stop_after": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "urn:evo:schema:v1:event"
+      }
+    },
+    "final_state": {
+      "$ref": "urn:evo:schema:v1:state"
+    },
+    "final_hash": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/hash"
+    },
+    "stop_reason": {
+      "enum": [
+        "complete",
+        "limit",
+        "cancelled"
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "stop_reason": {
+        "const": "cancelled"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "stop_after": {
+        "type": "integer"
+      }
+    }
+  }
+}
