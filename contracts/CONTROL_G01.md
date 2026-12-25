@@ -1,10 +1,11 @@
 # EVO — contrato complementar de controle do operador (G01) — `evo-control/1`
-Estado: **PROPOSTO**, sujeito a revisão independente H1. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
+Estado: **PROPOSTO, revisão 2**, com as emendas do H1 (`evidence/gates/G01/h1-review.md`). Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
 
 ## 1. Camadas e fonte de verdade
 - **Autoridade do progresso: o prefixo de eventos confirmado no ledger.** Posição = número de eventos; próxima oportunidade = `schedule[posição]`, recalculado de `seed`, atores e `max_rounds`.
-- O **registro de controle** é uma linha por execução, na tabela separada `controls` do mesmo arquivo. Não altera cenário, estado nem evento P0, e não é visível a participantes. Campos: `contract` (`"evo-control/1"`), `manifest` (JSON canônico com exatamente `seed`, `max_rounds`, `plans`), `manifest_hash` (SHA-256 canônico de `{contract, scenario, seed, max_rounds, plans}`), `status`, `epoch` (int ≥ 1), `position` (int ≥ 0), `state_hash`.
-- `position` e `state_hash` são **testemunhas redundantes**, gravadas na transação do evento. Divergência entre elas e o prefixo é corrupção: rejeita, nunca repara. (Elas cobrem uma lacuna do ledger P0: apagar um último evento sem efeito material não muda o snapshot.)
+- O **registro de controle** é uma linha por execução, na tabela separada `controls` do mesmo arquivo, todas as colunas `NOT NULL`. Não altera cenário, estado nem evento P0, e não é visível a participantes. Campos: `contract` (`"evo-control/1"`), `manifest` (JSON canônico com exatamente `seed`, `max_rounds`, `plans`), `status`, `epoch` (int ≥ 1), `position` (int ≥ 0) e `control_hash`.
+- `control_hash` é o SHA-256 do JSON canônico de `{contract, run_id, scenario, manifest, status, epoch, position}`, regravado em toda transição. Edição isolada de qualquer campo é detectada, inclusive reabrir um terminal ou rebaixar `epoch`.
+- `position` é uma **testemunha redundante**, gravada na transação do evento. Divergência do prefixo é corrupção: rejeita, nunca repara. (Cobre uma lacuna do ledger P0: apagar um último evento sem efeito material não muda o snapshot.)
 - O manifesto é imutável. Não há comando para mudar seed, plano, cenário ou limite.
 
 ## 2. Estados e transições
@@ -19,17 +20,19 @@ Estado: **PROPOSTO**, sujeito a revisão independente H1. Complementa `P0.md` e 
 | complete, limit | erro | não ocorre | erro | erro | erro |
 
 - **Pausa** é reversível e só o operador a desfaz. **Cancelamento** é terminal. **Conclusão** (todas as tarefas entregues) e **limite** (schedule esgotado) são terminais e decididos pelo motor; conclusão prevalece sobre limite. O estado terminal é gravado **na mesma transação** do último evento.
-- Comando rejeitado não altera nada. Comando repetido sem mudança informa `changed:false`.
+- `start` grava `runs` e `controls` em **uma única transação** `BEGIN IMMEDIATE`: ou a execução existe com controle, ou não existe.
+- Comando rejeitado não altera nenhuma execução. Comando repetido sem mudança informa `changed:false`.
 
 ## 3. Oportunidade e confirmação da pausa
-Cada oportunidade é uma única transação de escrita (`BEGIN IMMEDIATE`), nesta ordem: validar a execução inteira (§5) → exigir `status = running` e `epoch` igual ao do runner → calcular a próxima oportunidade → gravar controle, evento e snapshot → commit. Qualquer falha reverte tudo.
+Cada oportunidade é uma única transação de escrita (`BEGIN IMMEDIATE`), nesta ordem: validar a execução inteira (§5) → exigir `status = running` e `epoch` igual ao do runner → calcular a próxima oportunidade → gravar controle, evento e snapshot, nesta ordem → commit. Qualquer falha reverte tudo.
 
 - `pause`, `resume` e `cancel` também são uma transação `BEGIN IMMEDIATE` cada. O SQLite serializa os escritores: **o commit do comando é a confirmação**, e ele só ocorre na fronteira entre oportunidades.
-- **Evento em andamento:** se sua transação começou antes do comando, termina (commit ou rollback) e a confirmação já o contabiliza. Se começaria depois, encontra `paused` e não grava nada. Após a confirmação, posição, estado e hash ficam congelados até `resume`.
-- Sem o lock dentro do prazo (padrão 30 s), o comando falha com erro: **pausa não confirmada**. Nunca se informa sucesso presumido.
-- Para o comando não ser preterido indefinidamente por um runner em laço, o runner cede 5 ms entre transações e a espera pelo lock sonda a cada 1 ms. É relógio administrativo, sem efeito sobre o mundo. Não há promessa de tempo real.
+- **Evento em andamento:** se sua transação começou antes do comando, termina (commit ou rollback) e a confirmação já o contabiliza. Se começaria depois, encontra `paused` e não grava nada. Após a confirmação, posição, estado e hash ficam congelados até `resume`. A `position` devolvida por `pause` é a autoridade: o runner pode ainda **imprimir** depois dela uma linha de evento já confirmado, sempre com `seq` ≤ `position`.
+- **Prazo de lock** (padrão 30 s), igual para operador e runner. A obtenção do `BEGIN IMMEDIATE` é sondada a cada 1 ms; abertura, leituras e `COMMIT` usam o mesmo prazo como `busy_timeout`, nunca zero, pois leitores e sondagens bloqueiam o `COMMIT` por instantes. Prazo esgotado em qualquer ponto = rollback e erro: **comando não confirmado**. No runner equivale à perda de processo (§4). Nunca se informa sucesso presumido.
+- `status` e `export` usam transação de leitura e não exigem o lock de escrita.
+- Entre transações o runner cede 5 ms, para o comando não ser preterido indefinidamente por um runner em laço. É relógio administrativo, sem efeito sobre o mundo. Não há promessa de tempo real.
 - **Fencing:** `resume` incrementa `epoch`. Um runner antigo que ainda exista para na próxima oportunidade, sem gravar.
-- **Outros caminhos de escrita:** um trigger recusa inserir evento em execução controlada cuja `seq` difira da `position` já gravada na mesma transação. Assim `Ledger.append` direto é recusado em qualquer estado da execução controlada. Execuções P0 sem controle não são afetadas.
+- **Outros caminhos de escrita:** um trigger recusa inserir evento em execução controlada quando `position IS NOT NEW.seq`; por isso o controle é gravado antes do evento. Assim `Ledger.append` direto é recusado em qualquer estado da execução controlada, com `sqlite3.IntegrityError`. Execuções P0 sem controle não são afetadas.
 
 ## 4. Falha de processo e retomada
 - Perda do processo não muda o estado administrativo: a execução fica `running`, sem runner. O prefixo contém exatamente as oportunidades confirmadas.
@@ -38,21 +41,32 @@ Cada oportunidade é uma única transação de escrita (`BEGIN IMMEDIATE`), nest
 - Se a falha ocorrer depois do commit e antes da resposta, a operação vale; repetir `pause` ou `cancel` é seguro e `status` informa a verdade.
 
 ## 5. Validação (falha fechada)
-Toda operação sobre execução existente valida, na sua própria transação: `run_id` string não vazia existente; registro de controle existente (execução v1 sem controle é recusada, sem adoção automática); `contract` conhecido; tipos estritos (`bool` não é `int`); manifesto canônico, com chaves exatas, valores válidos e hash igual; prefixo íntegro pelo ledger P0; cada evento igual ao que `schedule` e plano determinam (rodada, ator e proposta); testemunhas iguais ao prefixo; `status` coerente com o estado (`complete` se e somente se concluído; `limit` se e somente se schedule esgotado sem conclusão). Erro: `ValueError`, sem escrita. Execução corrompida não pode ser pausada, retomada, cancelada nem exportada; o runner também não consegue avançá-la.
+Toda operação sobre execução existente valida, na sua própria transação: `run_id` string não vazia existente; registro de controle existente (execução v1 sem controle é recusada, sem adoção automática); `contract` conhecido; tipos estritos (`bool` não é `int`); manifesto canônico, com chaves exatas, valores válidos; `control_hash` igual; prefixo íntegro pelo ledger P0; cada evento igual ao que `schedule` e plano determinam (rodada, ator e proposta), **comparando JSON canônico**, já que em Python `1 == True`; `position` igual ao tamanho do prefixo; `status` coerente com o estado (`complete` se e somente se concluído; `limit` se e somente se schedule esgotado sem conclusão). Erro: `ValueError`, sem escrita.
 
-Hashes detectam inconsistência e edição acidental; **não autenticam** contra quem reescreva todos os registros.
+Só `start` pode criar arquivo, tabela e trigger, mesmo que depois seja recusado (nesse caso sem criar execução). As demais operações exigem arquivo e tabela `controls` existentes e não executam DDL efetiva: não criam arquivo nem alteram um banco v1.
+
+ Execução corrompida não pode ser pausada, retomada, cancelada nem exportada; o runner também não consegue avançá-la.
+
+Hashes detectam inconsistência e edição acidental; **não autenticam**: quem recalcular os hashes, ou restaurar uma versão anterior coerente do banco, não é detectado.
 
 ## 6. Export e compatibilidade v1
-- `export` só aceita estado terminal e produz o JSON v1 de `RUNNER.md`, aceito por `replay` e `ledger-check` sem mudanças. Em `complete`/`limit`, `stop_after = null` e o documento é igual ao de `run_scripted`. Em `cancelled` com `n` eventos, `stop_after = n`: no v1 esse campo registra a posição do cancelamento, e a origem (operador) fica no controle.
+- `export` só aceita estado terminal e produz o JSON v1 de `RUNNER.md`, aceito por `replay` e `ledger-check` sem mudanças. Em `complete`/`limit`, `stop_after = null` e há igualdade estrutural com `run_scripted` (a ordem das chaves no texto pode diferir). Em `cancelled` com `n` eventos, `stop_after = n`, estruturalmente igual a `run_scripted(..., stop_after=n)`: no v1 esse campo registra a posição do cancelamento, e a origem (operador) fica no controle.
 - Execução `running` ou `paused` não é exportável. `status` a descreve com `final:false`, formato distinto que `replay` rejeita.
 - Bancos v1 continuam legíveis; a tabela `controls` é aditiva. Versão futura exige novo identificador e migração com ADR.
 
 ## 7. Interface do operador
-Biblioteca: `evo.control.Controller(path)`. CLI `python -m evo control ...`:
-- `start DB RUN_ID [--scenario --plans --seed --rounds] [--step]` cria e executa; `resume DB RUN_ID [--step]` retoma e executa;
+Biblioteca: `evo.control.Controller`. CLI `python -m evo control ...`:
+- `start DB RUN_ID [--scenario --plans --seed --rounds] [--step]` cria e executa, com os padrões do `demo`; `resume DB RUN_ID [--step]` retoma e executa;
 - `pause|cancel|status DB RUN_ID`, de outro terminal/processo; `export DB RUN_ID OUTPUT` (não sobrescreve).
-- Saída: uma linha JSON por evento confirmado, só após o commit, e o status ao final. Erro: código 2 e mensagem em stderr.
-- `--step`: antes de cada oportunidade o runner emite `{"awaiting": seq}` e espera uma linha em stdin, **fora de transação**. O conteúdo da linha é ignorado. EOF encerra o runner como em perda de processo (§4).
+
+Saída em stdout, um objeto JSON por linha:
+- **status**: `contract, run_id, status, final, epoch, position, total, next, score, state_hash`. `next` é `{seq, round, actor_id}` ou `null` se terminal; `total` é o tamanho do schedule. `pause` e `cancel` acrescentam `changed`; `export` devolve o status.
+- **evento** (runner), só após o commit: `confirmed, round, actor_id, accepted, state_hash`, com `confirmed` = `seq`.
+- **fim do runner**: status mais `runner`: `stopped` (encontrou pausa ou terminal) ou `superseded` (barrado por `epoch`).
+
+Códigos: 0 se o comando valeu ou o runner parou em estado válido, inclusive `superseded`; 2 em erro, com mensagem em stderr.
+
+`--step`: antes de cada oportunidade o runner emite `{"awaiting": seq}` e espera uma linha em stdin, **fora de transação**. O conteúdo é ignorado. EOF encerra com código 2, como perda de processo (§4).
 
 ## 8. Fora do escopo e não alegado
-Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: vários runners como modo de uso, filesystems de rede, Windows, queda de energia/mídia, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
+Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: vários runners como modo de uso, filesystems de rede, Windows, queda de energia/mídia, morte no meio do `COMMIT`, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
