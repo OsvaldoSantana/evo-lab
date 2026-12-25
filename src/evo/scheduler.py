@@ -60,11 +60,7 @@ def _completed(state: dict) -> bool:
     return state["score"] == len(state["tasks"])
 
 
-def run_scripted(
-    scenario: dict, plans: dict, seed: int = 42, max_rounds: int = 12, stop_after: int | None = None
-) -> dict[str, Any]:
-    _settings(seed, max_rounds, stop_after)
-    state = initial_state(scenario)
+def _check_plans(plans: dict, state: dict) -> None:
     if not isinstance(plans, dict) or any(
         actor not in state["actors"] or not isinstance(actions, list)
         for actor, actions in plans.items()
@@ -72,6 +68,35 @@ def run_scripted(
         raise ValueError("invalid scripted plans")
     # Script is inert JSON. Validate serializability before executing the run.
     _canonical(plans)
+
+
+def _proposal(plans: dict, round_no: int, actor: str) -> Any:
+    actions = plans.get(actor, [])
+    return deepcopy(actions[round_no - 1]) if round_no <= len(actions) else {"type": "WAIT"}
+
+
+def _opportunity(state: dict, proposal: Any, seq: int, round_no: int, actor: str) -> tuple:
+    """Apply one scheduled opportunity; returns its P0 event and the next state."""
+    before = state_hash(state)
+    new_state, result = step(state, actor, proposal)
+    event = {
+        "seq": seq,
+        "round": round_no,
+        "actor_id": actor,
+        "action": proposal,
+        "result": result,
+        "previous_hash": before,
+        "state_hash": state_hash(new_state),
+    }
+    return event, new_state
+
+
+def run_scripted(
+    scenario: dict, plans: dict, seed: int = 42, max_rounds: int = 12, stop_after: int | None = None
+) -> dict[str, Any]:
+    _settings(seed, max_rounds, stop_after)
+    state = initial_state(scenario)
+    _check_plans(plans, state)
     events: list[dict] = []
     reason = "limit"
     for round_no, actor in _schedule(state["actors"], seed, max_rounds):
@@ -81,22 +106,9 @@ def run_scripted(
         if stop_after is not None and len(events) >= stop_after:
             reason = "cancelled"
             break
-        actions = plans.get(actor, [])
-        proposal = deepcopy(actions[round_no - 1]) if round_no <= len(actions) else {"type": "WAIT"}
-        before = state_hash(state)
-        new_state, result = step(state, actor, proposal)
-        events.append(
-            {
-                "seq": len(events) + 1,
-                "round": round_no,
-                "actor_id": actor,
-                "action": proposal,
-                "result": result,
-                "previous_hash": before,
-                "state_hash": state_hash(new_state),
-            }
-        )
-        state = new_state
+        proposal = _proposal(plans, round_no, actor)
+        event, state = _opportunity(state, proposal, len(events) + 1, round_no, actor)
+        events.append(event)
     if _completed(state):
         reason = "complete"
     return {

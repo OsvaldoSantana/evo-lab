@@ -1,0 +1,256 @@
+"""Complementary G01 gate: operator control only. Does not replace verify.py.
+
+Runs the control tests, compares paused and continuous runs through the real
+CLI, proves the accepted v1 artefacts are untouched since the base commit and
+checks that selected defects of the controller are detected by its tests.
+A check that did not run is a failure. Usage: python scripts/verify_g01.py
+"""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = "17a2fa43292562ecb925967e9691609735f27844"
+SEED_42_HASH = "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d"
+PROTECTED = [
+    "contracts/P0.md",
+    "contracts/RUNNER.md",
+    "src/evo/domain.py",
+    "fixtures",
+    "scripts/verify.py",
+    "scripts/check_mutations.py",
+    "pyproject.toml",
+    "uv.lock",
+    "evidence/gates/ACCEPTANCE_R01_PRE.md",
+    "evidence/gates/clean-d27d70a",
+    "tests/reference_oracle.py",
+    "tests/test_cli.py",
+    "tests/test_domain_author.py",
+    "tests/test_ledger.py",
+    "tests/test_reference.py",
+    "tests/test_scheduler.py",
+    "tests/test_stateful.py",
+]
+CONTROL, LEDGER = "src/evo/control.py", "src/evo/ledger.py"
+MUTATIONS = {
+    "K01_IGNORE_PAUSE": (CONTROL, 'if run.status != "running" or run.epoch', "if run.epoch"),
+    "K02_IGNORE_EPOCH": (CONTROL, "or run.epoch != epoch or", "or"),
+    "K03_EPOCH_NOT_BUMPED": (CONTROL, '"running", run.epoch + 1,', '"running", run.epoch,'),
+    "K04_CONTROL_HASH": (CONTROL, "if control_hash != _seal(", "if False and _seal("),
+    "K05_POSITION_WITNESS": (CONTROL, "if position != len(events) or", "if"),
+    "K06_PLAN_TYPES": (
+        CONTROL,
+        '_canonical(event["action"]) != _canonical(proposal)',
+        'event["action"] != proposal',
+    ),
+    "K07_STATUS_COHERENCE": (CONTROL, "if not coherent:", "if False:"),
+    "K08_EXPORT_PREFIX": (CONTROL, "if run.status not in TERMINAL:", "if False:"),
+    "K09_CANCEL_EXPORT": (CONTROL, 'run.position if run.status == "cancelled" else None', "None"),
+    "K10_LIMIT_NOT_STORED": (CONTROL, 'status = "limit"', 'status = "running"'),
+    "K11_PAUSE_REOPENS": (
+        CONTROL,
+        'run_id, ("running",), "paused"',
+        'run_id, ("running", "cancelled"), "paused"',
+    ),
+    "K12_GUARD_TRIGGER": (CONTROL, "position IS NOT NEW.seq", "0"),
+    "K13_COMMIT_TIMEOUT": (CONTROL, "int(self._lock_timeout * 1000)", "0"),
+    "K14_LOCK_DEADLINE": (
+        CONTROL,
+        'raise TimeoutError("write lock unavailable; command not confirmed") from exc',
+        "return",
+    ),
+    "K15_CREATES_ON_READ": (CONTROL, "if not create:", "if False:"),
+    "K16_START_NOT_ATOMIC": (
+        CONTROL,
+        "self._insert_run(run_id, scenario_text, state)\n",
+        "self._insert_run(run_id, scenario_text, state)\n"
+        '                self._conn.execute("COMMIT")\n'
+        '                self._conn.execute("BEGIN")\n',
+    ),
+    "K17_EVENT_NOT_ATOMIC": (
+        CONTROL,
+        "self._write_control(run, status, epoch, seq)\n",
+        "self._write_control(run, status, epoch, seq)\n"
+        '            self._conn.execute("COMMIT")\n'
+        '            self._conn.execute("BEGIN")\n',
+    ),
+    "K18_SNAPSHOT_NOT_ATOMIC": (
+        LEDGER,
+        '        self._conn.execute(\n            "UPDATE runs SET',
+        '        self._conn.execute("COMMIT")\n        self._conn.execute("BEGIN")\n'
+        '        self._conn.execute(\n            "UPDATE runs SET',
+    ),
+}
+
+
+def call(command: list, cwd: Path = ROOT, timeout: int = 240) -> subprocess.CompletedProcess:
+    env = {**os.environ, "PYTHONPATH": str(cwd / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+    return subprocess.run(
+        [str(part) for part in command],
+        cwd=cwd,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=timeout,
+    )
+
+
+def tests(out: Path) -> dict:
+    result = call(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+        + [f"--junitxml={out / 'control-tests.xml'}"]
+        + ["tests/test_control.py", "tests/test_control_stateful.py"]
+    )
+    (out / "control-tests.log").write_text(result.stdout + result.stderr, encoding="utf-8")
+    skipped = " skipped" in result.stdout or " xfailed" in result.stdout
+    summary = result.stdout.strip().splitlines()[-1]
+    return {"passed": result.returncode == 0 and not skipped, "summary": summary}
+
+
+def protected(_: Path) -> dict:
+    result = call(["git", "diff", "--name-status", BASE, "--", *PROTECTED])
+    changed = result.stdout.split()
+    return {"passed": result.returncode == 0 and not changed, "base": BASE, "changed": changed}
+
+
+def replays(out: Path) -> dict:
+    """Same manifest, continuous versus paused after every other event, via CLI."""
+    records = []
+    with tempfile.TemporaryDirectory() as temp:
+        for seed, rounds in ((42, 12), (7, 12), (-3, 3)):
+            base = Path(temp) / f"s{seed}"
+            demo = [sys.executable, "-m", "evo", "demo", "--seed", seed, "--rounds", rounds]
+            call([*demo, "--output", f"{base}-demo.json"])
+            continuous = json.loads(Path(f"{base}-demo.json").read_text())
+            control = [sys.executable, "-m", "evo", "control"]
+            database, export = f"{base}.db", f"{base}-control.json"
+            pauses, action = 0, ["start", database, "r", "--seed", seed, "--rounds", rounds]
+            while True:
+                runner = subprocess.Popen(
+                    [str(part) for part in [*control, *action, "--step"]],
+                    cwd=ROOT,
+                    env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+                    text=True,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                )
+                assert runner.stdin and runner.stdout
+                final = None
+                for turn in range(3):  # two opportunities, then pause at the third gate
+                    line = json.loads(runner.stdout.readline())
+                    if "awaiting" not in line:
+                        final = line
+                        break
+                    if turn == 2:
+                        paused = call([*control, "pause", database, "r"])
+                        assert paused.returncode == 0, paused.stderr
+                        pauses += 1
+                    runner.stdin.write("\n")
+                    runner.stdin.flush()
+                    if turn < 2:
+                        runner.stdout.readline()
+                rest, _ = runner.communicate(timeout=60)
+                final = final or json.loads(rest.splitlines()[-1])
+                if final["final"]:
+                    break
+                action = ["resume", database, "r"]
+            call([*control, "export", database, "r", export])
+            document = json.loads(Path(export).read_text())
+            check = call([sys.executable, "-m", "evo", "ledger-check", database, "r", export])
+            records.append(
+                {
+                    "seed": seed,
+                    "max_rounds": rounds,
+                    "pauses": pauses,
+                    "events": len(document["events"]),
+                    "stop_reason": document["stop_reason"],
+                    "continuous_hash": continuous["final_hash"],
+                    "controlled_hash": document["final_hash"],
+                    "identical_document": json.dumps(document, sort_keys=True)
+                    == json.dumps(continuous, sort_keys=True),
+                    "ledger_check_exit": check.returncode,
+                }
+            )
+    (out / "replay-checks.json").write_text(json.dumps(records, indent=2) + "\n")
+    ok = all(r["identical_document"] and r["ledger_check_exit"] == 0 for r in records)
+    return {"passed": ok and records[0]["controlled_hash"] == SEED_42_HASH, "runs": records}
+
+
+def mutant(name: str) -> dict:
+    file, old, new = MUTATIONS[name]
+    source = (ROOT / file).read_text(encoding="utf-8")
+    if source.count(old) != 1:
+        return {"id": name, "status": "INCONCLUSIVE", "reason": f"{source.count(old)} matches"}
+    with tempfile.TemporaryDirectory(prefix="evo-g01-mutant-") as temp:
+        copy = Path(temp)
+        for folder in ("src", "tests", "fixtures"):
+            shutil.copytree(
+                ROOT / folder, copy / folder, ignore=shutil.ignore_patterns("__pycache__")
+            )
+        shutil.copy2(ROOT / "pyproject.toml", copy)
+        (copy / file).write_text(source.replace(old, new), encoding="utf-8")
+        command = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"]
+        try:
+            result = call([*command, "tests/test_control.py"], cwd=copy, timeout=120)
+        except subprocess.TimeoutExpired:
+            return {"id": name, "status": "INCONCLUSIVE", "reason": "timeout"}
+    status = {0: "SURVIVED", 1: "DETECTED"}.get(result.returncode, "INCONCLUSIVE")
+    failed = [line for line in result.stdout.splitlines() if line.startswith(("FAILED", "SUBFAIL"))]
+    return {"id": name, "status": status, "detected_by": failed[0][:200] if failed else None}
+
+
+def mutations(out: Path) -> dict:
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(mutant, MUTATIONS))
+    (out / "control-mutations.json").write_text(json.dumps(results, indent=2) + "\n")
+    detected = sum(result["status"] == "DETECTED" for result in results)
+    return {
+        "passed": detected == len(MUTATIONS),
+        "detected": f"{detected}/{len(MUTATIONS)}",
+        "others": [r for r in results if r["status"] != "DETECTED"],
+        "scope": "selected controller defects, not a mutation score",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "evidence/gates/G01/verification")
+    out = parser.parse_args().output.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    checks = {}
+    for check in (tests, protected, replays, mutations):
+        start = time.monotonic()
+        try:
+            record = check(out)
+        except Exception as exc:  # an unfinished check is never a pass
+            record = {"passed": False, "error": repr(exc)}
+        checks[check.__name__] = {**record, "seconds": round(time.monotonic() - start, 1)}
+        print(f"{check.__name__}: {'PASS' if record['passed'] else 'FAIL'}", flush=True)
+    report = {
+        "gate": "G01 operator control (complementary)",
+        "commit": call(["git", "rev-parse", "HEAD"]).stdout.strip(),
+        "tracked_changes": call(
+            ["git", "status", "--porcelain", "--untracked-files=no"]
+        ).stdout.strip(),
+        "python": sys.version,
+        "checks": checks,
+        "passed": all(record["passed"] for record in checks.values()),
+        "not_covered": "real decider timeout, Windows, power loss, death inside COMMIT, WAL",
+    }
+    (out / "g01.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"G01 control: {'PASS' if report['passed'] else 'FAIL'}")
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
