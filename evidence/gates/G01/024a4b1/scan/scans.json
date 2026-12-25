@@ -1,0 +1,1889 @@
+{
+ "commit": "024a4b11be6ea50b0fded18ee6a52ebcbb994ac1",
+ "date_utc": "2026-12-25T18:34:09+00:00",
+ "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+ "dependencies": {
+  "command": [
+   "uv",
+   "audit",
+   "--locked",
+   "--preview-features",
+   "audit-command",
+   "--output-format",
+   "json"
+  ],
+  "exit_code": 0,
+  "uv": "uv 0.11.32 (x86_64-unknown-linux-gnu)",
+  "locked_packages": [
+   "colorama==0.4.6",
+   "coverage==7.18.0",
+   "evo-lab==0.1.0",
+   "hypothesis==6.177.3",
+   "iniconfig==2.3.1",
+   "librt==0.17.0",
+   "mypy-extensions==1.2.0",
+   "mypy==1.20.2",
+   "packaging==26.4",
+   "pathspec==1.1.1",
+   "pluggy==1.7.0",
+   "pygments==2.21.1",
+   "pytest==9.2.0",
+   "ruff==0.17.8",
+   "sortedcontainers==2.4.0",
+   "typing-extensions==4.16.0"
+  ],
+  "report": {
+   "schema": {
+    "version": "preview"
+   },
+   "summary": {
+    "audited_packages": 15,
+    "vulnerabilities": 0,
+    "adverse_statuses": 0
+   },
+   "vulnerabilities": [],
+   "adverse_statuses": []
+  },
+  "passed": true
+ },
+ "secrets": {
+  "tool": "detect-secrets==1.5.0",
+  "command": [
+   "uvx",
+   "detect-secrets==1.5.0",
+   "scan",
+   "--all-files",
+   "--no-verify"
+  ],
+  "refs": [
+   "refs/heads/claude/practical-pasteur-qw797z 024a4b11be6ea50b0fded18ee6a52ebcbb994ac1",
+   "refs/remotes/origin/HEAD 17a2fa43292562ecb925967e9691609735f27844",
+   "refs/remotes/origin/claude/practical-pasteur-qw797z 024a4b11be6ea50b0fded18ee6a52ebcbb994ac1",
+   "refs/remotes/origin/feat/r01-pre-p0 37e76df819dc779521dff71243fcc967fba7a021",
+   "refs/remotes/origin/main 17a2fa43292562ecb925967e9691609735f27844"
+  ],
+  "scans": {
+   "tree": {
+    "files": 99,
+    "findings": 128,
+    "by_rule": {
+     "64 hex digits assigned to a name that says hash, sha256 or digest": 85,
+     "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)": 5,
+     "Git commit id recorded as evidence metadata": 5,
+     "SHA-256 listed in a report's source_files_sha256 map": 25,
+     "Git object id of this repository": 2,
+     "the scanner's own pinned package requirement": 1,
+     "SQLite rollback journal magic number (public file format constant)": 2,
+     "V1_AT_BASE: digest of the v1 export recorded at 04c781d": 3
+    },
+    "unexplained": [],
+    "all": [
+     {
+      "file": "evidence/gates/G01/51a4a90/cli-and-rollback.log",
+      "line": 7,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/control/control-tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/control/g01.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/control/g01.json",
+      "line": 13,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/control/g01.json",
+      "line": 31,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/control/g01.json",
+      "line": 53,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/control/replay-checks.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/control/replay-checks.json",
+      "line": 30,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 22,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 23,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 46,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 57,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 68,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 79,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 90,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 101,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 112,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 123,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 134,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 145,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 156,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/mutation_results.json",
+      "line": 167,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/verification.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata"
+     },
+     {
+      "file": "evidence/gates/G01/51a4a90/release/verification.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 22,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 23,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 46,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 57,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 68,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 79,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 90,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 101,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 112,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 123,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 134,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 145,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 156,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/mutation_results.json",
+      "line": 167,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/verification.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata"
+     },
+     {
+      "file": "evidence/gates/clean-d27d70a/verification.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 17,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 18,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 44,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 55,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 66,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 77,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 88,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 99,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 110,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 121,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 132,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 143,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 154,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results.json",
+      "line": 165,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 22,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 23,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 46,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 57,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 68,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 79,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 90,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 101,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 112,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 123,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 134,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 145,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 156,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/mutation_results_candidate.json",
+      "line": 167,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 77,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 78,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 94,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 111,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 127,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 158,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 174,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 190,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 207,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 239,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 256,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 272,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 288,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 304,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/gates/p0_run.json",
+      "line": 370,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 22,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 23,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 46,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 57,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 68,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 79,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 90,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 101,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 112,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 123,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 134,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 145,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 156,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/mutation_results.json",
+      "line": 167,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/verification.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata"
+     },
+     {
+      "file": "evidence/retest-baseline-17a2fa4/verification.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "scripts/bench_g01.py",
+      "line": 29,
+      "type": "Hex High Entropy String",
+      "rule": "Git object id of this repository"
+     },
+     {
+      "file": "scripts/scan_g01.py",
+      "line": 29,
+      "type": "Secret Keyword",
+      "rule": "the scanner's own pinned package requirement"
+     },
+     {
+      "file": "scripts/scan_g01.py",
+      "line": 121,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)"
+     },
+     {
+      "file": "scripts/verify_g01.py",
+      "line": 24,
+      "type": "Hex High Entropy String",
+      "rule": "Git object id of this repository"
+     },
+     {
+      "file": "scripts/verify_g01.py",
+      "line": 25,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "tests/test_control.py",
+      "line": 30,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest"
+     },
+     {
+      "file": "tests/test_control.py",
+      "line": 477,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)"
+     },
+     {
+      "file": "tests/test_export.py",
+      "line": 26,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d"
+     },
+     {
+      "file": "tests/test_export.py",
+      "line": 27,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d"
+     },
+     {
+      "file": "tests/test_export.py",
+      "line": 28,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d"
+     }
+    ]
+   },
+   "history": {
+    "files": 131,
+    "findings": 113,
+    "by_rule": {
+     "SHA-256 listed in a report's source_files_sha256 map": 15,
+     "64 hex digits assigned to a name that says hash, sha256 or digest": 68,
+     "Git object id of this repository": 5,
+     "SQLite rollback journal magic number (public file format constant)": 7,
+     "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)": 5,
+     "Git commit id recorded as evidence metadata": 5,
+     "the scanner's own pinned package requirement": 2,
+     "V1_AT_BASE: digest of the v1 export recorded at 04c781d": 6
+    },
+    "unexplained": [],
+    "all": [
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 22,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 23,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 46,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 57,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 68,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 79,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 90,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 101,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 112,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 123,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 134,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 145,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 156,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "05cd1e1e184eca53__mutation_results.json",
+      "line": 167,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/mutation_results.json"
+      ]
+     },
+     {
+      "file": "0d0ecf962014e753__verify_g01.py",
+      "line": 24,
+      "type": "Hex High Entropy String",
+      "rule": "Git object id of this repository",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "0d0ecf962014e753__verify_g01.py",
+      "line": 25,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "0dfbf1d9d4107fbd__test_control.py",
+      "line": 29,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "0dfbf1d9d4107fbd__test_control.py",
+      "line": 476,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "11bd8015d36e6021__tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/tests.xml"
+      ]
+     },
+     {
+      "file": "11bd8015d36e6021__tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/tests.xml"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 22,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 23,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 46,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 57,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 68,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 79,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 90,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 101,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 112,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 123,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 134,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 145,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 156,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "162ceb506163f0fd__mutation_results.json",
+      "line": 167,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/mutation_results.json"
+      ]
+     },
+     {
+      "file": "1c3c8e1177b04f34__verification.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/verification.json"
+      ]
+     },
+     {
+      "file": "1c3c8e1177b04f34__verification.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/release/verification.json"
+      ]
+     },
+     {
+      "file": "1e77a544922eda3c__bench_g01.py",
+      "line": 29,
+      "type": "Hex High Entropy String",
+      "rule": "Git object id of this repository",
+      "paths": [
+       "scripts/bench_g01.py"
+      ]
+     },
+     {
+      "file": "3662aaed77618e02__verification.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata",
+      "paths": [
+       "evidence/retest-baseline-17a2fa4/verification.json"
+      ]
+     },
+     {
+      "file": "3662aaed77618e02__verification.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/retest-baseline-17a2fa4/verification.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 17,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 18,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 19,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 20,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 21,
+      "type": "Hex High Entropy String",
+      "rule": "SHA-256 listed in a report's source_files_sha256 map",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 44,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 55,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 66,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 77,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 88,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 99,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 110,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 121,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 132,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 143,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 154,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4019feaa73f140e1__mutation_results.json",
+      "line": 165,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/mutation_results.json"
+      ]
+     },
+     {
+      "file": "4b40268c44cd4719__replay-checks.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/control/replay-checks.json"
+      ]
+     },
+     {
+      "file": "4b40268c44cd4719__replay-checks.json",
+      "line": 30,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/control/replay-checks.json"
+      ]
+     },
+     {
+      "file": "4e9137548de1dba9__g01.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata",
+      "paths": [
+       "evidence/gates/G01/51a4a90/control/g01.json"
+      ]
+     },
+     {
+      "file": "4e9137548de1dba9__g01.json",
+      "line": 13,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata",
+      "paths": [
+       "evidence/gates/G01/51a4a90/control/g01.json"
+      ]
+     },
+     {
+      "file": "4e9137548de1dba9__g01.json",
+      "line": 31,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/control/g01.json"
+      ]
+     },
+     {
+      "file": "4e9137548de1dba9__g01.json",
+      "line": 53,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/control/g01.json"
+      ]
+     },
+     {
+      "file": "52b4e2befe617d8d__scan_g01.py",
+      "line": 29,
+      "type": "Secret Keyword",
+      "rule": "the scanner's own pinned package requirement",
+      "paths": [
+       "scripts/scan_g01.py"
+      ]
+     },
+     {
+      "file": "52b4e2befe617d8d__scan_g01.py",
+      "line": 121,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)",
+      "paths": [
+       "scripts/scan_g01.py"
+      ]
+     },
+     {
+      "file": "742b4ce0f2b69b57__control-tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)",
+      "paths": [
+       "evidence/gates/G01/51a4a90/control/control-tests.xml"
+      ]
+     },
+     {
+      "file": "853944be1fd7f1d1__verification.json",
+      "line": 3,
+      "type": "Hex High Entropy String",
+      "rule": "Git commit id recorded as evidence metadata",
+      "paths": [
+       "evidence/gates/clean-d27d70a/verification.json"
+      ]
+     },
+     {
+      "file": "853944be1fd7f1d1__verification.json",
+      "line": 8,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/clean-d27d70a/verification.json"
+      ]
+     },
+     {
+      "file": "8b3cb4848719fa0c__test_control.py",
+      "line": 30,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "8b3cb4848719fa0c__test_control.py",
+      "line": 477,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "975f0ab596d0ab83__test_control.py",
+      "line": 29,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "975f0ab596d0ab83__test_control.py",
+      "line": 476,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "9976ad0a94295548__scan_g01.py",
+      "line": 29,
+      "type": "Secret Keyword",
+      "rule": "the scanner's own pinned package requirement",
+      "paths": [
+       "scripts/scan_g01.py"
+      ]
+     },
+     {
+      "file": "9976ad0a94295548__scan_g01.py",
+      "line": 116,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)",
+      "paths": [
+       "scripts/scan_g01.py"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 77,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 78,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 94,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 111,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 127,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 158,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 174,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 190,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 207,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 239,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 256,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 272,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 288,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 304,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "9edb89d72c808002__p0_run.json",
+      "line": 370,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/p0_run.json"
+      ]
+     },
+     {
+      "file": "a6d1800236c90346__test_export.py",
+      "line": 26,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d",
+      "paths": [
+       "tests/test_export.py"
+      ]
+     },
+     {
+      "file": "a6d1800236c90346__test_export.py",
+      "line": 27,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d",
+      "paths": [
+       "tests/test_export.py"
+      ]
+     },
+     {
+      "file": "a6d1800236c90346__test_export.py",
+      "line": 28,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d",
+      "paths": [
+       "tests/test_export.py"
+      ]
+     },
+     {
+      "file": "a71338c00b899494__verify_g01.py",
+      "line": 24,
+      "type": "Hex High Entropy String",
+      "rule": "Git object id of this repository",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "a71338c00b899494__verify_g01.py",
+      "line": 25,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "aec801b0c611c4a5__cli-and-rollback.log",
+      "line": 7,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "evidence/gates/G01/51a4a90/cli-and-rollback.log"
+      ]
+     },
+     {
+      "file": "b2289148a00b23e2__tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)",
+      "paths": [
+       "evidence/retest-baseline-17a2fa4/tests.xml"
+      ]
+     },
+     {
+      "file": "cb68739f3bfdbe1d__verify_g01.py",
+      "line": 23,
+      "type": "Hex High Entropy String",
+      "rule": "Git object id of this repository",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "cb68739f3bfdbe1d__verify_g01.py",
+      "line": 24,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "cd809c536d9734a4__test_export.py",
+      "line": 26,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d",
+      "paths": [
+       "tests/test_export.py"
+      ]
+     },
+     {
+      "file": "cd809c536d9734a4__test_export.py",
+      "line": 27,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d",
+      "paths": [
+       "tests/test_export.py"
+      ]
+     },
+     {
+      "file": "cd809c536d9734a4__test_export.py",
+      "line": 28,
+      "type": "Hex High Entropy String",
+      "rule": "V1_AT_BASE: digest of the v1 export recorded at 04c781d",
+      "paths": [
+       "tests/test_export.py"
+      ]
+     },
+     {
+      "file": "d6024f53fb7e869d__tests.xml",
+      "line": 1,
+      "type": "Base64 High Entropy String",
+      "rule": "Hypothesis statistics that pytest wrote to the JUnit report (base64 text)",
+      "paths": [
+       "evidence/gates/clean-d27d70a/tests.xml"
+      ]
+     },
+     {
+      "file": "ea66fb96909eb7c8__test_control.py",
+      "line": 29,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "ea66fb96909eb7c8__test_control.py",
+      "line": 475,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "f6408d506b492a5f__verify_g01.py",
+      "line": 24,
+      "type": "Hex High Entropy String",
+      "rule": "Git object id of this repository",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "f6408d506b492a5f__verify_g01.py",
+      "line": 25,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "scripts/verify_g01.py"
+      ]
+     },
+     {
+      "file": "fd228c0e20a09a97__test_control.py",
+      "line": 29,
+      "type": "Hex High Entropy String",
+      "rule": "64 hex digits assigned to a name that says hash, sha256 or digest",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     },
+     {
+      "file": "fd228c0e20a09a97__test_control.py",
+      "line": 475,
+      "type": "Hex High Entropy String",
+      "rule": "SQLite rollback journal magic number (public file format constant)",
+      "paths": [
+       "tests/test_control.py"
+      ]
+     }
+    ]
+   }
+  },
+  "passed": true
+ },
+ "passed": true
+}

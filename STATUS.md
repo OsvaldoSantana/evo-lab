@@ -1,3 +1,8 @@
+# Status — candidato G01, pendências do PR #2, 25/12/2026
+Código `024a4b1` (base `17a2fa4`): export vinculado ao plano e ao limite (ADR-002), ator e rodada testados contra a seed, árvore examinada por inteiro. Em Linux, em clone limpo: gates release e G01 com exit 0; mutation score crítico de 97,58% bruto; dependências e segredos sem achados; benchmark sem alerta. **Windows nativo bloqueado, não executado. G01 não homologado**: falta reteste independente e decisão do gestor. Relatório: evidence/gates/G01/024a4b1/README.md. Não iniciar EVO-02.
+
+Os registros abaixo são históricos.
+
 # Status — candidato G01, 25/12/2026
 Código `51a4a90` (base `17a2fa4`): pausa, retomada, cancelamento e recuperação pelo operador, em `evo control`. Gate release e gate complementar G01 com exit 0 em clones limpos. **G01 não homologado**: falta execução independente dos ensaios multiprocesso e dos gates, e a decisão do integrador e do proprietário. Timeout real de decisor segue para G02. Relatório: evidence/gates/G01/ACCEPTANCE_G01_CANDIDATE.md. Não iniciar EVO-02.
 

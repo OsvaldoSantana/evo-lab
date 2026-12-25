@@ -1,8 +1,13 @@
-# Handoff G01
-- Branch local `claude/practical-pasteur-qw797z`, base `17a2fa4`, código testado `51a4a90`. Sem push, PR ou merge, por instrução do proprietário.
-- Decisões: pausa em uma fase por transação SQLite, `epoch`, `control_hash` (ADR-001). H1 liberou o contrato em `42d11b4`.
-- Concluído: baseline, contrato, código, dois gates em clone limpo, correção de FR-01…03.
+# Handoff G01 — pendências do PR #2 (25/12/2026)
+- Branch `claude/practical-pasteur-qw797z`, PR #2 em rascunho. Base `17a2fa4`. Partida desta rodada: `04c781d`. **Código testado: `024a4b1`**; depois dele só documentos e evidências.
+- Concluído: IR-01, IR-02, IR-03 (ADR-002, contrato revisão 3, `check-export`), mutation score, varreduras, benchmark, ensaios portáveis para Windows. Matriz e números: `evidence/gates/G01/024a4b1/README.md`.
+- **Bloqueado:** Windows nativo (PD-001). Nunca executado; os ensaios de Windows passaram só em Linux, o que não prova nada sobre Windows.
 - Falhas reproduzíveis abertas: nenhuma conhecida.
-- Restante: reteste independente com execução real; decisão do integrador e do proprietário; publicação autorizada.
-- Próximo comando, em clone limpo de `51a4a90`: `uv sync --locked && uv run --locked python scripts/verify_g01.py --output <pasta>`, e `scripts/verify.py --profile release`.
-- Não iniciar EVO-02.
+- Para o revisor conferir:
+  - ADR-002 e revisão 3 do contrato, ainda sem revisão independente;
+  - duas regras além do desenho aprovado: `stop_after` coerente com o término (§6) e recusa de chave JSON repetida;
+  - limite que o desenho não cobre: o `manifest_hash` não inclui o ponto de parada;
+  - os 55 equivalentes em `mutation/classification.json`, e a classificação em bloco dos 552 sobreviventes da CLI.
+- Reteste, em clone limpo do HEAD do PR: `uv sync --locked`, `scripts/verify.py --profile release`, `scripts/verify_g01.py`, nessa ordem.
+- Windows: comandos na descrição do PR; devolver `evo-g01-windows.zip` e as linhas finais do terminal.
+- Merge, saída de rascunho e homologação são do gestor. Não iniciar EVO-02.
