@@ -1,0 +1,144 @@
+"""Write the verdicts file from the undetected mutants of one run.
+
+Usage: classify_survivors.py UNDETECTED.json OUTPUT.json MEASURE_MUTATION.py
+A mutant that no rule covers is left out, so the measurement reports it as
+unclassified and it has to be read by hand.
+"""
+
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("measure", sys.argv[3])
+measure = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(measure)
+
+CLI_MODULES = ("src/evo/control_cli.py", "src/evo/__main__.py")
+
+
+def sides(diff: str) -> tuple[str, str]:
+    lines = [
+        line
+        for line in diff.splitlines()
+        if line[:1] in "+-" and not line.startswith(("+++", "---"))
+    ]
+    return tuple(
+        " ".join(line[1:].strip() for line in lines if line[0] == sign) for sign in "-+"
+    )
+
+
+def only_case_of_sql(old: str, new: str) -> bool:
+    """Same text apart from letter case, with every quoted SQL literal untouched."""
+    if old == new or old.lower() != new.lower():
+        return False
+    if not re.search(r"(SELECT|INSERT|UPDATE|PRAGMA|BEGIN|FROM controls)", old, re.I):
+        return False
+    return re.findall(r"'[^']*'", old) == re.findall(r"'[^']*'", new)
+
+
+def verdict(module: str, function: str, old: str, new: str) -> tuple[str, str] | None:
+    where = f"{Path(module).stem}.{function}"
+    if module in CLI_MODULES:
+        return (
+            "accepted_gap",
+            "CLI: o mutmut só executa os testes que rodaram a função dentro do próprio "
+            "processo, e a CLI é testada por subprocesso. Não verificado mutante a mutante. "
+            "Fora do escopo crítico; as regras novas têm mutações K29 e K30.",
+        )
+    if where == "domain._deliver" and "holder=None, " in old and "holder=None, " not in new:
+        return (
+            "equivalent",
+            "Todo item entregue passou por _ground_at, que exige holder None; "
+            "omitir holder=None deixa o mesmo valor.",
+        )
+    if only_case_of_sql(old, new):
+        return (
+            "equivalent",
+            "Só muda a caixa de palavras-chave e identificadores SQL, que o SQLite trata "
+            "sem distinção; literais entre aspas intactos e colunas lidas por posição.",
+        )
+    if re.search(r"(ensure_ascii|allow_nan)=False", old) and re.search(
+        r"(ensure_ascii|allow_nan)=None", new
+    ):
+        return ("equivalent", "O codificador json testa a opção como booleano: None age como False.")
+    if old.replace('"utf-8"', '"UTF-8"') == new and old != new:
+        return ("equivalent", "Nomes de codec do Python não distinguem maiúsculas.")
+    if where in ("scheduler._require_json", "ledger._json_value") and "raise ValueError" in old:
+        return (
+            "equivalent",
+            "A mensagem interna é substituída pela de _canonical; só aparece em __cause__, "
+            "que nenhuma interface mostra.",
+        )
+    if where == "scheduler.run_scripted" and old == 'reason = "complete"':
+        return (
+            "equivalent",
+            "A atribuição antes do break é sempre refeita após o laço: o estado não muda "
+            "entre os dois pontos, então _completed continua verdadeiro.",
+        )
+    if "write=False" in old and "write=None" in new:
+        return ("equivalent", "_begin testa write como booleano: None age como False.")
+    if where.startswith("ledger.") and function.endswith("create") and "write=True" in old:
+        return (
+            "equivalent",
+            "A primeira instrução da transação é uma escrita, então BEGIN adiado obtém o "
+            "mesmo lock com a mesma espera. Verificado com outro escritor segurando o lock, "
+            "com e sem mudança de schema (deferred-create-probe).",
+        )
+    if "_require_controlled" in function and "uri=True" in old:
+        return (
+            "accepted_gap",
+            "Este SQLite foi compilado com USE_URI, que interpreta a URI com qualquer valor. "
+            "Num SQLite sem essa opção o mutante falharia; aqui não é observável.",
+        )
+    if "_begin" in function and "time.monotonic() >= deadline" in old:
+        return (
+            "equivalent",
+            "Só difere se o relógio monotônico devolver exatamente o prazo: uma sondagem "
+            "de 1 ms a mais antes do mesmo TimeoutError.",
+        )
+    if function.endswith("__init__") and where.startswith("ledger."):
+        if "timeout: float = 5.0" in old:
+            return (
+                "accepted_gap",
+                "Prazo padrão do ledger P0, que nenhum contrato fixa; o controlador sempre "
+                "informa o seu.",
+            )
+        if "isolation_level=None" in old and "isolation_level" not in new:
+            return (
+                "equivalent",
+                "Toda escrita ocorre dentro de um BEGIN explícito, então a transação "
+                "implícita do modo padrão nunca é aberta.",
+            )
+    if where == "manifest.planned_turns" and "islice(schedule, len(events) + 1)" in old:
+        return (
+            "equivalent",
+            "Uma lista de turnos mais longa não muda o turno em position nem a recusa por "
+            "excesso de eventos; só custa mais processamento.",
+        )
+    return None
+
+
+records = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+entries = {}
+for record in records:
+    function = measure.function_of(record["id"])
+    old, new = sides(record["diff"])
+    short = function.split(".")[-1].replace("x_", "", 1).replace("xǁ", "").replace("ǁ", ".")
+    found = verdict(record["module"], short, old, new)
+    if found:
+        key = measure.diff_key(record["diff"])
+        entries[(function, key)] = {
+            "mutant": function,
+            "diff_key": key,
+            "verdict": found[0],
+            "analysis": found[1],
+        }
+    elif record["module"] not in CLI_MODULES:
+        print("UNCLASSIFIED", record["id"], record["status"], "|", old[:90], "=>", new[:90])
+Path(sys.argv[2]).write_text(
+    json.dumps({"mutants": list(entries.values())}, indent=1, ensure_ascii=False) + "\n",
+    encoding="utf-8",
+)
+print(len(entries), "verdicts")

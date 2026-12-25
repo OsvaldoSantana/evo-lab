@@ -1,0 +1,39 @@
+# codigo 51a4a90f1a8dfc87741f0e130741e80a853bb2b1
+$ demo seed 42
+{
+  "score": 1,
+  "events": 19,
+  "stop_reason": "complete",
+  "final_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d",
+  "verified_replay": true,
+  "verified_ledger": true
+}
+exit 0
+$ ledger-check
+{
+  "verified_ledger": true,
+  "verified_replay": true,
+  "score": 1,
+  "events": 19,
+  "final_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d"
+}
+exit 0
+$ control start / export
+{"contract": "evo-control/1", "run_id": "ctl-01", "status": "complete", "final": true, "epoch": 1, "position": 19, "total": 48, "next": null, "score": 1, "state_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d", "runner": "stopped"}
+{"contract": "evo-control/1", "run_id": "ctl-01", "status": "complete", "final": true, "epoch": 1, "position": 19, "total": 48, "next": null, "score": 1, "state_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d"}
+exit 0
+# codigo v1 17a2fa43292562ecb925967e9691609735f27844 lendo o banco controlado
+$ v1 ledger-check
+{
+  "verified_ledger": true,
+  "verified_replay": true,
+  "score": 1,
+  "events": 19,
+  "final_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d"
+}
+exit 0
+$ v1 demo no mesmo banco
+  "verified_replay": true,
+  "verified_ledger": true
+}
+exit 0

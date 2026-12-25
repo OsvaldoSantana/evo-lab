@@ -1,0 +1,6 @@
+sync | 2026-12-25T18:29:44Z | exit 0 | uv sync --locked
+release | 2026-12-25T18:29:44Z | exit 0 | uv run --locked python scripts/verify.py --profile release --output evidence/retest-release
+g01 | 2026-12-25T18:31:33Z | exit 0 | uv run --locked python scripts/verify_g01.py --output evidence/retest-g01
+scan | 2026-12-25T18:34:09Z | exit 0 | uv run --locked python scripts/scan_g01.py --output <tmp>/out/scan
+bench | 2026-12-25T18:34:16Z | exit 0 | uv run --locked python scripts/bench_g01.py --output <tmp>/out/bench
+mutation | exit 0 | uv run --locked --with mutmut==3.10.0 python scripts/measure_mutation.py --output <tmp>/out/mutation --work <tmp>/mutwork

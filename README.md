@@ -17,8 +17,49 @@ PYTHONPATH=src uv run --locked python -m evo ledger-check exemplo.db exemplo01 e
 ```
 PowerShell: `$env:PYTHONPATH='src'` antes dos comandos `uv run --locked python -m evo ...` (mesmos argumentos, omitir prefixo PYTHONPATH). O CLI impede sobrescrever export e reutilizar run_id. O arquivo de export registra seed, decisões e razão de parada. Banco armazena transações, seq e estado; a verificação do manifesto completo usa o JSON junto do banco.
 
+## Pausar e retomar (candidato G01)
+Uma execução controlada fica no SQLite e pode ser pausada por outro terminal. A resposta de `pause` só sai depois de a pausa estar gravada; a partir daí nada avança até `resume`.
+
+```sh
+# Terminal A: cria e executa; --step espera um Enter antes de cada oportunidade
+PYTHONPATH=src uv run --locked python -m evo control start lab.db exp01 --seed 42 --step
+# Terminal B:
+PYTHONPATH=src uv run --locked python -m evo control pause lab.db exp01
+PYTHONPATH=src uv run --locked python -m evo control status lab.db exp01
+PYTHONPATH=src uv run --locked python -m evo control resume lab.db exp01
+PYTHONPATH=src uv run --locked python -m evo control export lab.db exp01 exp01.json
+```
+`cancel` encerra em definitivo. Só uma execução final (`complete`, `limit`, `cancelled`) pode ser exportada. Se o processo do runner morrer, a execução continua `running`: use `pause` e depois `resume`. Regras completas: `contracts/CONTROL_G01.md`; gate complementar: `uv run --locked python scripts/verify_g01.py`.
+
+### Export vinculado ao plano e ao limite
+O export simples (v1) não carrega os planos nem o limite de rodadas: sozinho, **não prova nenhum dos dois**. Para evidência, use o formato vinculado e guarde o `manifest_hash` fora do banco, por exemplo anotando a saída de `status` logo após o `start`.
+
+```sh
+PYTHONPATH=src uv run --locked python -m evo control export lab.db exp01 exp01-vinculado.json --with-manifest
+PYTHONPATH=src uv run --locked python -m evo control check-export exp01-vinculado.json --expect-manifest <manifest_hash guardado>
+```
+`check-export` só lê o arquivo. Sem `--expect-manifest` ele confere a coerência interna, que um arquivo alterado e recalculado por inteiro também satisfaz. O hash não cobre o ponto de parada: um prefixo cancelado mais curto, ou uma continuação dos mesmos planos, passa mesmo com o hash correto. Detalhes: `contracts/CONTROL_G01.md` §6.1 e §6.2, `docs/adr/ADR-002-export-vinculado.md`.
+
+### Windows nativo
+`scripts/verify_windows.py` roda a suíte e os ensaios de processo em Windows nativo com Python 3.12, e recusa qualquer outro ambiente:
+
+```powershell
+uv run --locked python scripts/verify_windows.py --output evidence/windows
+```
+
+### Medições complementares
+```sh
+# Linux: mutation score em cópia descartável (mutmut não entra no uv.lock)
+# Execução longa: ao sair com código 3, repita o mesmo comando para continuar
+uv run --locked --with mutmut==3.10.0 python scripts/measure_mutation.py --output <pasta> --work <pasta-descartável>
+# Dependências (consulta base externa com nomes e versões) e segredos (árvore e histórico)
+uv run --locked python scripts/scan_g01.py --output <pasta>
+# Desempenho contra a base, na mesma máquina
+uv run --locked python scripts/bench_g01.py --output <pasta>
+```
+
 ## Qualidade
-`contracts/P0.md`, `contracts/RUNNER.md`, `AGENTS.md`, `docs/sources.md`. O QA independente usa oráculo separado, 200 sequências × 30 passos no perfil integration, 1.000 × 30 no release, Hypothesis stateful, testes transacionais e 12 mutações críticas manuais descartáveis. Não é uma avaliação abrangente de mutation score. A comparação em processos com PYTHONHASHSEED diferente deve gerar export idêntico. A última evidência ficará em `evidence/`.
+`contracts/P0.md`, `contracts/RUNNER.md`, `AGENTS.md`, `docs/sources.md`. O QA independente usa oráculo separado, 200 sequências × 30 passos no perfil integration, 1.000 × 30 no release, Hypothesis stateful, testes transacionais e 12 mutações críticas manuais descartáveis. Os gates não calculam mutation score; a medição ampla é feita à parte por `scripts/measure_mutation.py` e registrada por SHA em `evidence/gates/G01/`. A comparação em processos com PYTHONHASHSEED diferente deve gerar export idêntico. A última evidência ficará em `evidence/`.
 
 ## Limites
-O P0 não demonstra emergência, inteligência coletiva ou transferência. Não há LLM, memória, comunicação, interface gráfica ou experimentos com populações reais. O scheduler oferece parada por limite/cancelamento programado; pausa/retomada ao vivo não está implementada. SQLite local verifica integridade por replay; hashes não autenticam alterações coerentes de todo o histórico. Validação em Windows real e concorrência multiprocesso não realizadas. O ledger revalida histórico em cada append; adequado ao pequeno P0, custo acumulado quadrático ainda não otimizado.
+O P0 não demonstra emergência, inteligência coletiva ou transferência. Não há LLM, memória, comunicação, interface gráfica ou experimentos com populações reais. `demo` oferece parada por limite/cancelamento programado; pausa, retomada e cancelamento pelo operador existem em `control`, com homologação de G01 pendente. SQLite local verifica integridade por replay; hashes não autenticam alterações coerentes de todo o histórico. Validação em Windows real e concorrência multiprocesso não realizadas. O ledger revalida histórico em cada append; adequado ao pequeno P0, custo acumulado quadrático ainda não otimizado.

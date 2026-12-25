@@ -7,7 +7,7 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Any, Iterator, Self
 
 from evo.domain import initial_state, step, validate_state
 
@@ -124,8 +124,8 @@ class Ledger:
     not an authenticated log against someone able to rewrite every record.
     """
 
-    def __init__(self, path: str | os.PathLike[str]) -> None:
-        self._conn = sqlite3.connect(os.fspath(path), isolation_level=None)
+    def __init__(self, path: str | os.PathLike[str], *, timeout: float = 5.0) -> None:
+        self._conn = sqlite3.connect(os.fspath(path), timeout=timeout, isolation_level=None)
         try:
             self._conn.execute("PRAGMA foreign_keys = ON")
             self._conn.executescript(_SCHEMA)
@@ -133,9 +133,12 @@ class Ledger:
             self._conn.close()
             raise
 
+    def _begin(self, *, write: bool) -> None:
+        self._conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+
     @contextmanager
     def _transaction(self, *, write: bool) -> Iterator[None]:
-        self._conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+        self._begin(write=write)
         try:
             yield
             self._conn.commit()
@@ -150,13 +153,17 @@ class Ledger:
         state = initial_state(scenario)
         try:
             with self._transaction(write=True):
-                self._conn.execute(
-                    "INSERT INTO runs (run_id,scenario,state,state_hash) VALUES (?,?,?,?)",
-                    (run_id, scenario_text, _canonical(state), _hash(state)),
-                )
+                self._insert_run(run_id, scenario_text, state)
         except sqlite3.IntegrityError as exc:
             raise ValueError("Duplicate run ID or invalid run record") from exc
         return state
+
+    def _insert_run(self, run_id: str, scenario_text: str, state: Json) -> None:
+        """Write the initial record inside the caller's transaction."""
+        self._conn.execute(
+            "INSERT INTO runs (run_id,scenario,state,state_hash) VALUES (?,?,?,?)",
+            (run_id, scenario_text, _canonical(state), _hash(state)),
+        )
 
     def _load_checked(self, run_id: str) -> Json:
         """Rebuild history inside the caller's transaction and compare the snapshot."""
@@ -189,21 +196,24 @@ class Ledger:
         """Atomically commit the exact next event and its verified snapshot."""
         _check_run_id(run_id)
         with self._transaction(write=True):
-            current = self._load_checked(run_id)
-            expected = _verified_transition(current["state"], event, current["events"])
-            validate_state(state)
-            if _canonical(state) != _canonical(expected):
-                raise ValueError("Submitted snapshot differs from replay")
+            self._append_checked(run_id, self._load_checked(run_id), event, state)
 
-            # Both writes must commit, or neither may survive.
-            self._conn.execute(
-                "INSERT INTO events (run_id,seq,event) VALUES (?,?,?)",
-                (run_id, event["seq"], _canonical(event)),
-            )
-            self._conn.execute(
-                "UPDATE runs SET state=?, state_hash=? WHERE run_id=?",
-                (_canonical(expected), _hash(expected), run_id),
-            )
+    def _append_checked(self, run_id: str, current: Json, event: Json, state: Json) -> None:
+        """Verify and write one event and its snapshot inside the caller's transaction."""
+        expected = _verified_transition(current["state"], event, current["events"])
+        validate_state(state)
+        if _canonical(state) != _canonical(expected):
+            raise ValueError("Submitted snapshot differs from replay")
+
+        # Both writes must commit, or neither may survive.
+        self._conn.execute(
+            "INSERT INTO events (run_id,seq,event) VALUES (?,?,?)",
+            (run_id, event["seq"], _canonical(event)),
+        )
+        self._conn.execute(
+            "UPDATE runs SET state=?, state_hash=? WHERE run_id=?",
+            (_canonical(expected), _hash(expected), run_id),
+        )
 
     def load(self, run_id: str) -> Json:
         """Load and verify the complete run in a consistent read transaction."""
@@ -214,7 +224,7 @@ class Ledger:
     def close(self) -> None:
         self._conn.close()
 
-    def __enter__(self) -> Ledger:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

@@ -1,0 +1,8 @@
+    def test_an_interruption_still_writes_a_failed_report(self) -> None:
+FAILED tests/test_windows_report.py::Report::test_a_cleanup_that_succeeds_on_retry_passes
+FAILED tests/test_windows_report.py::Report::test_a_failing_cleanup_is_retried_and_recorded
+FAILED tests/test_windows_report.py::Report::test_a_failing_close_is_recorded_and_the_others_still_close
+FAILED tests/test_windows_report.py::Report::test_a_failure_outside_a_drill_still_writes_the_report
+FAILED tests/test_windows_report.py::Report::test_a_later_failure_keeps_the_original_error
+FAILED tests/test_windows_report.py::Report::test_an_interruption_still_writes_a_failed_report
+6 failed, 3 passed in 0.19s

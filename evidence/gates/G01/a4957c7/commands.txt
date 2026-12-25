@@ -1,0 +1,6 @@
+src-diff | 2026-12-25T20:12:19Z | exit 0 | git diff --exit-code 8315ef6029e7bd9e6d1ef73afea3656bb6106e14 -- src
+sync | 2026-12-25T20:12:19Z | exit 0 | uv sync --locked
+release | 2026-12-25T20:12:20Z | exit 0 | uv run --locked python scripts/verify.py --profile release --output evidence/retest-release
+g01 | 2026-12-25T20:14:33Z | exit 0 | uv run --locked python scripts/verify_g01.py --output evidence/retest-g01
+scan | 2026-12-25T20:17:53Z | exit 0 | uv run --locked python scripts/scan_g01.py --output <tmp>/out4/scan
+mutation | 2026-12-25T20:18:05Z | exit 0 | uv run --locked --with mutmut==3.10.0 python scripts/measure_mutation.py --output <tmp>/out4/mutation --work <descartável> --classification evidence/gates/G01/024a4b1/mutation/classification.json

@@ -1,0 +1,12 @@
+allow_nan=None refuses NaN like False: True
+ensure_ascii=None writes text unescaped like False: True
+codec names ignore case: True
+SQL keywords and identifiers ignore case: ('a',)
+PRAGMA ignores case: True
+_json_value is used only inside its own module: ['ledger']
+_require_json is used only inside its own module: ['scheduler']
+no code reads rows by column name: True
+create, BEGIN IMMEDIATE, schema changed=False: waited for the writer and succeeded
+create, BEGIN IMMEDIATE, schema changed=True: waited for the writer and succeeded
+create, BEGIN DEFERRED, schema changed=False: waited for the writer and succeeded
+create, BEGIN DEFERRED, schema changed=True: waited for the writer and succeeded

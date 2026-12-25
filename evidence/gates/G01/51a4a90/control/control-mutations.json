@@ -1,0 +1,92 @@
+[
+  {
+    "id": "K01_IGNORE_PAUSE",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(confirmed=0) tests/test_control.py::PauseWhileRunning::test_pause_from_another_process_freezes_a_started_runner"
+  },
+  {
+    "id": "K02_IGNORE_EPOCH",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::Transitions::test_old_runner_is_fenced_after_resume"
+  },
+  {
+    "id": "K03_EPOCH_NOT_BUMPED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(position=0) tests/test_control.py::ResumeMatchesContinuousRun::test_every_pause_position_of_seed_42"
+  },
+  {
+    "id": "K04_CONTROL_HASH",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status', column='status') tests/test_control.py::Validation::test_isolated_corruption_of_each_field"
+  },
+  {
+    "id": "K05_POSITION_WITNESS",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status', column='position', value='5') tests/test_control.py::Validation::test_resealed_but_invalid_records"
+  },
+  {
+    "id": "K06_PLAN_TYPES",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status') tests/test_control.py::Validation::test_proposal_types_are_compared_strictly"
+  },
+  {
+    "id": "K07_STATUS_COHERENCE",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status', column='status', value='unknown') tests/test_control.py::Validation::test_resealed_but_invalid_records"
+  },
+  {
+    "id": "K08_EXPORT_PREFIX",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::Validation::test_paused_prefix_is_not_a_final_run"
+  },
+  {
+    "id": "K09_CANCEL_EXPORT",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(paused=False) tests/test_control.py::Transitions::test_cancel_from_running_and_paused_stops_the_runner"
+  },
+  {
+    "id": "K10_LIMIT_NOT_STORED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(seed=0, max_rounds=3) tests/test_control.py::ResumeMatchesContinuousRun::test_repeated_pauses_other_seeds_and_limits"
+  },
+  {
+    "id": "K11_PAUSE_REOPENS",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(status='cancelled') tests/test_control.py::Transitions::test_terminal_states_persist_and_block_everything"
+  },
+  {
+    "id": "K12_GUARD_TRIGGER",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='none') tests/test_control.py::Transitions::test_direct_ledger_append_cannot_bypass_control"
+  },
+  {
+    "id": "K13_COMMIT_TIMEOUT",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_commit_waits_for_a_reader_instead_of_failing"
+  },
+  {
+    "id": "K14_LOCK_DEADLINE",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_pause_is_not_confirmed_inside_an_open_opportunity"
+  },
+  {
+    "id": "K15_CREATES_ON_READ",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::Validation::test_only_start_may_create_or_alter_a_database"
+  },
+  {
+    "id": "K16_START_NOT_ATOMIC",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(point='start-control') tests/test_control.py::ProcessFailure::test_kill_during_start_leaves_all_or_nothing"
+  },
+  {
+    "id": "K17_EVENT_NOT_ATOMIC",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_concurrent_status_readers_do_not_break_the_runner"
+  },
+  {
+    "id": "K18_SNAPSHOT_NOT_ATOMIC",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_concurrent_status_readers_do_not_break_the_runner"
+  }
+]

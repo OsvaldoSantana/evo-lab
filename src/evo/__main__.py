@@ -7,6 +7,7 @@ import json
 import sqlite3
 from pathlib import Path
 
+from evo import control_cli
 from evo.domain import step
 from evo.ledger import Ledger
 from evo.scheduler import replay, run_scripted
@@ -32,6 +33,7 @@ def main() -> int:
     ledger_check.add_argument("database", type=Path)
     ledger_check.add_argument("run_id")
     ledger_check.add_argument("run", type=Path)
+    control_cli.add_commands(commands)
     args = cli.parse_args()
     try:
         if args.command == "demo":
@@ -77,6 +79,8 @@ def main() -> int:
                     indent=2,
                 )
             )
+        elif args.command == "control":
+            control_cli.execute(args)
         elif args.command == "ledger-check":
             if not args.database.is_file():
                 raise ValueError("database not found")

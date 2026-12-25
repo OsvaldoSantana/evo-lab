@@ -1,0 +1,69 @@
+"""Premises behind the mutants classified as equivalent. Run from the repository root."""
+
+import codecs
+import json
+import re
+import sqlite3
+import tempfile
+import threading
+from pathlib import Path
+
+from evo.ledger import Ledger
+
+nan = float("nan")
+
+
+def refused(value, **options) -> bool:
+    try:
+        json.dumps(value, **options)
+    except ValueError:
+        return True
+    return False
+
+
+print("allow_nan=None refuses NaN like False:", refused(nan, allow_nan=None))
+print(
+    "ensure_ascii=None writes text unescaped like False:",
+    json.dumps("ç", ensure_ascii=None) == json.dumps("ç", ensure_ascii=False) == '"ç"',
+)
+print("codec names ignore case:", codecs.lookup("UTF-8").name == codecs.lookup("utf-8").name)
+
+db = sqlite3.connect(":memory:")
+db.execute("create table Runs (Run_Id text)")
+db.execute("insert into RUNS (RUN_ID) values ('a')")
+print("SQL keywords and identifiers ignore case:", db.execute("SELECT run_id FROM runs").fetchone())
+db.execute("pragma busy_timeout = 0")
+print("PRAGMA ignores case:", db.execute("PRAGMA BUSY_TIMEOUT").fetchone() == (0,))
+
+sources = {p.stem: p.read_text(encoding="utf-8") for p in Path("src/evo").glob("*.py")}
+for helper in ("_json_value", "_require_json"):
+    callers = sorted(n for n, text in sources.items() if re.search(rf"\b{helper}\(", text))
+    print(f"{helper} is used only inside its own module: {callers}")
+print(
+    "no code reads rows by column name:",
+    not any("row_factory" in text or 'row["' in text for text in sources.values()),
+)
+
+# Ledger.create with a deferred BEGIN while another writer holds the lock.
+scenario = json.loads(Path("fixtures/p0.json").read_text(encoding="utf-8"))
+for immediate in (True, False):
+    path = Path(tempfile.mkdtemp()) / "probe.db"
+    with Ledger(path, timeout=10) as ledger:
+        original = ledger._begin
+        ledger._begin = lambda *, write: original(write=write and immediate)
+        for changed_schema in (False, True):
+            other = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
+            if changed_schema:
+                other.execute("CREATE TABLE extra (x)")
+            other.execute("BEGIN IMMEDIATE")
+            timer = threading.Timer(0.3, other.rollback)
+            timer.start()
+            try:
+                ledger.create(f"r{changed_schema}", scenario)
+                outcome = "waited for the writer and succeeded"
+            except sqlite3.OperationalError as exc:
+                outcome = str(exc)
+            timer.join()
+            other.close()
+            kind = "IMMEDIATE" if immediate else "DEFERRED"
+            print(f"create, BEGIN {kind}, schema changed={changed_schema}: {outcome}")

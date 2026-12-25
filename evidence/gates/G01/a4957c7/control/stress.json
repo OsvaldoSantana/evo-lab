@@ -1,0 +1,72 @@
+[
+  {
+    "case": "crash seed 0",
+    "kills": 1,
+    "same": true
+  },
+  {
+    "case": "crash seed 1",
+    "kills": 2,
+    "same": true
+  },
+  {
+    "case": "crash seed 2",
+    "kills": 1,
+    "same": true
+  },
+  {
+    "case": "crash seed 3",
+    "kills": 3,
+    "same": true
+  },
+  {
+    "case": "crash seed 4",
+    "kills": 6,
+    "same": true
+  },
+  {
+    "case": "crash seed 5",
+    "kills": 1,
+    "same": true
+  },
+  {
+    "case": "crash seed 6",
+    "kills": 1,
+    "same": true
+  },
+  {
+    "case": "crash seed 7",
+    "kills": 7,
+    "same": true
+  },
+  {
+    "case": "burst seed 0",
+    "epoch": 5,
+    "same": true
+  },
+  {
+    "case": "burst seed 1",
+    "epoch": 3,
+    "same": true
+  },
+  {
+    "case": "burst seed 2",
+    "epoch": 4,
+    "same": true
+  },
+  {
+    "case": "burst seed 3",
+    "epoch": 4,
+    "same": true
+  },
+  {
+    "case": "burst seed 4",
+    "epoch": 3,
+    "same": true
+  },
+  {
+    "case": "burst seed 5",
+    "epoch": 5,
+    "same": true
+  }
+]
