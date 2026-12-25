@@ -4,7 +4,8 @@ Runs only on native Windows with CPython 3.12: WSL, Wine and other systems are
 refused. It runs the whole test suite and four drills with real processes in a
 folder whose path has spaces, then writes windows.json with SHA, system,
 versions, commands and exit codes. Every skipped test is listed with its reason
-and fails the run. scripts/verify.py is not run here: its coverage lookup uses
+and fails the run. A failed drill, close or cleanup is recorded, and
+windows.json is written from the moment the run begins. scripts/verify.py is not run here: its coverage lookup uses
 "/" in a path. A check that did not run is a failure.
 Usage: uv run --locked python scripts/verify_windows.py --output evidence/windows
 """
@@ -19,6 +20,7 @@ import os
 from pathlib import Path
 import platform
 import queue
+import shutil
 import signal
 import sqlite3
 import subprocess
@@ -31,6 +33,7 @@ from xml.etree import ElementTree
 from verify_g01 import SEED_42_HASH, clean_tree
 
 ROOT = Path(__file__).resolve().parents[1]
+CLEANUP_SECONDS = 10.0  # an antivirus or a dying process may hold a file for a while
 KILL_CODE = 137  # os.kill on Windows is TerminateProcess with this exit code
 KILL_SIGNAL = getattr(signal, "SIGKILL", KILL_CODE)
 KILLED = -KILL_SIGNAL if os.name == "posix" else KILL_SIGNAL
@@ -136,12 +139,14 @@ class Runner:
         return self.process.returncode
 
     def close(self) -> None:
-        if self.process.poll() is None:
-            self.process.kill()
-        self.finish()
-        self.reader.join(timeout=10)
-        for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
-            stream.close()
+        try:
+            if self.process.poll() is None:
+                self.process.kill()
+            self.finish()
+        finally:
+            self.reader.join(timeout=10)
+            for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+                stream.close()
 
 
 class Drill:
@@ -290,22 +295,46 @@ def repeated_pause(drill: Drill) -> dict:
 DRILLS = (pause_and_new_process, forced_kill, verifiers, repeated_pause)
 
 
+def remove_folder(folder: Path) -> str | None:
+    """Delete a drill folder, retrying; the last error if it could not be."""
+    deadline = time.monotonic() + CLEANUP_SECONDS
+    while True:
+        try:
+            shutil.rmtree(folder)
+            return None
+        except OSError as exc:
+            if not folder.exists():
+                return None
+            if time.monotonic() >= deadline:
+                return repr(exc)
+            time.sleep(0.2)
+
+
 def run_drill(function) -> dict:
-    with tempfile.TemporaryDirectory(prefix="evo g01 drill ") as temp:
-        folder = Path(temp) / "folder with spaces"
+    temp = Path(tempfile.mkdtemp(prefix="evo g01 drill "))
+    start = time.monotonic()
+    drill, close_errors, cleanup_error = None, [], None
+    try:
+        folder = temp / "folder with spaces"
         folder.mkdir()
         drill = Drill(folder)
-        start = time.monotonic()
-        try:
-            record = {"passed": True, **function(drill)}
-        except Exception as exc:  # an unfinished drill is never a pass
-            record = {"passed": False, "error": repr(exc)}
-        finally:
-            for runner in drill.runners:
+        record = {"passed": True, **function(drill)}
+    except Exception as exc:  # an unfinished drill is never a pass
+        record = {"passed": False, "error": repr(exc)}
+    finally:
+        for runner in drill.runners if drill else []:
+            try:
                 runner.close()
-        record["seconds"] = round(time.monotonic() - start, 1)
-        record["commands"] = drill.commands
-        return record
+            except Exception as exc:  # recorded beside, never over, the drill's error
+                close_errors.append(repr(exc))
+        cleanup_error = remove_folder(temp)
+    if close_errors:
+        record.update(passed=False, close_errors=close_errors)
+    if cleanup_error:
+        record.update(passed=False, cleanup_error=cleanup_error)
+    record["seconds"] = round(time.monotonic() - start, 1)
+    record["commands"] = drill.commands if drill else []
+    return record
 
 
 def read_junit(path: Path) -> dict:
@@ -346,6 +375,20 @@ def suite(out: Path) -> dict:
     return record
 
 
+def identification() -> dict:
+    return {
+        "commit": output_of("git", "rev-parse", "HEAD"),
+        "system": platform.platform(),
+        "windows": platform.win32_ver(),
+        "machine": platform.machine(),
+        "python": sys.version,
+        "sqlite": sqlite3.sqlite_version,
+        "git": output_of("git", "--version"),
+        "uv": output_of("uv", "--version"),
+        "repository_path_has_spaces": " " in str(ROOT),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "evidence/windows")
@@ -355,35 +398,39 @@ def main() -> int:
         print(f"verify_windows refused: {reason}")
         return 2
     out.mkdir(parents=True, exist_ok=True)
-    commit = output_of("git", "rev-parse", "HEAD")
-    checks = {"clean_tree": clean_tree(out)}
-    print(f"clean_tree: {'PASS' if checks['clean_tree']['passed'] else 'FAIL'}", flush=True)
-    try:
-        checks["suite"] = suite(out)
-    except Exception as exc:  # no report from the suite means it did not pass
-        checks["suite"] = {"passed": False, "error": repr(exc)}
-    print(f"suite: {'PASS' if checks['suite']['passed'] else 'FAIL'}", flush=True)
-    for drill_function in DRILLS:
-        name = drill_function.__name__
-        checks[name] = run_drill(drill_function)
-        print(f"{name}: {'PASS' if checks[name]['passed'] else 'FAIL'}", flush=True)
     report = {
         "gate": "G01 operator control on native Windows",
-        "commit": commit,
-        "system": platform.platform(),
-        "windows": platform.win32_ver(),
-        "machine": platform.machine(),
-        "python": sys.version,
-        "sqlite": sqlite3.sqlite_version,
-        "git": output_of("git", "--version"),
-        "uv": output_of("uv", "--version"),
-        "repository_path_has_spaces": " " in str(ROOT),
         "differences_from_posix": DIFFERENCES,
-        "checks": checks,
-        "passed": all(record["passed"] for record in checks.values()),
+        "checks": {},
+        "passed": False,
     }
-    (out / "windows.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"G01 Windows: {'PASS' if report['passed'] else 'FAIL'} at {commit}")
+
+    def save() -> None:
+        text = json.dumps(report, indent=2, default=repr) + "\n"
+        (out / "windows.json").write_text(text, encoding="utf-8")
+
+    def attempt(name: str, function) -> None:
+        try:
+            record = function()
+        except Exception as exc:  # a check that did not finish did not pass
+            record = {"passed": False, "error": repr(exc)}
+        report["checks"][name] = record
+        print(f"{name}: {'PASS' if record['passed'] else 'FAIL'}", flush=True)
+        save()
+
+    save()  # replaces any older report before anything can go wrong
+    try:
+        report.update(identification())
+        attempt("clean_tree", lambda: clean_tree(out))
+        attempt("suite", lambda: suite(out))
+        for drill_function in DRILLS:
+            attempt(drill_function.__name__, lambda f=drill_function: run_drill(f))
+        report["passed"] = all(record["passed"] for record in report["checks"].values())
+    except Exception as exc:
+        report["error"] = repr(exc)
+    finally:
+        save()
+    print(f"G01 Windows: {'PASS' if report['passed'] else 'FAIL'} at {report.get('commit')}")
     return 0 if report["passed"] else 1
 
 
