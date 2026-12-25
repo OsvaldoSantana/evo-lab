@@ -17,3 +17,17 @@ Objeto: `28a2f42`. Revisor: subagente em contexto separado, somente leitura no r
 | H1-12 | baixa | igualdade é estrutural, não em bytes | §6 |
 | H1-13 | baixa | ensaios ausentes | matriz |
 | H1-14 | baixa | `state_hash` no controle é redundante | removido |
+
+H1-02 foi dedução a partir do texto; os demais achados altos e os de lock, trigger, tipos e SIGKILL foram reproduzidos em protótipo do revisor.
+
+## Reconferência (`42d11b4`)
+Veredito: **LIBERA A IMPLEMENTAÇÃO** (vale para o contrato, não para o código). H1-01…14 fechados. Protocolo emendado no protótipo do revisor: 12/12 pausas confirmadas com runner livre e leitor em laço, espera máxima 57 ms naquela máquina (não é garantia).
+
+| ID | Sev. | Ressalva | Tratamento |
+| --- | --- | --- | --- |
+| N1 | baixa | `control_hash`: objetos ou texto? | §1: objetos decodificados |
+| N2 | baixa | `stopped` e `superseded` simultâneos | §7: `epoch` prevalece |
+| N3 | baixa | teste longo caro se a pausa falhar | prazo e encerramento do processo no teste |
+| N4 | baixa | apagar a linha de `controls` desprotege a execução | §5: limite declarado |
+
+Não verificado pelo revisor: suíte e gate release, WAL, outras plataformas, disco cheio, vários operadores simultâneos, históricos acima de 1.000 eventos, textos de MD-001 e PIT-001, implementação (inexistente à época).

@@ -4,7 +4,7 @@ Estado: **PROPOSTO, revisão 2**, com as emendas do H1 (`evidence/gates/G01/h1-r
 ## 1. Camadas e fonte de verdade
 - **Autoridade do progresso: o prefixo de eventos confirmado no ledger.** Posição = número de eventos; próxima oportunidade = `schedule[posição]`, recalculado de `seed`, atores e `max_rounds`.
 - O **registro de controle** é uma linha por execução, na tabela separada `controls` do mesmo arquivo, todas as colunas `NOT NULL`. Não altera cenário, estado nem evento P0, e não é visível a participantes. Campos: `contract` (`"evo-control/1"`), `manifest` (JSON canônico com exatamente `seed`, `max_rounds`, `plans`), `status`, `epoch` (int ≥ 1), `position` (int ≥ 0) e `control_hash`.
-- `control_hash` é o SHA-256 do JSON canônico de `{contract, run_id, scenario, manifest, status, epoch, position}`, regravado em toda transição. Edição isolada de qualquer campo é detectada, inclusive reabrir um terminal ou rebaixar `epoch`.
+- `control_hash` é o SHA-256 do JSON canônico de `{contract, run_id, scenario, manifest, status, epoch, position}`, com `manifest` e `scenario` como objetos JSON decodificados (não texto), regravado em toda transição. Edição isolada de qualquer campo é detectada, inclusive reabrir um terminal ou rebaixar `epoch`.
 - `position` é uma **testemunha redundante**, gravada na transação do evento. Divergência do prefixo é corrupção: rejeita, nunca repara. (Cobre uma lacuna do ledger P0: apagar um último evento sem efeito material não muda o snapshot.)
 - O manifesto é imutável. Não há comando para mudar seed, plano, cenário ou limite.
 
@@ -45,7 +45,7 @@ Toda operação sobre execução existente valida, na sua própria transação: 
 
 Só `start` pode criar arquivo, tabela e trigger, mesmo que depois seja recusado (nesse caso sem criar execução). As demais operações exigem arquivo e tabela `controls` existentes e não executam DDL efetiva: não criam arquivo nem alteram um banco v1.
 
-Hashes detectam inconsistência e edição acidental; **não autenticam**: quem recalcular os hashes, ou restaurar uma versão anterior coerente do banco, não é detectado.
+Hashes detectam inconsistência e edição acidental; **não autenticam**: quem recalcular os hashes, ou restaurar uma versão anterior coerente do banco, não é detectado. Se a linha de `controls` for apagada, o controlador recusa a execução, mas ela volta a ser uma execução v1 comum e o trigger deixa de protegê-la.
 
 ## 6. Export e compatibilidade v1
 - `export` só aceita estado terminal e produz o JSON v1 de `RUNNER.md`, aceito por `replay` e `ledger-check` sem mudanças. Em `complete`/`limit`, `stop_after = null` e há igualdade estrutural com `run_scripted` (a ordem das chaves no texto pode diferir). Em `cancelled` com `n` eventos, `stop_after = n`, estruturalmente igual a `run_scripted(..., stop_after=n)`: no v1 esse campo registra a posição do cancelamento, e a origem (operador) fica no controle.
@@ -60,7 +60,7 @@ Biblioteca: `evo.control.Controller`. CLI `python -m evo control ...`:
 Saída em stdout, um objeto JSON por linha:
 - **status**: `contract, run_id, status, final, epoch, position, total, next, score, state_hash`. `next` é `{seq, round, actor_id}` ou `null` se terminal; `total` é o tamanho do schedule. `pause` e `cancel` acrescentam `changed`; `export` devolve o status.
 - **evento** (runner), só após o commit: `confirmed, round, actor_id, accepted, state_hash`, com `confirmed` = `seq`.
-- **fim do runner**: status mais `runner`: `stopped` (encontrou pausa ou terminal) ou `superseded` (barrado por `epoch`).
+- **fim do runner**: status mais `runner`: `stopped` (encontrou pausa ou terminal) ou `superseded` (o `epoch` atual difere do seu; prevalece sobre `stopped`).
 
 Códigos: 0 se o comando valeu ou o runner parou em estado válido, inclusive `superseded`; 2 em erro, com mensagem em stderr.
 
