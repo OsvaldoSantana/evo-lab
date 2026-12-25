@@ -138,7 +138,6 @@ class Verified(ExportCase):
         elsewhere = self.dir / "other folder"
         elsewhere.mkdir()
         (elsewhere / "copy.json").write_bytes(export.read_bytes())
-        self.db.unlink()
         for extra, compared in (((), False), (("--expect-manifest", kept_outside), True)):
             with self.subTest(compared=compared):
                 result = subprocess.run(

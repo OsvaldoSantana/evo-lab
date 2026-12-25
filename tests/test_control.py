@@ -18,6 +18,7 @@ import threading
 import time
 import unittest
 
+from control_worker import KILLED
 from evo.control import Controller
 from evo.domain import step
 from evo.ledger import Ledger
@@ -137,7 +138,7 @@ class ControlCase(unittest.TestCase):
             [sys.executable, str(ROOT / "tests/control_worker.py"), str(self.db), "r", *args],
             **self.process({}, capture_output=True),
         )
-        self.assertEqual(result.returncode, -signal.SIGKILL, result.stderr)
+        self.assertEqual(result.returncode, KILLED, result.stderr)
 
 
 class PauseWhileRunning(ControlCase):
@@ -520,13 +521,29 @@ class ProcessFailure(ControlCase):
         self.recover_and_compare()
 
     def test_operator_interrupt_is_a_clean_process_loss(self) -> None:
-        runner = self.spawn("start", self.db, "r", "--step")
-        self.assertEqual(json.loads(runner.stdout.readline()), {"awaiting": 1})
-        runner.send_signal(signal.SIGINT)
-        _, error = runner.communicate(timeout=60)
-        self.assertEqual(runner.returncode, 2, error)
-        self.assertNotIn("Traceback", error)
-        self.recover_and_compare()
+        """POSIX also sends SIGINT from outside. Windows cannot deliver Ctrl-C to
+        one child, so there only the child that raises it itself is exercised."""
+        deliveries = ("outside", "inside") if os.name == "posix" else ("inside",)
+        for delivery in deliveries:
+            with self.subTest(delivery=delivery):
+                self.db = self.dir / f"interrupt-{delivery}.db"
+                if delivery == "outside":
+                    runner = self.spawn("start", self.db, "r", "--step")
+                    self.assertEqual(json.loads(runner.stdout.readline()), {"awaiting": 1})
+                    runner.send_signal(signal.SIGINT)
+                    _, error = runner.communicate(timeout=60)
+                    code = runner.returncode
+                else:
+                    worker = str(ROOT / "tests/control_worker.py")
+                    result = subprocess.run(
+                        [sys.executable, worker, str(self.db), "r", "interrupt"],
+                        **self.process({}, capture_output=True),
+                    )
+                    error, code = result.stderr, result.returncode
+                self.assertEqual(code, 2, error)
+                self.assertIn("interrupted", error)
+                self.assertNotIn("Traceback", error)
+                self.recover_and_compare()
 
 
 class Validation(ControlCase):
@@ -731,7 +748,7 @@ class Boundaries(unittest.TestCase):
         )
         for file in sorted((ROOT / "src/evo").glob("*.py")):
             names = set()
-            for node in ast.walk(ast.parse(file.read_text())):
+            for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.Import):
                     names |= {alias.name for alias in node.names}
                 elif isinstance(node, ast.ImportFrom):

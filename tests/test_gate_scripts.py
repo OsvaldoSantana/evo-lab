@@ -110,8 +110,9 @@ class CleanTree(unittest.TestCase):
         self.assertDirty("conftest.py")
 
     def test_outside_a_repository_fails_closed(self) -> None:
-        shutil.rmtree(self.repo / ".git", ignore_errors=True)
-        self.assertFalse(self.check()["passed"])
+        plain = self.repo.parent / "not a repository"
+        plain.mkdir()
+        self.assertFalse(self.gate.clean_tree(plain, root=plain)["passed"])
 
 
 if __name__ == "__main__":

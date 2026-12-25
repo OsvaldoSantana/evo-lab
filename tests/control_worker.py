@@ -1,8 +1,11 @@
-"""Disposable operator process that dies by SIGKILL at one exact persistence point.
+"""Disposable operator process that dies abruptly at one exact persistence point.
 
 Faults are injected from the outside with TEMP triggers on this process's own
-connection, so production code carries no test hook.
+connection, so production code carries no test hook. On POSIX the process sends
+itself SIGKILL; on Windows os.kill is TerminateProcess with WINDOWS_KILL_CODE.
+Neither runs any cleanup.
 Usage: control_worker.py DB RUN_ID ACTION POINT SKIP [spill]
+       control_worker.py DB RUN_ID interrupt
 """
 
 import json
@@ -11,7 +14,12 @@ from pathlib import Path
 import signal
 import sys
 
+from evo.__main__ import main as cli
 from evo.control import Controller
+
+WINDOWS_KILL_CODE = 137  # distinct from the 0, 1 and 2 an ordinary exit can give
+KILL_SIGNAL = getattr(signal, "SIGKILL", WINDOWS_KILL_CODE)
+KILLED = -KILL_SIGNAL if os.name == "posix" else KILL_SIGNAL
 
 TRAPS = {
     "control": "AFTER UPDATE ON main.controls",
@@ -23,10 +31,27 @@ TRAPS = {
 
 
 def die(*_: object) -> None:
-    os.kill(os.getpid(), signal.SIGKILL)
+    os.kill(os.getpid(), KILL_SIGNAL)
+
+
+class InterruptingInput:
+    """Stands for stdin: Ctrl-C arrives while the runner waits for the operator."""
+
+    def readline(self) -> str:
+        signal.raise_signal(signal.SIGINT)
+        return "\n"
+
+
+def interrupt(database: str, run_id: str) -> None:
+    """The real CLI, with the interrupt raised inside this process."""
+    sys.stdin = InterruptingInput()
+    sys.argv = ["evo", "control", "start", database, run_id, "--step"]
+    raise SystemExit(cli())
 
 
 def main() -> None:
+    if sys.argv[3] == "interrupt":
+        interrupt(*sys.argv[1:3])
     database, run_id, action, point, skip, *extra = sys.argv[1:]
     controller = Controller(database, create=action == "start")
     connection = controller._conn
