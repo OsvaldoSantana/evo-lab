@@ -11,3 +11,17 @@ Testes propostos antes do código. Resultados só entram no relatório de aceite
 | G01-C06 | AT-04/10 | §5, §6 | Corrupção isolada de cada campo (inclusive `cancelled→running` e `epoch` menor), versão desconhecida, tipos trocados que sobrevivam à afinidade do SQLite, `1`/`true` em proposta, plano/seed/evento alterados, último evento apagado, run_id errado, execução v1; caminho inexistente não cria arquivo e banco v1 não muda; prefixo não exportável; `replay` rejeita `status`; `export` não sobrescreve; `ledger-check` do export | JUnit |
 | G01-C07 | AT-01…04 | — | Suíte existente sem alteração; demo seed 42; diff vazio em domínio, oráculo, fixtures e contratos v1; imports externos ausentes | `verification.json` |
 | G01-C08 | PIT-001 §06 | — | `scripts/verify.py --profile release`; `scripts/verify_g01.py` com mutações selecionadas do controlador | `verification.json`, `g01.json` |
+
+## Pendências do reteste (PR #2)
+| ID | Requisito | Contrato | Ensaio | Evidência |
+| --- | --- | --- | --- | --- |
+| IR-01 | Ator e rodada de cada evento conferidos contra a seed | §6 | `test_control.py::Integrity::test_actor_order_is_checked_against_the_seed`; mutação K19 | JUnit, `g01.json` |
+| IR-02 | Árvore examinada por inteiro; só evidência nova não rastreada é tolerada | — | `test_gate_scripts.py` | JUnit, `g01.json` |
+| IR-03 | Export comprova plano e limite com hash guardado fora do banco | §6.1, §6.2 | `test_export.py`; mutações K20–K30; regressão do v1 contra `04c781d` | JUnit, `g01.json` |
+| IR-04 | Alteração coerente do banco só é vista com hash externo anterior | §6.2 | `test_export.py` (limites declarados) | JUnit |
+| PIT-001 §06 | Mutation score ≥ 85% no escopo crítico, sobreviventes auditados | — | `scripts/measure_mutation.py` | `mutation-score.json`, `undetected-mutants.json` |
+| PIT-001 §06 | Dependências e segredos | — | `scripts/scan_g01.py` | `scans.json`, `uv-audit.json` |
+| PIT-001 §06 | Desempenho contra a base | — | `scripts/bench_g01.py` | `benchmark.json` |
+| PD-001 | Windows nativo | §8 | `scripts/verify_windows.py` | `windows.json` |
+
+AT-10 continua parcial: não há importação para banco (G06).
