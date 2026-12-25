@@ -15,7 +15,7 @@ Todos os campos ficam **N/D**. Motivo: titular sem PC Windows disponível em 25/
 | Node, npm | N/D |
 | Ollama, Claude Code, Codex, OpenCode | N/D |
 
-Consequência: o PD-001 §14 pede a capacidade do equipamento; este requisito de D00 não está atendido para o PC do operador. Windows nativo segue não executado.
+Consequência: o PD-001 §14 pede a capacidade do equipamento; este requisito de D00 não está atendido para o PC do operador. No PC do operador nada foi executado. Windows nativo rodou só em runner hospedado: Windows Server 2025, SHA `b6c6b1f` ([execução 51863875306](https://github.com/OsvaldoSantana/evo-lab/actions/runs/51863875306)).
 
 ## 2. Ambiente onde o executor roda
 Contêiner Linux efêmero de sessão em nuvem. Descreve só esta execução; não representa o PC do operador nem garante que outra sessão seja igual.

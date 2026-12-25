@@ -41,7 +41,7 @@ PYTHONPATH=src uv run --locked python -m evo control check-export exp01-vinculad
 `check-export` só lê o arquivo. Sem `--expect-manifest` ele confere a coerência interna, que um arquivo alterado e recalculado por inteiro também satisfaz. O hash não cobre o ponto de parada: um prefixo cancelado mais curto, ou uma continuação dos mesmos planos, passa mesmo com o hash correto. Detalhes: `contracts/CONTROL_G01.md` §6.1 e §6.2, `docs/adr/ADR-002-export-vinculado.md`.
 
 ### Windows nativo
-`scripts/verify_windows.py` roda a suíte e os ensaios de processo em Windows nativo com Python 3.12, e recusa qualquer outro ambiente:
+`scripts/verify_windows.py` roda a suíte e os ensaios de processo em Windows nativo com Python 3.12, e recusa qualquer outro ambiente. Passou em `b6c6b1f` num runner Windows Server 2025 ([execução 51863875306](https://github.com/OsvaldoSantana/evo-lab/actions/runs/51863875306): 164 testes, 0 pulado, 0 falha, ensaios em PASS). Isso **não** prova Windows 11, PC físico, Ctrl-C de console nem o perfil release, que não roda em Windows:
 
 ```powershell
 uv run --locked python scripts/verify_windows.py --output evidence/windows
@@ -63,6 +63,8 @@ uv run --locked python scripts/bench_g01.py --output <pasta>
 - JSON Schema v1 em `contracts/schemas/v1/`, com exemplos válidos e inválidos em `contracts/examples/`; o que cada um cobre está em `docs/adr/ADR-003-baseline-contratos.md`.
 - Matriz requisito, teste e evidência: `docs/traceability.csv`.
 - Inventário, ambientes, dependências, ferramentas e decisões: `docs/development/`.
+- O repositório é público, sem licença de código aberto. Antes de publicar algo nele: `docs/development/repositorio-publico.md`.
+- Descrição do modelo no protocolo ODD (versão 0, só o P0): `docs/odd.md`. Pacotes entregues: `CHANGELOG.md`.
 
 Os schemas não entram em `verify.py`; confira-os à parte (`jsonschema` não é dependência do projeto):
 
@@ -74,4 +76,4 @@ uv run --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
 `contracts/P0.md`, `contracts/RUNNER.md`, `AGENTS.md`, `docs/sources.md`. O QA independente usa oráculo separado, 200 sequências × 30 passos no perfil integration, 1.000 × 30 no release, Hypothesis stateful, testes transacionais e 12 mutações críticas manuais descartáveis. Os gates não calculam mutation score; a medição ampla é feita à parte por `scripts/measure_mutation.py` e registrada por SHA em `evidence/gates/G01/`. A comparação em processos com PYTHONHASHSEED diferente deve gerar export idêntico. A última evidência ficará em `evidence/`.
 
 ## Limites
-O P0 não demonstra emergência, inteligência coletiva ou transferência. Não há LLM, memória, comunicação, interface gráfica ou experimentos com populações reais. `demo` oferece parada por limite/cancelamento programado; pausa, retomada e cancelamento pelo operador existem em `control`, com homologação de G01 pendente. SQLite local verifica integridade por replay; hashes não autenticam alterações coerentes de todo o histórico. Validação em Windows real não realizada; a concorrência entre processos foi ensaiada somente em Linux, pelo gate G01. O ledger revalida histórico em cada append; adequado ao pequeno P0, custo acumulado quadrático ainda não otimizado.
+O P0 não demonstra emergência, inteligência coletiva ou transferência. Não há LLM, memória, comunicação, interface gráfica ou experimentos com populações reais. `demo` oferece parada por limite/cancelamento programado; pausa, retomada e cancelamento pelo operador existem em `control`, com homologação de G01 pendente. SQLite local verifica integridade por replay; hashes não autenticam alterações coerentes de todo o histórico. Em Windows há só a execução citada acima (Windows Server 2025). A concorrência entre processos foi ensaiada em Linux, pelo gate G01, e os ensaios de processo também rodaram naquela execução. G01 em HOLD (issue #10). O ledger revalida histórico em cada append; adequado ao pequeno P0, custo acumulado quadrático ainda não otimizado.

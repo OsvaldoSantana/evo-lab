@@ -10,9 +10,12 @@
 - [x] G01/IR-01…03 — pendências do reteste fechadas em `024a4b1`, executadas pelo autor
 - [x] G01/PIT-001 §06 — mutation score, dependências, segredos e benchmark medidos em `024a4b1`
 - [x] G01/W-01, W-02, SEC-01 — correções do reteste em `a4957c7`, executadas pelo autor
-- [ ] G01/PD-001 — Windows nativo: script pronto, nunca executado em Windows
-- [ ] G01 — aceite completo: pendentes a verificação independente com execução real e a decisão do integrador e do proprietário.
+- [x] G01/PD-001 — Windows nativo: `verify_windows.py` passou em `b6c6b1f` (Windows Server 2025, execução 51863875306); não cobre Windows 11, PC físico, Ctrl-C de console nem o perfil release
+- [ ] G01 — aceite completo: em HOLD (issue #10): NC-G01-01, JZ-01 e checkpoint por rodada abertos; depois, repetição dos gates no SHA final e novo julgamento
 - [ ] D00 (#3) — inventário, ambientes, dependências, ferramentas, templates e decisão: escritos (EVO-PROMPT-003); PC do operador N/D; revisão independente pendente
 - [ ] D01 (#4) — schemas v1, exemplos, verificador, ADR-003 e matriz: escritos (EVO-PROMPT-003); revisão independente pendente
+- [x] D00/D01, correção 010 — varredura com regra para os exemplos, política do repositório público, ODD v0 e changelog: entregues pelo autor no PR #28
+- [ ] D00/D01, correção 010 — revisão independente pendente
+- [ ] Varredura em clone com todas as branches: achados de outras branches sem regra
 - [ ] EVO-02 — adaptador local limitado; não iniciar antes de aceite G01 e benchmark
 Referências e sequência completa: docs/sources.md. Registro de evidências por commit em evidence/.

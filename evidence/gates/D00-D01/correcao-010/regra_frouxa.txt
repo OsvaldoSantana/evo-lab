@@ -1,0 +1,24 @@
+BASELINE: exit 0; OK
+campo e lugar, sem valor: exit 1; FAILED (failures=44)
+    test_a_hash_of_another_example_stays_unexplained
+    test_a_planted_credential_in_an_example_stays_unexplained
+    test_a_planted_hash_in_an_example_stays_unexplained
+    test_an_example_hash_needs_its_field_and_place
+    test_planted_constants_only_in_invalid_examples
+qualquer hash de qualquer exemplo: exit 1; FAILED (failures=4)
+    test_a_hash_of_another_example_stays_unexplained
+    test_an_example_hash_needs_its_field_and_place
+constantes aceitas em exemplo valido: exit 1; FAILED (failures=2)
+    test_planted_constants_only_in_invalid_examples
+qualquer hexadecimal em maiusculas no invalido: exit 1; FAILED (failures=9)
+    test_a_planted_credential_in_an_example_stays_unexplained
+    test_planted_constants_only_in_invalid_examples
+tudo em contracts/examples: exit 1; FAILED (failures=47)
+    test_a_hash_of_another_example_stays_unexplained
+    test_a_planted_credential_in_an_example_stays_unexplained
+    test_a_planted_hash_in_an_example_stays_unexplained
+    test_an_example_hash_needs_its_field_and_place
+    test_planted_constants_only_in_invalid_examples
+repro sem recalcular: exit 1; FAILED (failures=1)
+    test_the_repro_output_hash_is_recomputed
+PASS
