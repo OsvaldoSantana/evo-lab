@@ -50,7 +50,7 @@ MUTATIONS = {
     "K02_IGNORE_EPOCH": (CONTROL, "or run.epoch != epoch or", "or"),
     "K03_EPOCH_NOT_BUMPED": (CONTROL, '"running", run.epoch + 1,', '"running", run.epoch,'),
     "K04_CONTROL_HASH": (CONTROL, "if control_hash != _seal(", "if False and _seal("),
-    "K05_POSITION_WITNESS": (CONTROL, "if position != len(events) or", "if"),
+    "K05_POSITION_WITNESS": (CONTROL, "if position != len(events):", "if False:"),
     "K06_PLAN_TYPES": (
         MANIFEST,
         '_canonical(event["action"]) != _canonical(proposal)',
