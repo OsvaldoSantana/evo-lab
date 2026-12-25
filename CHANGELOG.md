@@ -13,7 +13,7 @@ Uma entrada por pacote entregue. O SHA é o do último commit de código ou cont
 ## G01 — correções do reteste (EVO-PROMPT-004) — 25/12/2026 — `a4957c7` **(retroativa)**
 - W-01, W-02 (fechamento de arquivos e relatório no Windows) e SEC-01 (regra de segredos exige campo, lugar e valor).
 - Depois da entrega: `verify_windows.py` passou em `b6c6b1f` num runner Windows Server 2025 (execução 51863875306 do GitHub Actions).
-- Situação: parte do PR #2, não integrado; G01 não homologado. Evidência: `evidence/gates/G01/a4957c7/`.
+- Situação: integrado à `main` em `9af46a2` (PR #2, 25/12/2026); G01 não homologado. Evidência: `evidence/gates/G01/a4957c7/`.
 
 ## G01 — pendências do PR #2 — 25/12/2026 — `024a4b1` **(retroativa)**
 - Export vinculado ao plano e ao limite (ADR-002), ator e rodada testados contra a seed, árvore examinada por inteiro; medições de mutação, dependências, segredos e benchmark.

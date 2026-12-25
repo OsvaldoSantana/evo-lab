@@ -5,13 +5,15 @@ Autor: um único executor de IA. **Nada aqui está aprovado**: os status são de
 | O quê | SHA |
 | --- | --- |
 | Partida (PR #28) | `0be1300517e79c069ccc3bfb4c69e16886740f25` |
-| Base do PR (`claude/practical-pasteur-qw797z`, PR #2), sem mudança | `b6c6b1f4e94a6488c3576bb38112eb989062c6c5` |
-| main | `17a2fa43292562ecb925967e9691609735f27844` |
+| Base do PR no início (PR #2) | `b6c6b1f4e94a6488c3576bb38112eb989062c6c5` |
+| main no início | `17a2fa43292562ecb925967e9691609735f27844` |
+| main depois do PR #2 integrado (23:50 UTC) | `9af46a21380e47ff0d68bc3238ebbfb29c3dff3d` |
+| Merge normal da main na branch | `93bf59e` |
 | Regra do scanner e testes | `6d8b4d1` |
 | Conteúdo verificado | `f80a88b041ecc8f3d123db34285e1a0be7d66840` |
 | SHA final | o HEAD do PR #28 (acrescenta este handoff, a evidência e o SHA no CHANGELOG); o resultado dos gates nele está no corpo do PR |
 
-O PR #2 não foi integrado durante a execução: não houve merge da main nem troca de base. `src/` e `contracts/` não mudaram.
+O PR #2 foi integrado no fim da execução e o PR #28 passou a apontar para a main. A árvore de `9af46a2` é idêntica à de `b6c6b1f` (`src/` e `contracts/` sem mudança), então a main foi integrada à branch por merge comum, que não altera arquivo, e as conferências foram refeitas no SHA final. As primeiras conferências finais, em `33e10f0` (antes do merge), saíram todas com exit 0.
 
 ## Itens
 | Item | Entrega | Status | Ressalva |
