@@ -1,0 +1,19 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Creating virtual environment at: .venv
+Resolved 16 packages in 1ms
+Installed 14 packages in 12ms
+ + coverage==7.18.0
+ + hypothesis==6.177.3
+ + iniconfig==2.3.1
+ + librt==0.17.0
+ + mypy==1.20.2
+ + mypy-extensions==1.2.0
+ + packaging==26.4
+ + pathspec==1.1.1
+ + pluggy==1.7.0
+ + pygments==2.21.1
+ + pytest==9.2.0
+ + ruff==0.17.8
+ + sortedcontainers==2.4.0
+ + typing-extensions==4.16.0

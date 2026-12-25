@@ -1,0 +1,35 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+== lint ==
+All checks passed!
+
+== format ==
+19 files already formatted
+
+== typing ==
+Success: no issues found in 5 source files
+
+== tests ==
+........................ [ 52%]
+.................. [ 91%]
+....                                                                     [100%]
+46 passed, 30126 subtests passed in 32.46s
+
+== coverage_json ==
+Wrote JSON report to <scratch>/logs/release/coverage.json
+
+== selected_mutations ==
+Baseline: PASS | Selected mutations detected: 12/12 | Source unchanged: True
+M01_WIDTH_BOUNDARY: DETECTED (exit 1)
+M02_DIAGONAL: DETECTED (exit 1)
+M03_PICK_CAPACITY: DETECTED (exit 1)
+M04_HANDOFF_CAPACITY: DETECTED (exit 1)
+M05_RECIPE: DETECTED (exit 1)
+M06_INSPECTION: DETECTED (exit 1)
+M07_SCORE: DETECTED (exit 1)
+M08_CUSTODY: DETECTED (exit 1)
+M09_ALIAS: DETECTED (exit 1)
+M10_DESTINATION: DETECTED (exit 1)
+M11_INSPECT_IDEMPOTENT: DETECTED (exit 1)
+M12_SCORE_VALIDATION: DETECTED (exit 1)
+
+P0 release: PASS; branch coverage 98.88888888888889

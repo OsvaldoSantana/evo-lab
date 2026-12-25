@@ -1,0 +1,17 @@
+
+> evo-observatory-ui@0.1.0 e2e
+> playwright test
+
+
+Running 8 tests using 1 worker
+
+  ✓  1 e2e/viewer.spec.ts:114:3 › seed42: every event shows exactly what the fixture records (5.2s)
+  ✓  2 e2e/viewer.spec.ts:114:3 › recusas: every event shows exactly what the fixture records (5.1s)
+  ✓  3 e2e/viewer.spec.ts:211:1 › a refusal is told apart without color (172ms)
+  ✓  4 e2e/viewer.spec.ts:229:1 › timeline: back, slider, event list, play, pause and speed (593ms)
+  ✓  5 e2e/viewer.spec.ts:267:1 › simulation controls are visible and disabled (147ms)
+  ✓  6 e2e/viewer.spec.ts:289:5 › celular › fits the screen and selects on the map (522ms)
+  ✓  7 e2e/viewer.spec.ts:289:5 › celular-estreito › fits the screen and selects on the map (462ms)
+  ✓  8 e2e/viewer.spec.ts:289:5 › desktop › fits the screen and selects on the map (476ms)
+
+  8 passed (13.3s)
