@@ -1,0 +1,13 @@
+1  history  final_hash  igual a um hash de exemplo valido
+2  history  manifest_hash  hash proprio de exemplo invalido
+5  history  manifest_hash  igual a um hash de exemplo valido
+27  history  previous_hash  igual a um hash de exemplo valido
+48  history  state_hash  igual a um hash de exemplo valido
+1  history  state_hash  maiusculas de um hash valido
+1  tree  final_hash  igual a um hash de exemplo valido
+2  tree  manifest_hash  hash proprio de exemplo invalido
+5  tree  manifest_hash  igual a um hash de exemplo valido
+27  tree  previous_hash  igual a um hash de exemplo valido
+48  tree  state_hash  igual a um hash de exemplo valido
+1  tree  state_hash  maiusculas de um hash valido
+arquivos: 30 | fora do padrao: [('tree', 'evidence/gates/D00-D01/findings/repro.txt', 8, 'Hex High Entropy String'), ('history', 'evidence/gates/D00-D01/findings/repro.txt', 8, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 77, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 78, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 94, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 111, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 127, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 158, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 174, 'Hex High Entropy String'), ('history', 'evidence/gates/p0_run.json', 190, 'Hex High Entropy String')] 17

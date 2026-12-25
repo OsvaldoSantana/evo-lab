@@ -1,3 +1,6 @@
+# Status — fechamento documental de D00 e D01 (EVO-PROMPT-003), 25/12/2026
+Base `b6c6b1f` (PR #2); PR #28 empilhado, em rascunho. Escritos: JSON Schema v1, exemplos, verificador, ADR-003, matriz `docs/traceability.csv` (32 PASS, 25 PARCIAL, 17 NAO_EXECUTADO) e documentos em `docs/development/`. Nenhum comportamento do produto mudou. PC do operador N/D; Windows nativo não executado. **`scan_g01.py` passa a falhar** nesta branch por hashes dos exemplos sem regra, e dois achados de código foram registrados sem correção. **D00, D01 e G01 não aceitos**: falta revisão independente e decisão do gestor. Relatório: evidence/gates/D00-D01/handoff.md. Não iniciar EVO-02. O estado do G01 descrito abaixo não mudou.
+
 # Status — candidato G01, correções do reteste (EVO-PROMPT-004), 25/12/2026
 Código `a4957c7` (partida `8315ef6`, `src/` idêntico): W-01, W-02 e SEC-01 corrigidos. Em Linux, em clone limpo: gates release e G01, varreduras e mutação com exit 0. **Windows nativo não executado. G01 não homologado**: falta reteste independente, execução no Windows e decisão do gestor. O limite do ponto de parada foi aceito como declarado (issue #26). Relatório: evidence/gates/G01/a4957c7/README.md. Não iniciar EVO-02.
 

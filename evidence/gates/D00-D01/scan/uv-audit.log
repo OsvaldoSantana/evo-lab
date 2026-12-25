@@ -1,0 +1,2 @@
+warning: The `--output-format json` option is experimental and the schema may change without warning. Pass `--preview-features json-output` to disable this warning.
+Resolved 16 packages in 2ms
