@@ -6,6 +6,7 @@
 - [x] D04 — propriedades e verificação diferencial
 - [x] D05 — scheduler/CLI scripted e replay
 - [x] D06 — ledger SQLite e teste de rollback/reabertura
-- [ ] G01 — aceite completo: gate automatizado P0 executado separadamente; pendência de pausa/retomada ao vivo, verificação final independente e integração remota privada.
+- [x] G01/AT-05 — pausa, retomada e cancelamento pelo operador: candidato `51a4a90`, gates executados pelo autor em clone limpo
+- [ ] G01 — aceite completo: pendentes a verificação independente com execução real e a decisão do integrador e do proprietário.
 - [ ] EVO-02 — adaptador local limitado; não iniciar antes de aceite G01 e benchmark
 Referências e sequência completa: docs/sources.md. Registro de evidências por commit em evidence/.

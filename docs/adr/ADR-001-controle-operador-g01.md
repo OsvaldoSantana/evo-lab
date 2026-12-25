@@ -20,4 +20,4 @@ Estado: proposto; revisado no H1 (aprovado com condições, emendas incorporadas
 ## Consequências
 - Em `ledger.py` e `scheduler.py`, apenas extração de helpers internos, sem mudança de comportamento; testes existentes intactos. `domain.py`, oráculo, fixtures e contratos v1 não mudam.
 - Cada oportunidade revalida o histórico (custo quadrático já existente) e o lock fica retido nesse tempo; a pausa espera no máximo a oportunidade em andamento mais a disputa pelo lock.
-- Rollback: reverter os commits. Bancos continuam legíveis pelo código v1; `DROP TRIGGER controls_guard` é necessário apenas para anexar, com o código v1, eventos a uma execução controlada.
+- Rollback: reverter os commits. Bancos continuam legíveis pelo código v1 (ensaiado em `evidence/gates/G01/51a4a90/cli-and-rollback.log`); `DROP TRIGGER controls_guard` é necessário apenas para anexar, com o código v1, eventos a uma execução controlada.

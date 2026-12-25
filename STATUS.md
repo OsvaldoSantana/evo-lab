@@ -1,3 +1,8 @@
+# Status — candidato G01, 25/12/2026
+Código `51a4a90` (base `17a2fa4`): pausa, retomada, cancelamento e recuperação pelo operador, em `evo control`. Gate release e gate complementar G01 com exit 0 em clones limpos. **G01 não homologado**: falta execução independente dos ensaios multiprocesso e dos gates, e a decisão do integrador e do proprietário. Timeout real de decisor segue para G02. Relatório: evidence/gates/G01/ACCEPTANCE_G01_CANDIDATE.md. Não iniciar EVO-02.
+
+O registro abaixo é histórico (R01-pre); o PR #1 já foi integrado à main.
+
 # Status — R01-pre, 23/12/2026
 Infraestrutura local, kernel, oráculo, scheduler, CLI e ledger construídos. Testes de autor e QA em sessões independentes; Claude Code/OpenCode não estavam instalados, não os contamos como participantes. Frentes com arquivos separados no mesmo workspace, não worktrees independentes. Revisão do scheduler encontrou dois defeitos na validação de replay, corrigidos e retestados. Commit candidato sujeito à execução de `scripts/verify.py --profile release` em checkout limpo. Dependências gratuitas travadas no uv.lock. Nenhum modelo/API, GitHub remoto ou workflow hospedado iniciado nesta etapa. Não declarar G01 completo: pausa/retomada ao vivo e outros limites permanecem. Ver relatório de aceite e evidências finais.
 
