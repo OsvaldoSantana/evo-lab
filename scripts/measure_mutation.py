@@ -160,8 +160,11 @@ def git(*args: str) -> str:
 
 def run(command: list[str], cwd: Path, log: Path, seconds: float | None = None) -> int | None:
     """Exit code of the command, or None if it was stopped after `seconds`."""
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    env = dict(os.environ)
     env.pop("PYTHONPATH", None)
+    # The mutated sources are large; without cached bytecode every subprocess the
+    # tests start would compile them again. The copy is disposable.
+    env.pop("PYTHONDONTWRITEBYTECODE", None)
     with log.open("w", encoding="utf-8") as stream:
         process = subprocess.Popen(
             command,
