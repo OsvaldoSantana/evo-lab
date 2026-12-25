@@ -1,7 +1,7 @@
 # Changelog
 Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
 
-## Correção 010 — ressalvas de D00/D01 — 25/12/2026 — `6d8b4d1` (código) e PR #28
+## Correção 010 — ressalvas de D00/D01 — 25/12/2026 — `6d8b4d1` (código), `f80a88b` (documentos), PR #28
 - Varredura de segredos: os hashes de `contracts/examples/` e de `findings/repro.txt` só são explicados por campo, lugar e valor recalculado; casos negativos para hash e credencial plantados. Somente `scripts/` e `tests/`; `src/` sem mudança.
 - Documentos: política do repositório público, ambientes atualizado, ODD versão 0, este changelog e correções na matriz.
 - Situação: sem revisão independente.
