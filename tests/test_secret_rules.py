@@ -44,7 +44,9 @@ class Rules(unittest.TestCase):
         cls.folder = Path(temp.name) / "scanned"
         cls.folder.mkdir()
         repo = Path(temp.name) / "repo with spaces"
-        kernel = (ROOT / "src/evo/domain.py").read_bytes().replace(b"\r\n", b"\n")
+        # A stand-in kernel: the mutation measurement instruments the real file.
+        old, new = next(iter(scan.MUTATIONS.values()))
+        kernel = f"{old}\n".encode()
         scenario = json.loads((ROOT / "fixtures/p0.json").read_text(encoding="utf-8"))
         plans = json.loads((ROOT / "fixtures/p0_plans.json").read_text(encoding="utf-8"))
         run = run_scripted(scenario, plans, 42, 12)
@@ -79,7 +81,6 @@ class Rules(unittest.TestCase):
         cls.state = state
         cls.final = run["final_hash"]
         mutated = kernel.decode()
-        old, new = next(iter(scan.MUTATIONS.values()))
         cls.values = {
             "mutant_source_sha256": hashlib.sha256(mutated.replace(old, new).encode()).hexdigest(),
             "state_hash": state,
