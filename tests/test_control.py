@@ -38,6 +38,7 @@ STATUS_KEYS = {
     "next",
     "score",
     "state_hash",
+    "manifest_hash",
 }
 
 

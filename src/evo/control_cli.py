@@ -9,6 +9,7 @@ import sys
 from typing import Any
 
 from evo.control import Controller
+from evo.manifest import check_export, parse_export
 
 
 def add_commands(commands: Any) -> None:
@@ -37,6 +38,18 @@ def add_commands(commands: Any) -> None:
             )
         if name == "export":
             command.add_argument("output", type=Path)
+            command.add_argument(
+                "--with-manifest",
+                action="store_true",
+                help="Bind the v1 document to the seed, limit and plans that produced it",
+            )
+    check = actions.add_parser(
+        "check-export", help="Verify a bound export; reads the file and no database"
+    )
+    check.add_argument("file", type=Path)
+    check.add_argument(
+        "--expect-manifest", help="Manifest hash the operator kept outside the database"
+    )
 
 
 def _emit(value: dict) -> None:
@@ -72,6 +85,10 @@ def execute(args: argparse.Namespace) -> None:
 
 
 def _execute(args: argparse.Namespace) -> None:
+    if args.action == "check-export":
+        document = parse_export(args.file.read_text(encoding="utf-8"))
+        _emit(check_export(document, args.expect_manifest))
+        return
     run_id = args.run_id
     with Controller(args.database, create=args.action == "start") as controller:
         if args.action in ("start", "resume"):
@@ -84,7 +101,8 @@ def _execute(args: argparse.Namespace) -> None:
             gate = _wait_for_operator if args.step else None
             _emit(controller.run(claim, gate, _confirmed))
         elif args.action == "export":
-            document = controller.export(run_id)
+            export = controller.export_bound if args.with_manifest else controller.export
+            document = export(run_id)
             with args.output.open("x", encoding="utf-8") as file:
                 file.write(json.dumps(document, ensure_ascii=False, indent=2) + "\n")
             _emit(controller.status(run_id))

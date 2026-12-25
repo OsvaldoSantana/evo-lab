@@ -8,26 +8,17 @@ its confirmation. Simulated participants never reach this module.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import islice
 import os
 from pathlib import Path
 import sqlite3
 import time
-from typing import Any, Callable
+from typing import Callable
 
 from evo.domain import initial_state
 from evo.ledger import Json, Ledger, _canonical, _check_run_id, _decode, _hash
-from evo.scheduler import (
-    _check_plans,
-    _completed,
-    _opportunity,
-    _proposal,
-    _schedule,
-    _settings,
-    replay,
-)
+from evo.manifest import CONTRACT, bind, check_manifest, manifest_hash, planned_turns
+from evo.scheduler import _completed, _opportunity, _proposal, replay
 
-CONTRACT = "evo-control/1"
 TERMINAL = ("complete", "limit", "cancelled")
 
 # Administrative clock only: the gap lets a polling operator command take the
@@ -87,6 +78,7 @@ class _Run:
             "next": following,
             "score": state["score"],
             "state_hash": _hash(state),
+            "manifest_hash": manifest_hash(self.run_id, self.ledger["scenario"], self.manifest),
         }
 
 
@@ -102,13 +94,6 @@ def _seal(run_id: str, scenario: Json, manifest: Json, status: str, epoch: int, 
             "position": pos,
         }
     )
-
-
-def _check_manifest(manifest: Any, state: Json) -> None:
-    if not isinstance(manifest, dict) or set(manifest) != {"seed", "max_rounds", "plans"}:
-        raise ValueError("Invalid control manifest")
-    _settings(manifest["seed"], manifest["max_rounds"], None)
-    _check_plans(manifest["plans"], state)
 
 
 def _require_controlled(path: str, timeout: float) -> None:
@@ -184,20 +169,13 @@ class Controller(Ledger):
         if type(epoch) is not int or epoch < 1 or type(position) is not int:
             raise ValueError("Invalid control record")
         manifest = _decode(manifest_text)
-        _check_manifest(manifest, state)
+        check_manifest(manifest, state)
         if control_hash != _seal(run_id, ledger["scenario"], manifest, status, epoch, position):
             raise ValueError("Control record hash mismatch")
 
-        schedule = _schedule(state["actors"], manifest["seed"], manifest["max_rounds"])
-        planned = list(islice(schedule, len(events) + 1))
-        if position != len(events) or len(planned) < len(events):
+        if position != len(events):
             raise ValueError("Control position differs from the confirmed events")
-        for event, (round_no, actor) in zip(events, planned):
-            proposal = _proposal(manifest["plans"], round_no, actor)
-            same_turn = (event["round"], event["actor_id"]) == (round_no, actor)
-            # Canonical text, because 1 == True in Python.
-            if not same_turn or _canonical(event["action"]) != _canonical(proposal):
-                raise ValueError(f"Event {event['seq']} differs from the run manifest")
+        planned = planned_turns(events, manifest, state["actors"])
 
         upcoming = planned[position] if position < len(planned) else None
         ended = "complete" if _completed(state) else "limit" if upcoming is None else None
@@ -220,7 +198,7 @@ class Controller(Ledger):
         scenario_text = _canonical(scenario)
         state = initial_state(scenario)
         manifest = {"seed": seed, "max_rounds": max_rounds, "plans": plans}
-        _check_manifest(manifest, state)
+        check_manifest(manifest, state)
         record = (run_id, CONTRACT, _canonical(manifest), "running", 1, 0)
         try:
             with self._transaction(write=True):
@@ -317,6 +295,14 @@ class Controller(Ledger):
 
     def export(self, run_id: str) -> Json:
         """Build the v1 run document; only a terminal run has one."""
+        return self._export(run_id)[1]
+
+    def export_bound(self, run_id: str) -> Json:
+        """The v1 document together with the manifest that determined it."""
+        run, document = self._export(run_id)
+        return bind(run_id, run.manifest, document)
+
+    def _export(self, run_id: str) -> tuple[_Run, Json]:
         _check_run_id(run_id)
         with self._transaction(write=False):
             run = self._load_control(run_id)
@@ -333,4 +319,4 @@ class Controller(Ledger):
             "stop_reason": run.status,
         }
         replay(document)
-        return document
+        return run, document
