@@ -1,0 +1,31 @@
+round 0/7
+round 1/7
+round 2/7
+round 3/7
+round 4/7
+round 5/7
+round 6/7
+round 7/7
+run_scripted   short base      1.608 ms  candidate      1.609 ms    +0.1%
+run_scripted   long  base     54.967 ms  candidate     55.235 ms    +0.5%
+replay         short base      1.839 ms  candidate      1.848 ms    +0.5%
+replay         long  base     61.840 ms  candidate     61.891 ms    +0.1%
+ledger_append  short base      2.894 ms  candidate      2.896 ms    +0.1%
+ledger_append  long  base     74.245 ms  candidate     74.195 ms    -0.1%
+ledger_load    short base      2.132 ms  candidate      2.142 ms    +0.5%
+ledger_load    long  base     73.024 ms  candidate     73.037 ms    +0.0%
+advance        at    1      1.259 ms
+advance        at  100     14.729 ms
+advance        at  700     93.934 ms
+pause          at    1      1.498 ms
+pause          at  100     25.814 ms
+pause          at  700    171.461 ms
+resume         at    1      1.466 ms
+resume         at  100     25.812 ms
+resume         at  700    171.092 ms
+export         at    1      0.936 ms
+export         at  100     22.849 ms
+export         at  700    154.079 ms
+check_export   at    1      0.547 ms
+check_export   at  100     10.003 ms
+check_export   at  700     66.963 ms
