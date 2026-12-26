@@ -41,11 +41,20 @@ def containers(value: object) -> list[int]:
     return found
 
 
+# Defined inside each test, as in test_export: mutmut runs the suite twice in one
+# process, and Hypothesis refuses a @given method called on a second instance.
+EXAMPLES = settings(max_examples=300, deadline=None, derandomize=True, database=None)
+
+
 class Text(unittest.TestCase):
-    @settings(max_examples=300, deadline=None)
-    @given(documents)
-    def test_indented_text_is_that_of_the_standard_library(self, value: object) -> None:
-        self.assertEqual(jsontree.indented(value), json.dumps(value, ensure_ascii=False, indent=2))
+    def test_indented_text_is_that_of_the_standard_library(self) -> None:
+        @EXAMPLES
+        @given(documents)
+        def check(value: object) -> None:
+            expected = json.dumps(value, ensure_ascii=False, indent=2)
+            self.assertEqual(jsontree.indented(value), expected)
+
+        check()
 
     def test_examples(self) -> None:
         for value in (
@@ -64,13 +73,16 @@ class Text(unittest.TestCase):
 
 
 class Copy(unittest.TestCase):
-    @settings(max_examples=300, deadline=None)
-    @given(documents)
-    def test_equal_text_same_key_order_and_no_shared_container(self, value: object) -> None:
-        copy = jsontree.copy_json(value)
-        # Without sort_keys the text shows the order of the keys.
-        self.assertEqual(json.dumps(copy), json.dumps(value))
-        self.assertFalse(set(containers(copy)) & set(containers(value)))
+    def test_equal_text_same_key_order_and_no_shared_container(self) -> None:
+        @EXAMPLES
+        @given(documents)
+        def check(value: object) -> None:
+            copy = jsontree.copy_json(value)
+            # Without sort_keys the text shows the order of the keys.
+            self.assertEqual(json.dumps(copy), json.dumps(value))
+            self.assertFalse(set(containers(copy)) & set(containers(value)))
+
+        check()
 
     def test_changing_the_copy_leaves_the_original(self) -> None:
         value = {"z": [{"y": [1]}], "a": {}}
