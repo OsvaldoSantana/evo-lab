@@ -1,0 +1,161 @@
+# Prova do PR #32 (G01) em Windows nativo. Só a primeira execução deste workflow roda; as outras são ignoradas.
+# Não usa actions, artefato, cache, token nem segredo: a evidência sai no log, que é público.
+name: windows-g01-pr32
+on:
+  push:
+    branches: [ops/windows-g01-pr32]
+permissions:
+  contents: read
+concurrency:
+  group: windows-g01-pr32
+jobs:
+  verify:
+    if: github.repository == 'OsvaldoSantana/evo-lab' && github.ref == 'refs/heads/ops/windows-g01-pr32' && github.run_number == 1 && github.run_attempt == 1
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TARGET_SHA: 7a4c246b2141f01dc9b2910eb724bbde01979018
+      UV_URL: https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-pc-windows-msvc.zip
+      UV_SHA256: acfde570451cfdb8689fa159a138ee805ba4e241c466432750302c86254b0984
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_NO_CONFIG: "1"
+      UV_NO_PROGRESS: "1"
+    steps:
+      - name: Obter o código no SHA exato
+        id: codigo
+        env:
+          GIT_TERMINAL_PROMPT: "0"
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $repo = Join-Path $env:RUNNER_TEMP 'evo lab'
+          git -c credential.helper= -c core.autocrlf=false clone -q --no-checkout $env:REPO_URL $repo
+          git -C $repo config core.autocrlf false
+          git -C $repo checkout -q --detach $env:TARGET_SHA
+          $head = git -C $repo rev-parse HEAD
+          if ($head -ne $env:TARGET_SHA) { throw "SHA inesperado: $head" }
+          Write-Output "SHA conferido: $head"
+      - name: Obter o uv fixado
+        id: uv
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'uv.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'uv'
+          Invoke-WebRequest -Uri $env:UV_URL -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:UV_SHA256) { throw "SHA-256 do uv inesperado: $hash" }
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip, $dir)
+          Add-Content $env:GITHUB_PATH $dir
+      - name: Executar verify_windows.py
+        id: verify
+        timeout-minutes: 22
+        run: |
+          Set-Location (Join-Path $env:RUNNER_TEMP 'evo lab')
+          uv sync --locked --python 3.12
+          if ($LASTEXITCODE -ne 0) { throw "uv sync terminou com $LASTEXITCODE" }
+          uv run --locked python scripts/verify_windows.py --output evidence/windows
+          $code = $LASTEXITCODE
+          Write-Output "VERIFY_EXIT=$code"
+          exit $code
+      - name: Medir a margem do JSON em C
+        id: margem
+        if: always() && steps.uv.outcome == 'success'
+        timeout-minutes: 3
+        run: |
+          Set-Location (Join-Path $env:RUNNER_TEMP 'evo lab')
+          $script = Join-Path $env:RUNNER_TEMP 'margem.py'
+          @'
+          import json, subprocess, sys
+          CASE = '''
+          import json, sys
+          kind, shape, depth = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          try:
+              if kind == "ler":
+                  a, b = ("[", "]") if shape == "lista" else ('{"k":', "}")
+                  json.loads(a * depth + "1" + b * depth)
+              else:
+                  value = 1
+                  for _ in range(depth):
+                      value = [value] if shape == "lista" else {"k": value}
+                  json.dumps(value, sort_keys=True, separators=(",", ":"))
+              print("ok")
+          except RecursionError:
+              print("RecursionError")
+          '''
+          bad = 0
+          for kind in ("ler", "gravar"):
+              for shape in ("lista", "objeto"):
+                  for depth in (1004, 2000, 2900, 200000):
+                      run = subprocess.run([sys.executable, "-c", CASE, kind, shape, str(depth)], capture_output=True, text=True)
+                      result = run.stdout.strip() if run.returncode == 0 else f"PROCESSO MORREU exit={run.returncode}"
+                      wrong = run.returncode != 0 or (depth == 1004 and result != "ok")
+                      bad += wrong
+                      print("MARGEM_JSON", kind, shape, depth, result, "FALHA" if wrong else "")
+          print("MARGEM_JSON_PYTHON", sys.version)
+          sys.exit(1 if bad else 0)
+          '@ | Set-Content -Path $script -Encoding utf8
+          uv run --locked python $script
+          exit $LASTEXITCODE
+      - name: Gerar as exportações sintéticas para conferir em Linux
+        id: exportar
+        if: always() && steps.uv.outcome == 'success'
+        timeout-minutes: 3
+        env:
+          PYTHONPATH: src
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location (Join-Path $env:RUNNER_TEMP 'evo lab')
+          $out = New-Item -ItemType Directory -Force evidence/windows
+          $db = Join-Path $env:RUNNER_TEMP 'exportar windows.db'
+          uv run --locked python -m evo demo --seed 42 --scenario fixtures/p0.json --plans fixtures/p0_plans.json --database $db --run-id windows --output (Join-Path $out 'demo-windows.json')
+          uv run --locked python -m evo control export $db windows (Join-Path $out 'export-windows.json') --with-manifest
+      - name: Registrar os metadados da execução
+        if: always()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STEP_CODIGO: ${{ steps.codigo.outcome }}
+          STEP_UV: ${{ steps.uv.outcome }}
+          STEP_VERIFY: ${{ steps.verify.outcome }}
+          STEP_MARGEM: ${{ steps.margem.outcome }}
+          STEP_EXPORTAR: ${{ steps.exportar.outcome }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          $names = 'TARGET_SHA', 'GITHUB_SHA', 'GITHUB_WORKFLOW_SHA', 'GITHUB_REF', 'GITHUB_EVENT_NAME', 'GITHUB_RUN_ID', 'GITHUB_RUN_NUMBER', 'GITHUB_RUN_ATTEMPT', 'RUN_URL', 'RUNNER_OS', 'RUNNER_ARCH', 'ImageOS', 'ImageVersion', 'STEP_CODIGO', 'STEP_UV', 'STEP_VERIFY', 'STEP_MARGEM', 'STEP_EXPORTAR', 'JOB_STATUS'
+          $meta = [ordered]@{ recorded_at_utc = [DateTime]::UtcNow.ToString('s') + 'Z'; os_version = [Environment]::OSVersion.VersionString }
+          foreach ($name in $names) { $meta[$name] = [Environment]::GetEnvironmentVariable($name) }
+          Write-Output 'RUN_METADATA_BEGIN'
+          $meta | ConvertTo-Json
+          Write-Output 'RUN_METADATA_END'
+      - name: Publicar a evidência no log
+        if: always()
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'evo lab/evidence/windows'
+          $report = Join-Path $out 'windows.json'
+          $problem = $null
+          if (Test-Path $report) {
+            Write-Output "WINDOWS_JSON=PRESENTE bytes=$((Get-Item $report).Length)"
+            $raw = [IO.File]::ReadAllText($report)
+            Write-Output 'WINDOWS_JSON_BEGIN'
+            Write-Output $raw
+            Write-Output 'WINDOWS_JSON_END'
+            try { $null = $raw | ConvertFrom-Json -AsHashtable -ErrorAction Stop; if (-not $raw.Trim()) { throw 'vazio' } }
+            catch { $problem = 'windows.json está vazio ou incompleto' }
+          } else {
+            Write-Output 'WINDOWS_JSON=AUSENTE'
+            $problem = 'windows.json não foi gravado'
+          }
+          if (Test-Path $out) {
+            Get-ChildItem $out -File | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLower())  $($_.Name)" }
+            $log = Join-Path $out 'tests.log'
+            if ($problem -and (Test-Path $log)) { Write-Output 'TESTS_LOG_FINAL'; Get-Content $log -Tail 200 }
+            $zip = Join-Path $env:RUNNER_TEMP 'evidencia.zip'
+            [IO.Compression.ZipFile]::CreateFromDirectory($out, $zip)
+            Write-Output "ZIP_SHA256=$((Get-FileHash $zip).Hash.ToLower())"
+            $text = [Convert]::ToBase64String([IO.File]::ReadAllBytes($zip))
+            Write-Output 'ZIP_BASE64_BEGIN'
+            for ($i = 0; $i -lt $text.Length; $i += 4000) { $text.Substring($i, [Math]::Min(4000, $text.Length - $i)) }
+            Write-Output 'ZIP_BASE64_END'
+          } else { Write-Output 'PASTA_DE_EVIDENCIA=AUSENTE' }
+          if ($problem) { throw $problem }
