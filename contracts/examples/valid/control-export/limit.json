@@ -1,0 +1,117 @@
+{
+  "format": "evo-control-export/1",
+  "run_id": "ex-limit",
+  "contract": "evo-control/1",
+  "manifest": {
+    "seed": 42,
+    "max_rounds": 2,
+    "plans": {}
+  },
+  "manifest_hash": "4986a42e5d1c261fcc2e2511d90657b02adc0964bd3c4e93da92968c7c6102ee",
+  "run": {
+    "scenario": {
+      "width": 1,
+      "height": 1,
+      "capacity": 1,
+      "actors": {
+        "A01": [
+          0,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": [
+            0,
+            0
+          ]
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            0,
+            0
+          ],
+          "recipe": {
+            "X": 1
+          }
+        }
+      }
+    },
+    "seed": 42,
+    "max_rounds": 2,
+    "stop_after": null,
+    "events": [
+      {
+        "seq": 1,
+        "round": 1,
+        "actor_id": "A01",
+        "action": {
+          "type": "WAIT"
+        },
+        "result": {
+          "accepted": true,
+          "reason": "OK",
+          "type": "WAIT"
+        },
+        "previous_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9",
+        "state_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9"
+      },
+      {
+        "seq": 2,
+        "round": 2,
+        "actor_id": "A01",
+        "action": {
+          "type": "WAIT"
+        },
+        "result": {
+          "accepted": true,
+          "reason": "OK",
+          "type": "WAIT"
+        },
+        "previous_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9",
+        "state_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9"
+      }
+    ],
+    "final_state": {
+      "width": 1,
+      "height": 1,
+      "capacity": 1,
+      "actors": {
+        "A01": [
+          0,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": [
+            0,
+            0
+          ],
+          "holder": null,
+          "inspected": false,
+          "delivered": false
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            0,
+            0
+          ],
+          "recipe": {
+            "X": 1
+          },
+          "delivered_ids": []
+        }
+      },
+      "score": 0
+    },
+    "final_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9",
+    "stop_reason": "limit"
+  }
+}

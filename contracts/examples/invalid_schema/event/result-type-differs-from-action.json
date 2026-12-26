@@ -1,0 +1,16 @@
+{
+  "seq": 1,
+  "round": 1,
+  "actor_id": "A03",
+  "action": {
+    "type": "INSPECT",
+    "item_id": "Y1"
+  },
+  "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "WAIT"
+  },
+  "previous_hash": "1a2966d5e583e3af85c05fd99e9413a0d022eae560ac7b9535beaab03d4d6e1d",
+  "state_hash": "0d89edc49f2c36bc61256ea417552601f770817ca29a8590d8279937047a9f0c"
+}

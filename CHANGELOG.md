@@ -1,0 +1,28 @@
+# Changelog
+Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
+
+## Correção 010 — ressalvas de D00/D01 — 25/12/2026 — `6d8b4d1` (código), `f80a88b` (documentos), PR #28
+- Varredura de segredos: os hashes de `contracts/examples/` e de `findings/repro.txt` só são explicados por campo, lugar e valor recalculado; casos negativos para hash e credencial plantados. Somente `scripts/` e `tests/`; `src/` sem mudança.
+- Documentos: política do repositório público, ambientes atualizado, ODD versão 0, este changelog e correções na matriz.
+- Situação: sem revisão independente.
+
+## D00/D01 — documentação e contratos (EVO-PROMPT-003) — 25/12/2026 — `6942fdd` **(retroativa)**
+- JSON Schema v1, exemplos, `scripts/check_schemas.py`, ADR-003, matriz `docs/traceability.csv` e documentos em `docs/development/`. Nenhum comportamento do produto mudou.
+- Situação: PR #28 em rascunho; D00 e D01 não aceitos.
+
+## G01 — correções do reteste (EVO-PROMPT-004) — 25/12/2026 — `a4957c7` **(retroativa)**
+- W-01, W-02 (fechamento de arquivos e relatório no Windows) e SEC-01 (regra de segredos exige campo, lugar e valor).
+- Depois da entrega: `verify_windows.py` passou em `b6c6b1f` num runner Windows Server 2025 (execução 51863875306 do GitHub Actions).
+- Situação: integrado à `main` em `9af46a2` (PR #2, 25/12/2026); G01 não homologado. Evidência: `evidence/gates/G01/a4957c7/`.
+
+## G01 — pendências do PR #2 — 25/12/2026 — `024a4b1` **(retroativa)**
+- Export vinculado ao plano e ao limite (ADR-002), ator e rodada testados contra a seed, árvore examinada por inteiro; medições de mutação, dependências, segredos e benchmark.
+- Evidência: `evidence/gates/G01/024a4b1/`.
+
+## G01 — candidato de controle do operador — 25/12/2026 — `51a4a90` **(retroativa)**
+- `evo control`: pausa, retomada, cancelamento e recuperação após falha de processo (ADR-001, `contracts/CONTROL_G01.md`).
+- Evidência: `evidence/gates/G01/ACCEPTANCE_G01_CANDIDATE.md`.
+
+## R01-pre — fundação P0 — 23/12/2026 — `17a2fa4` (PR #1, integrado à `main`) **(retroativa)**
+- Motor determinista, scheduler scripted, replay, ledger SQLite, CLI `demo`, oráculo independente e gate `verify.py`.
+- Evidência: `evidence/gates/ACCEPTANCE_R01_PRE.md`.

@@ -1,0 +1,45 @@
+# Clone limpo do conteúdo. Caminho temporário trocado por <tmp> nos arquivos desta pasta.
+clone: git clone --single-branch --branch claude/jolly-curie-9s48a8; checkout f80a88b041ecc8f3d123db34285e1a0be7d66840
+sync | 2026-12-25T23:47:39Z | exit 0 | uv sync -q --locked
+release | 2026-12-25T23:49:19Z | exit 0 | uv run -q --locked python scripts/verify.py --profile release --output <tmp>/out/release
+g01 | 2026-12-25T23:51:38Z | exit 0 | uv run -q --locked python scripts/verify_g01.py --output <tmp>/out/control
+schemas | 2026-12-25T23:51:44Z | exit 0 | uv run -q --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
+scan | 2026-12-25T23:52:07Z | exit 0 | uv run -q --locked python scripts/scan_g01.py --output <tmp>/out/scan
+diffstat | 2026-12-25T23:52:07Z | exit 0 | git diff --stat 0be1300517e79c069ccc3bfb4c69e16886740f25 HEAD
+status | 2026-12-25T23:52:07Z | exit 0 | git status --porcelain --untracked-files=no (saída vazia)
+
+# Clone completo (todas as branches), mesmo SHA: não é o gate, registra o que fica fora do escopo.
+scan-completo | exit 1 | árvore: 0 sem explicação; histórico: 355 (evidence/gates/D10 113, ui 239, .github/workflows/windows-g01.yml 2, tests/test_viewer_fixture.py 1)
+
+# Saídas
+schemas: PASS (0 failures; cli documents: 3, engine cases: 24, invalid_engine: 12, invalid_schema: 31, sweep events: 1066, valid: 24)
+P0 release: PASS; branch coverage 100.0
+clean_tree: PASS
+protected: PASS
+tests: PASS
+replays: PASS
+stress: PASS
+mutations: PASS
+G01 control: PASS
+171 passed, 31016 subtests passed in 87.93s (0:01:27)
+dependencies: PASS
+secrets: PASS
+tree 313 files 2718 findings
+history 344 files 1203 findings
+
+# git diff --stat
+ AGENTS.md                                          |   1 +
+ CHANGELOG.md                                       |  28 +++++
+ PLANS.md                                           |   7 +-
+ README.md                                          |   6 +-
+ STATUS.md                                          |  11 +-
+ docs/development/ambientes.md                      |  31 +++---
+ docs/development/inventario.md                     |   2 +-
+ docs/development/repositorio-publico.md            |  19 ++++
+ docs/odd.md                                        |  82 ++++++++++++++
+ docs/traceability.csv                              |  18 +--
+ .../gates/D00-D01/correcao-010/regra_frouxa.py     |  89 +++++++++++++++
+ .../gates/D00-D01/correcao-010/regra_frouxa.txt    |  24 ++++
+ scripts/scan_g01.py                                |  95 ++++++++++++++++
+ tests/test_secret_rules.py                         | 123 +++++++++++++++++++++
+ 14 files changed, 506 insertions(+), 30 deletions(-)

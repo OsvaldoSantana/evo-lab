@@ -5,3 +5,4 @@
 - Use branch/worktree isolado quando disponível; preserve edições alheias e não publique, force push ou altere faturamento. Nenhuma compra/API paga.
 - Teste positivo, negativo, propriedades e referência independente; rode `python scripts/verify.py`; registre comandos, evidência, SHA e o que não verificou. Não homologar a própria mudança. Sem resultado inventado.
 - Edição pequena, tipada, rastreável. Escale bloqueio material; prossiga com trabalho independente autorizado.
+- O repositório é público: antes de commit, PR, issue ou log, cumpra `docs/development/repositorio-publico.md`.

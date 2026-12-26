@@ -1,0 +1,64 @@
+{
+  "width": 3,
+  "height": 2,
+  "capacity": 2,
+  "actors": {
+    "A01": [
+      1,
+      0
+    ],
+    "A02": [
+      1,
+      0
+    ],
+    "A03": [
+      1,
+      0
+    ],
+    "A04": [
+      1,
+      0
+    ]
+  },
+  "items": {
+    "X1": {
+      "category": "X",
+      "position": null,
+      "holder": null,
+      "inspected": false,
+      "delivered": true
+    },
+    "X2": {
+      "category": "X",
+      "position": null,
+      "holder": null,
+      "inspected": true,
+      "delivered": true
+    },
+    "Y1": {
+      "category": "Y",
+      "position": null,
+      "holder": null,
+      "inspected": true,
+      "delivered": true
+    }
+  },
+  "tasks": {
+    "T01": {
+      "destination": [
+        1,
+        0
+      ],
+      "recipe": {
+        "X": 2,
+        "Y": 1
+      },
+      "delivered_ids": [
+        "X1",
+        "X2",
+        "Y1"
+      ]
+    }
+  },
+  "score": 1
+}

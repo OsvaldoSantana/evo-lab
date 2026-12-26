@@ -1,0 +1,11 @@
+data: 2026-12-25T23:06:58Z
+projeto temporario fora do repositorio:
+[project]
+name = "audit-tools"
+version = "0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["jsonschema==4.26.0", "mutmut==3.10.0", "detect-secrets==1.5.0"]
+warning: `uv audit` is experimental and may change without warning. Pass `--preview-features audit-command` to disable this warning.
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Resolved 32 packages in 1ms
+Found no known vulnerabilities and no adverse project statuses in 31 packages

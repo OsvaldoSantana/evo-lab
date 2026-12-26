@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evo:schema:v1:event",
+  "title": "Evento confirmado",
+  "$comment": "Formato de RUNNER.md. action guarda a proposta como veio, inclusive valor inválido. Só o motor valida: ordem do schedule, encadeamento de hashes, resultado recalculado e seq/round do tipo int (1.0 passa aqui).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "round",
+    "actor_id",
+    "action",
+    "result",
+    "previous_hash",
+    "state_hash"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "round": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/roundLimit"
+    },
+    "actor_id": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+    },
+    "action": {},
+    "result": {
+      "$ref": "urn:evo:schema:v1:result"
+    },
+    "previous_hash": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/hash"
+    },
+    "state_hash": {
+      "$ref": "urn:evo:schema:v1:common#/$defs/hash"
+    }
+  },
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "action": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "WAIT"
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "WAIT"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "action": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "MOVE"
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "MOVE"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "action": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "INSPECT"
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "INSPECT"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "action": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "PICK"
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "PICK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "action": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "DROP"
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "DROP"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "action": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "HANDOFF"
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "HANDOFF"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "action": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "DELIVER"
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "DELIVER"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "action": {
+              "not": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "WAIT",
+                      "MOVE",
+                      "INSPECT",
+                      "PICK",
+                      "DROP",
+                      "HANDOFF",
+                      "DELIVER"
+                    ]
+                  }
+                }
+              }
+            },
+            "result": {
+              "properties": {
+                "type": {
+                  "const": "UNKNOWN"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "not": {
+              "$ref": "urn:evo:schema:v1:action"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "properties": {
+              "accepted": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "else": true
+    }
+  ]
+}

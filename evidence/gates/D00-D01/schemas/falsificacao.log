@@ -1,0 +1,9 @@
+nenhuma sabotagem (controle): exit=0 esperado=0 | schemas: PASS (0 failures; cli documents: 3, engine cases: 24, invalid_engine: 12, invalid_schema: 31, sweep events: 1066, valid: 24)
+exemplo valido corrompido: exit=1 esperado=1 | FAIL valid/run/complete.json: engine rejected it
+JSON ilegivel: exit=1 esperado=1 | FAIL check did not finish: JSONDecodeError('Expecting property name enclosed in double quotes: line 1 column 2 (char 1)')
+invalido passa no schema: exit=1 esperado=1 | FAIL invalid_schema/state/width-101.json: schema accepted it
+codigo de rejeicao sem exemplo: exit=1 esperado=1 | FAIL reason codes without an example: ['NOT_HELD']
+schema de acao afrouxado: exit=1 esperado=1 | FAIL invalid_schema/action/extra-key.json: schema accepted it
+export da demo nao valida: exit=1 esperado=1 | FAIL demo export: run schema: Additional properties are not allowed ('extra' was unexpected)
+categoria sem exemplo: exit=1 esperado=1 | FAIL missing example: invalid_schema/event
+falsificacao: OK

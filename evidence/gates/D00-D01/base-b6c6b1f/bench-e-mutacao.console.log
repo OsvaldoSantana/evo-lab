@@ -1,0 +1,58 @@
+2026-12-25T22:31:02Z
+round 0/7
+round 1/7
+round 2/7
+round 3/7
+round 4/7
+round 5/7
+round 6/7
+round 7/7
+run_scripted   short base      2.654 ms  candidate      3.083 ms   +16.2%
+run_scripted   long  base     87.314 ms  candidate    134.311 ms   +53.8%  ALERT
+replay         short base      2.665 ms  candidate      3.005 ms   +12.7%
+replay         long  base     91.959 ms  candidate    108.273 ms   +17.7%
+ledger_append  short base      5.399 ms  candidate      5.148 ms    -4.6%
+ledger_append  long  base    111.014 ms  candidate    117.139 ms    +5.5%
+ledger_load    short base      3.164 ms  candidate      3.312 ms    +4.7%
+ledger_load    long  base    113.742 ms  candidate    106.588 ms    -6.3%
+advance        at    1      2.111 ms
+advance        at  100     19.529 ms
+advance        at  700    128.157 ms
+pause          at    1      2.616 ms
+pause          at  100     39.419 ms
+pause          at  700    239.236 ms
+resume         at    1      2.727 ms
+resume         at  100     38.659 ms
+resume         at  700    267.742 ms
+export         at    1      1.612 ms
+export         at  100     36.450 ms
+export         at  700    221.235 ms
+check_export   at    1      0.857 ms
+check_export   at  100     14.754 ms
+check_export   at  700    101.865 ms
+bench exit=0
+2026-12-25T22:34:04Z
+{
+  "critical": {
+    "total": 2435,
+    "statuses": {
+      "killed": 2376,
+      "survived": 59
+    },
+    "detected": 2376,
+    "invalid": 0,
+    "equivalent": 55,
+    "raw_score": 97.58,
+    "adjusted_score": 99.83
+  },
+  "passed": true
+}
+src/evo/domain.py: raw 99.88 adjusted 100.0
+src/evo/scheduler.py: raw 97.58 adjusted 100.0
+src/evo/ledger.py: raw 91.84 adjusted 99.68
+src/evo/control.py: raw 96.86 adjusted 99.46
+src/evo/manifest.py: raw 99.2 adjusted 100.0
+src/evo/control_cli.py: raw 20.83 adjusted 20.83
+src/evo/__main__.py: raw 12.36 adjusted 12.36
+mutation exit=0
+2026-12-25T22:58:20Z
