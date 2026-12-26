@@ -283,12 +283,21 @@ class Demo(ProcessCase):
         def refused(controller, run_id, epoch):
             return None, "paused"
 
-        for name, replacement in (("retyped", retyped), ("not confirmed", refused)):
+        cases = (
+            ("retyped", retyped, "event mismatch before persistence"),
+            (
+                "not confirmed",
+                refused,
+                "run p0 was paused by an operator command; "
+                "this demo recorded 0 events and exported nothing",
+            ),
+        )
+        for name, replacement, message in cases:
             with self.subTest(name), mock.patch.object(Controller, "advance", replacement):
                 code, error = self.in_process(
                     "demo", "--plans", plans, "--rounds", 1, "--database", self.dir / f"{name}.db"
                 )
-                self.assertEqual((code, error), (2, "EVO: event mismatch before persistence\n"))
+                self.assertEqual((code, error), (2, f"EVO: {message}\n"))
 
     def test_the_last_check_reads_the_checkpoints(self) -> None:
         """A row altered while being written passes the ledger but not the control."""

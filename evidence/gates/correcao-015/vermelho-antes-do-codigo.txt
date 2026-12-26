@@ -1,0 +1,66 @@
+# EVO-PROMPT-015, passo 1: testes escritos antes do código.
+# Árvore testada: a da branch depois do merge de main (7f6c07a), mais só os testes novos
+# e os dois testes existentes alterados. src/ intocado. Linux, Python 3.12.
+
+$ uv run --locked python -m pytest -q -p no:cacheprovider tests/test_nesting.py tests/test_demo_operator.py tests/test_utf16.py tests/test_cli_refusals.py tests/test_checkpoint_processes.py
+=========================== short test summary info ============================
+FAILED tests/test_nesting.py::EveryCommand::test_an_action_the_run_never_uses_counts_too
+SUBFAILED(command='demo', shape='lists') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='output', shape='lists') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='database', shape='lists') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(shape='lists') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='demo', shape='objects') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='output', shape='objects') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='database', shape='objects') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(shape='objects') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='demo', shape='mixed') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='output', shape='mixed') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(command='database', shape='mixed') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(shape='mixed') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere
+SUBFAILED(shape='lists') tests/test_nesting.py::EveryCommand::test_the_boundary_passes_everywhere
+SUBFAILED(shape='objects') tests/test_nesting.py::EveryCommand::test_the_boundary_passes_everywhere
+SUBFAILED(shape='mixed') tests/test_nesting.py::EveryCommand::test_the_boundary_passes_everywhere
+SUBFAILED[complete] tests/test_nesting.py::TerminalStates::test_complete_limit_and_cancelled
+SUBFAILED[limit] tests/test_nesting.py::TerminalStates::test_complete_limit_and_cancelled
+SUBFAILED[cancelled] tests/test_nesting.py::TerminalStates::test_complete_limit_and_cancelled
+FAILED tests/test_nesting.py::RealDeath::test_death_and_recovery - AssertionE...
+SUBFAILED[used] tests/test_nesting.py::RecordOfAnEarlierVersion::test_the_stuck_record_recovers
+SUBFAILED[unused] tests/test_nesting.py::RecordOfAnEarlierVersion::test_the_stuck_record_recovers
+SUBFAILED(shape='lists') tests/test_nesting.py::SmallStack::test_demo_at_the_boundary_with_a_recursion_limit_of_100
+SUBFAILED(shape='objects') tests/test_nesting.py::SmallStack::test_demo_at_the_boundary_with_a_recursion_limit_of_100
+SUBFAILED(shape='mixed') tests/test_nesting.py::SmallStack::test_demo_at_the_boundary_with_a_recursion_limit_of_100
+FAILED tests/test_nesting.py::Library::test_controller_and_check_export - Ass...
+FAILED tests/test_nesting.py::Library::test_run_scripted_and_replay - ValueEr...
+FAILED tests/test_nesting.py::Library::test_the_ledger_takes_the_boundary_and_no_more
+SUBFAILED(action='pause', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='pause', after=1) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='pause', after=6) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='cancel', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='cancel', after=1) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='cancel', after=6) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='pause-resume', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='pause-resume', after=1) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='pause-resume', after=6) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='supersede', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='supersede', after=1) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+SUBFAILED(action='supersede', after=6) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count
+FAILED tests/test_demo_operator.py::Stopped::test_the_run_id_is_the_one_given
+FAILED tests/test_utf16.py::Utf16::test_a_surrogate_in_the_definition_is_a_refusal_without_traceback
+FAILED tests/test_utf16.py::Utf16::test_every_alteration_is_refused - ValueEr...
+SUBFAILED[UTF-16le] tests/test_utf16.py::Utf16::test_full_cycle_matches_utf8
+SUBFAILED[UTF-16be] tests/test_utf16.py::Utf16::test_full_cycle_matches_utf8
+FAILED tests/test_cli_refusals.py::DeeplyNestedInput::test_nesting_the_parser_accepts_but_the_contract_does_not
+SUBFAILED[not confirmed] tests/test_checkpoint_processes.py::Demo::test_each_confirmed_event_is_compared_as_json
+47 failed, 20 passed, 67 subtests passed in 20.79s
+
+Causas (primeira linha de cada erro distinto):
+      1 AssertionError: "^input JSON is nested too deeply$" does not match "invalid canonical JSON"
+      3 AssertionError: 2 != 0 : EVO: Checkpoint table has an unexpected definition
+      2 AssertionError: 2 != 0 : EVO: Invalid canonical JSON data
+     11 AssertionError: 2 != 0 : EVO: invalid canonical JSON
+      3 RecursionError: maximum recursion depth exceeded
+      1 ValueError: Checkpoint table has an unexpected definition
+      2 ValueError: invalid canonical JSON
+
+$ uv run --locked python -m pytest -q -p no:cacheprovider tests/test_jsontree.py
+ImportError: cannot import name 'jsontree' from 'evo'  (o módulo ainda não existe; 1 erro de coleta)
