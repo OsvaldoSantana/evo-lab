@@ -67,8 +67,11 @@ def main() -> int:
                             raise ValueError(_interrupted(args.run_id, status, recorded))
                         if _canonical(confirmed) != _canonical(event):
                             raise ValueError("event mismatch before persistence")
-                    if run["stop_reason"] == "cancelled":
-                        controller.cancel(args.run_id)
+                    if run["stop_reason"] == "cancelled":  # --stop-after, not the operator
+                        count = len(run["events"])
+                        ended, status = controller.finish(args.run_id, claim["epoch"], count)
+                        if not ended:
+                            raise ValueError(_interrupted(args.run_id, status, count))
                 with Ledger(args.database) as ledger:
                     stored = ledger.load(args.run_id)
                     expected = {

@@ -385,6 +385,17 @@ class Controller(Ledger):
             claim = self._load_control(run_id).describe()
         return claim
 
+    def finish(self, run_id: str, epoch: int, position: int) -> tuple[bool, str]:
+        """End a run where its runner was told to stop, if that runner still holds it."""
+        _check_run_id(run_id)
+        with self._transaction(write=True):
+            run = self._load_control(run_id)
+            if (run.status, run.epoch, run.position) != ("running", epoch, position):
+                return False, run.status
+            self._write_control(run, "cancelled", epoch, position)
+            self._load_control(run_id)
+        return True, "cancelled"
+
     def advance(self, run_id: str, epoch: int) -> tuple[Json | None, str]:
         """Confirm the next opportunity, or nothing if the claim no longer holds."""
         _check_run_id(run_id)
