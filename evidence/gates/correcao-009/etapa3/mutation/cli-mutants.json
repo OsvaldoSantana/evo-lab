@@ -1,0 +1,222 @@
+[
+ {
+  "id": "evo.__main__.x_main__mutmut_168",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_169",
+  "result": "SURVIVED",
+  "by": ""
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_184",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_185",
+  "result": "DETECTED",
+  "by": "SUBFAILED[two rounds] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_195",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_201",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_202",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_203",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_204",
+  "result": "DETECTED",
+  "by": "SUBFAILED[stopped before anything] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_205",
+  "result": "DETECTED",
+  "by": "SUBFAILED[stopped before anything] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_206",
+  "result": "DETECTED",
+  "by": "SUBFAILED[stopped before anything] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_210",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_221",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_222",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_223",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_227",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_228",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_229",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_230",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_231",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_232",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_233",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_307",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_308",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_309",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_310",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_311",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_312",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_313",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_314",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_315",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_316",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_317",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_318",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_319",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_320",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_370",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_371",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_372",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_373",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_374",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_375",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_376",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_377",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+ }
+]

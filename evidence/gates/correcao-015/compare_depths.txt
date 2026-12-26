@@ -1,0 +1,32 @@
+base 9af46a2 | candidate ac1ba5c
+Python 3.12.3; depths are nested lists inside v
+
+== N8: nothing the base accepted is refused or changed ==
+base exit 0: 163 invocations; candidate differs in 0. base refused: 40, of which the candidate accepts 31.
+
+== N5: records the base leaves stuck ==
+ 494 lists | base start exit 2, base status exit 0 | candidate status exit 0 (running, position 4), bytes unchanged True | pause, resume, export exit [0, 0, 0]
+ 495 lists | base start exit 2, base status exit 0 | candidate status exit 0 (running, position 3), bytes unchanged True | pause, resume, export exit [0, 0, 0]
+ 700 lists | base start exit 2, base status exit 0 | candidate status exit 0 (running, position 3), bytes unchanged True | pause, resume, export exit [0, 0, 0]
+ 982 lists | base start exit 2, base status exit 0 | candidate status exit 0 (running, position 3), bytes unchanged True | pause, resume, export exit [0, 0, 0]
+
+== Deepest accepted (nested lists inside v) ==
+command                             base  candidate
+demo                                 496        999
+demo --output                        496        999
+demo --database                      496        999
+control start                        493        999
+demo (unused)                        990        999
+demo --database (unused)             990        999
+control start (unused)               982        999
+control status                       494        999
+control pause                        493        999
+control resume                       493        999
+control cancel                       493        999
+control export                       493        999
+control export --with-manifest       493        999
+control check-export                 494        999
+replay                               990        999
+ledger-check                         990        999
+
+commands where the candidate accepts less than the base: none

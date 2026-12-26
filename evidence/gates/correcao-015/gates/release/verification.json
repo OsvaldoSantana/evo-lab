@@ -1,0 +1,105 @@
+{
+  "profile": "release",
+  "commit": "3398bdf7a2a0093ca9baeb7f71fb6459cac7d0ca",
+  "tracked_changes_before_evidence": "",
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "qa_sequences": 1000,
+  "steps_per_sequence": 30,
+  "lock_sha256": "8a1951caf9572e1a06e0394a7d706685823fdfd12e00a07b645061dcdcdb9cd2",
+  "checks": [
+    {
+      "name": "lint",
+      "command": [
+        "<repo>/.venv/bin/python3",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "exit_code": 0,
+      "seconds": 0.035,
+      "log": "lint.log"
+    },
+    {
+      "name": "format",
+      "command": [
+        "<repo>/.venv/bin/python3",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "exit_code": 0,
+      "seconds": 0.031,
+      "log": "format.log"
+    },
+    {
+      "name": "typing",
+      "command": [
+        "<repo>/.venv/bin/python3",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "exit_code": 0,
+      "seconds": 1.118,
+      "log": "typing.log"
+    },
+    {
+      "name": "tests",
+      "command": [
+        "<repo>/.venv/bin/python3",
+        "-m",
+        "coverage",
+        "run",
+        "--branch",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=<repo>/evidence/gates/correcao-015/run-final/release/tests.xml"
+      ],
+      "exit_code": 0,
+      "seconds": 120.848,
+      "log": "tests.log"
+    },
+    {
+      "name": "coverage_json",
+      "command": [
+        "<repo>/.venv/bin/python3",
+        "-m",
+        "coverage",
+        "json",
+        "-o",
+        "<repo>/evidence/gates/correcao-015/run-final/release/coverage.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.153,
+      "log": "coverage_json.log"
+    },
+    {
+      "name": "kernel_branch_threshold",
+      "exit_code": 0,
+      "value": 100.0,
+      "minimum": 90
+    },
+    {
+      "name": "selected_mutations",
+      "command": [
+        "<repo>/.venv/bin/python3",
+        "scripts/check_mutations.py",
+        "--output",
+        "<repo>/evidence/gates/correcao-015/run-final/release/mutation_results.json"
+      ],
+      "exit_code": 0,
+      "seconds": 7.175,
+      "log": "selected_mutations.log"
+    }
+  ],
+  "passed": true,
+  "scope": "P0 scripted only; live pause/resume, LLM isolation and scientific benchmarks not homologated"
+}

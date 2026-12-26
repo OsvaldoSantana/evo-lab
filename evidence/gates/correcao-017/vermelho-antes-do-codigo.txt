@@ -1,0 +1,30 @@
+$ uv run --locked python -m pytest -q -p no:cacheprovider tests/test_demo_operator.py   (testes em 4acacf5 + testes novos, sem codigo novo)
+SUBFAILED(action='pause', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='pause', stop=3) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='pause', stop=4) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='pause', stop=18) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='cancel', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='cancel', stop=3) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='cancel', stop=4) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='cancel', stop=18) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='supersede', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='supersede', stop=3) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='supersede', stop=4) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='supersede', stop=18) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='pause-resume', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='pause-resume', stop=3) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='pause-resume', stop=4) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(action='pause-resume', stop=18) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins
+SUBFAILED(stop=0) tests/test_demo_operator.py::Stopped::test_commands_after_the_programmed_end_find_it_terminal
+SUBFAILED(stop=4) tests/test_demo_operator.py::Stopped::test_commands_after_the_programmed_end_find_it_terminal
+SUBFAILED[die-before-commit] tests/test_demo_operator.py::Stopped::test_death_around_the_commit_of_the_programmed_end
+SUBFAILED[die-after-commit] tests/test_demo_operator.py::Stopped::test_death_around_the_commit_of_the_programmed_end
+SUBFAILED(status='running', epoch=2, position=4) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing
+SUBFAILED(status='running', epoch=0, position=4) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing
+SUBFAILED(status='running', epoch=1, position=5) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing
+SUBFAILED(status='running', epoch=1, position=3) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing
+SUBFAILED(status='paused', epoch=1, position=4) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing
+SUBFAILED(status='running', epoch=1, position=4) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing
+SUBFAILED(status='cancelled', epoch=2, position=4) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing
+FAILED tests/test_demo_operator.py::Finish::test_one_write_transaction_that_a_failure_reverts
+28 failed, 7 passed, 15 subtests passed in 8.29s

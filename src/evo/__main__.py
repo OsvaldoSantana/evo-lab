@@ -8,9 +8,20 @@ import sqlite3
 from pathlib import Path
 
 from evo import control_cli
-from evo.domain import step
-from evo.ledger import Ledger
+from evo.control import Controller
+from evo.jsontree import indented
+from evo.ledger import Ledger, _canonical
 from evo.scheduler import replay, run_scripted
+
+
+def _interrupted(run_id: str, status: str, recorded: int) -> str:
+    """Why `demo` could not confirm its next event (contract section 9.3)."""
+    causes = {
+        "paused": "paused by an operator command",
+        "cancelled": "cancelled by an operator command",
+    }
+    cause = causes.get(status, "taken over by another runner")
+    return f"run {run_id} was {cause}; this demo recorded {recorded} events and exported nothing"
 
 
 def main() -> int:
@@ -47,25 +58,37 @@ def main() -> int:
                 raise ValueError("database and export must be different files")
             ledger_verified = False
             if args.database:
-                with Ledger(args.database) as ledger:
-                    current = ledger.create(args.run_id, scenario)
-                    for event in run["events"]:
-                        current, result = step(current, event["actor_id"], event["action"])
-                        if result != event["result"]:
+                # Recorded as a controlled run, so that closed rounds get checkpoints.
+                with Controller(args.database, create=True) as controller:
+                    claim = controller.start(args.run_id, scenario, plans, args.seed, args.rounds)
+                    for recorded, event in enumerate(run["events"]):
+                        confirmed, status = controller.advance(args.run_id, claim["epoch"])
+                        if confirmed is None:
+                            raise ValueError(_interrupted(args.run_id, status, recorded))
+                        if _canonical(confirmed) != _canonical(event):
                             raise ValueError("event mismatch before persistence")
-                        ledger.append(args.run_id, event, current)
+                    if run["stop_reason"] == "cancelled":  # --stop-after, not the operator
+                        count = len(run["events"])
+                        ended, status = controller.finish(args.run_id, claim["epoch"], count)
+                        if not ended:
+                            raise ValueError(_interrupted(args.run_id, status, count))
                 with Ledger(args.database) as ledger:
                     stored = ledger.load(args.run_id)
-                    if stored != {
+                    expected = {
                         "scenario": scenario,
                         "events": run["events"],
                         "state": run["final_state"],
-                    }:
+                    }
+                    # Canonical text, because 1 == True == 1.0 in Python.
+                    if _canonical(stored) != _canonical(expected):
+                        raise ValueError("persisted run does not match the replay")
+                with Controller(args.database) as controller:
+                    if controller.status(args.run_id)["status"] != run["stop_reason"]:
                         raise ValueError("persisted run does not match the replay")
                     ledger_verified = True
             if args.output:
                 with args.output.open("x", encoding="utf-8") as file:
-                    file.write(json.dumps(run, ensure_ascii=False, indent=2) + "\n")
+                    file.write(indented(run) + "\n")
             print(
                 json.dumps(
                     {
@@ -88,7 +111,8 @@ def main() -> int:
             final = replay(data)
             with Ledger(args.database) as ledger:
                 stored = ledger.load(args.run_id)
-            if stored != {"scenario": data["scenario"], "events": data["events"], "state": final}:
+            saved = {"scenario": data["scenario"], "events": data["events"], "state": final}
+            if _canonical(stored) != _canonical(saved):
                 raise ValueError("ledger differs from saved run")
             print(
                 json.dumps(
@@ -115,6 +139,8 @@ def main() -> int:
                     indent=2,
                 )
             )
+    except RecursionError:  # only input files nest deeply enough to reach this
+        cli.exit(2, "EVO: input JSON is nested too deeply\n")
     except (ValueError, OSError, TypeError, sqlite3.Error) as exc:
         cli.exit(2, f"EVO: {exc}\n")
     return 0

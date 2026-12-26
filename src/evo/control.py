@@ -2,14 +2,18 @@
 
 The confirmed event prefix is the only authority on progress. Pausing is one
 SQLite write transaction, and so is every opportunity: committing the pause is
-its confirmation. Simulated participants never reach this module.
+its confirmation. The opportunity that closes a round also records a derived
+checkpoint, which is verified and never read as progress. Simulated participants
+never reach this module.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import os
 from pathlib import Path
+from random import Random
 import sqlite3
 import time
 from typing import Callable
@@ -17,9 +21,11 @@ from typing import Callable
 from evo.domain import initial_state
 from evo.ledger import Json, Ledger, _canonical, _check_run_id, _decode, _hash
 from evo.manifest import CONTRACT, bind, check_manifest, manifest_hash, planned_turns
-from evo.scheduler import _completed, _opportunity, _proposal, replay
+from evo.scheduler import _completed, _opportunity, _proposal, _round_order, replay
 
 TERMINAL = ("complete", "limit", "cancelled")
+# Format of the stored record; commands keep reporting CONTRACT.
+CHECKPOINTED = f"{CONTRACT}+checkpoint"
 
 # Administrative clock only: the gap lets a polling operator command take the
 # write lock from a looping runner. It never influences the simulated world.
@@ -45,12 +51,36 @@ BEGIN
 END;
 """
 
+# Compared byte for byte with sqlite_master; only `start` runs it (section 9.3).
+_CHECKPOINTS = """CREATE TABLE checkpoints (
+    run_id TEXT NOT NULL,
+    event_id INTEGER NOT NULL,
+    state_hash TEXT NOT NULL,
+    canonical_state TEXT NOT NULL,
+    environmental_rng_state TEXT NOT NULL,
+    PRIMARY KEY (run_id, event_id),
+    FOREIGN KEY (run_id, event_id) REFERENCES events(run_id, seq)
+)"""
+
+
+def _utf8(raw: bytes | None, encoding: str) -> bytes:
+    """Stored text read with CAST(... AS BLOB), as UTF-8; empty if it is not text.
+
+    Nothing is converted in the file. Empty equals no expected value, so a null
+    or bytes that do not decode are a divergence like any other.
+    """
+    try:
+        return (raw or b"").decode(encoding).encode("utf-8")
+    except UnicodeError:
+        return b""
+
 
 @dataclass(frozen=True)
 class _Run:
     """One controlled run, fully validated inside the current transaction."""
 
     run_id: str
+    contract: str  # as stored: CONTRACT or CHECKPOINTED
     ledger: Json  # {scenario, events, state} as verified by the P0 ledger
     manifest: Json
     status: str
@@ -59,7 +89,8 @@ class _Run:
     upcoming: tuple[int, str] | None
 
     def seal(self, status: str, epoch: int, position: int) -> str:
-        return _seal(self.run_id, self.ledger["scenario"], self.manifest, status, epoch, position)
+        scenario = self.ledger["scenario"]
+        return _seal(self.contract, self.run_id, scenario, self.manifest, status, epoch, position)
 
     def describe(self) -> Json:
         following = None
@@ -82,10 +113,12 @@ class _Run:
         }
 
 
-def _seal(run_id: str, scenario: Json, manifest: Json, status: str, epoch: int, pos: int) -> str:
+def _seal(
+    contract: str, run_id: str, scenario: Json, manifest: Json, status: str, epoch: int, pos: int
+) -> str:
     return _hash(
         {
-            "contract": CONTRACT,
+            "contract": contract,
             "run_id": run_id,
             "scenario": scenario,
             "manifest": manifest,
@@ -124,6 +157,7 @@ class Controller(Ledger):
             _require_controlled(os.fspath(path), lock_timeout)
         super().__init__(path, timeout=lock_timeout)
         self._lock_timeout = lock_timeout
+        self._rng_memo: tuple | None = None
         if create:
             try:
                 self._conn.executescript(_SCHEMA)
@@ -164,13 +198,14 @@ class Controller(Ledger):
         if row is None:
             raise ValueError("Run has no operator control record")
         contract, manifest_text, status, epoch, position, control_hash = row
-        if contract != CONTRACT:
+        if contract not in (CONTRACT, CHECKPOINTED):
             raise ValueError("Unsupported control contract")
         if type(epoch) is not int or epoch < 1 or type(position) is not int:
             raise ValueError("Invalid control record")
         manifest = _decode(manifest_text)
         check_manifest(manifest, state)
-        if control_hash != _seal(run_id, ledger["scenario"], manifest, status, epoch, position):
+        scenario = ledger["scenario"]
+        if control_hash != _seal(contract, run_id, scenario, manifest, status, epoch, position):
             raise ValueError("Control record hash mismatch")
 
         if position != len(events):
@@ -182,7 +217,108 @@ class Controller(Ledger):
         coherent = status == ended if ended else status in ("running", "paused", "cancelled")
         if not coherent:
             raise ValueError("Control status is inconsistent with the confirmed events")
-        return _Run(run_id, ledger, manifest, status, epoch, position, upcoming)
+        run = _Run(run_id, contract, ledger, manifest, status, epoch, position, upcoming)
+        self._check_checkpoints(run)
+        return run
+
+    def _encoding(self) -> str:
+        """The text encoding of the file: UTF-8, UTF-16le or UTF-16be."""
+        (encoding,) = self._conn.execute("PRAGMA encoding").fetchone()
+        return encoding
+
+    def _checkpoint_table(self) -> bool:
+        """Whether the table exists; anything else under its name is corruption."""
+        found = self._conn.execute(
+            "SELECT type, CAST(sql AS BLOB) FROM sqlite_master"
+            " WHERE name = 'checkpoints' COLLATE NOCASE AND type <> 'trigger'"
+        ).fetchone()
+        if found is None:
+            return False
+        found = (found[0], _utf8(found[1], self._encoding()))
+        if found != ("table", _CHECKPOINTS.encode()):
+            raise ValueError("Checkpoint table has an unexpected definition")
+        return True
+
+    def _prepare_checkpoints(self) -> None:
+        """Inside the write transaction of `start`, before it writes the run."""
+        if self._checkpoint_table():
+            return
+        # A record that requires the table proves it was lost: never recreate it.
+        marked = self._conn.execute(
+            "SELECT 1 FROM controls WHERE contract IS NOT ? LIMIT 1", (CONTRACT,)
+        ).fetchone()
+        if marked is not None:
+            raise ValueError("Checkpoint table is missing")
+        self._conn.execute(_CHECKPOINTS)
+
+    def _expected_rng(self, seed: int, actors: Json, rounds: int) -> list[str]:
+        """Generator state after each closed round, rebuilt from the seed.
+
+        Only this computed text is kept, for one seed and actor set at a time;
+        nothing read from the database and no verdict is ever reused.
+        """
+        key = (seed, tuple(sorted(actors)))
+        memo, self._rng_memo = self._rng_memo, None  # dropped if interrupted half-way
+        if memo is None or memo[0] != key:
+            memo = (key, Random(seed), [])
+        _, rng, texts = memo
+        while len(texts) < rounds:
+            _round_order(rng, actors)
+            version, internal, gauss = rng.getstate()
+            texts.append(_canonical([version, list(internal), gauss]))
+        self._rng_memo = memo
+        return texts[:rounds]
+
+    def _check_checkpoints(self, run: _Run) -> None:
+        """Exactly one intact row per closed round; none for a previous record."""
+        required = run.contract == CHECKPOINTED
+        if not self._checkpoint_table():
+            if required:
+                raise ValueError("Checkpoint table is missing")
+            return
+        actors = run.ledger["state"]["actors"]
+        population = len(actors)
+        closed = list(range(population, run.position + 1, population)) if required else []
+        found = self._conn.execute(
+            "SELECT CASE WHEN typeof(event_id) = 'integer' THEN event_id END"
+            " FROM checkpoints WHERE run_id=? ORDER BY event_id",
+            (run.run_id,),
+        ).fetchall()
+        if [event_id for (event_id,) in found] != closed:
+            raise ValueError("Checkpoints differ from the closed rounds")
+        generator = self._expected_rng(run.manifest["seed"], actors, len(closed))
+        # CAST keeps the stored bytes, in the encoding of the file.
+        encoding = self._encoding()
+        stored = self._conn.execute(
+            "SELECT event_id,"
+            " typeof(state_hash), CAST(state_hash AS BLOB),"
+            " typeof(canonical_state), CAST(canonical_state AS BLOB),"
+            " typeof(environmental_rng_state), CAST(environmental_rng_state AS BLOB)"
+            " FROM checkpoints WHERE run_id=? ORDER BY event_id",
+            (run.run_id,),
+        )
+        for (event_id, *columns), expected in zip(stored, generator):
+            digest, state, rng_state = (_utf8(raw, encoding) for raw in columns[1::2])
+            recorded = run.ledger["events"][event_id - 1]["state_hash"]
+            if (
+                columns[0::2] != ["text", "text", "text"]
+                or digest != recorded.encode()
+                or hashlib.sha256(state).hexdigest() != recorded
+                or rng_state != expected.encode()
+            ):
+                raise ValueError(f"Checkpoint of event {event_id} differs from replay")
+
+    def _write_checkpoint(self, run: _Run, event: Json, state: Json) -> None:
+        """Record the round that this event closes, in the event's transaction."""
+        actors = state["actors"]
+        rounds = event["seq"] // len(actors)
+        rng_state = self._expected_rng(run.manifest["seed"], actors, rounds)[-1]
+        self._conn.execute(
+            "INSERT INTO checkpoints"
+            " (run_id,event_id,state_hash,canonical_state,environmental_rng_state)"
+            " VALUES (?,?,?,?,?)",
+            (run.run_id, event["seq"], event["state_hash"], _canonical(state), rng_state),
+        )
 
     def _write_control(self, run: _Run, status: str, epoch: int, position: int) -> None:
         self._conn.execute(
@@ -199,13 +335,15 @@ class Controller(Ledger):
         state = initial_state(scenario)
         manifest = {"seed": seed, "max_rounds": max_rounds, "plans": plans}
         check_manifest(manifest, state)
-        record = (run_id, CONTRACT, _canonical(manifest), "running", 1, 0)
+        record = (run_id, CHECKPOINTED, _canonical(manifest), "running", 1, 0)
+        seal = _seal(CHECKPOINTED, run_id, scenario, manifest, "running", 1, 0)
         try:
             with self._transaction(write=True):
+                self._prepare_checkpoints()
                 self._insert_run(run_id, scenario_text, state)
                 self._conn.execute(
                     "INSERT INTO controls VALUES (?,?,?,?,?,?,?)",
-                    (*record, _seal(run_id, scenario, manifest, "running", 1, 0)),
+                    (*record, seal),
                 )
                 return self._load_control(run_id).describe()
         except sqlite3.IntegrityError as exc:
@@ -247,6 +385,17 @@ class Controller(Ledger):
             claim = self._load_control(run_id).describe()
         return claim
 
+    def finish(self, run_id: str, epoch: int, position: int) -> tuple[bool, str]:
+        """End a run where its runner was told to stop, if that runner still holds it."""
+        _check_run_id(run_id)
+        with self._transaction(write=True):
+            run = self._load_control(run_id)
+            if (run.status, run.epoch, run.position) != ("running", epoch, position):
+                return False, run.status
+            self._write_control(run, "cancelled", epoch, position)
+            self._load_control(run_id)
+        return True, "cancelled"
+
     def advance(self, run_id: str, epoch: int) -> tuple[Json | None, str]:
         """Confirm the next opportunity, or nothing if the claim no longer holds."""
         _check_run_id(run_id)
@@ -266,6 +415,8 @@ class Controller(Ledger):
             # The guard trigger requires the control position to be written first.
             self._write_control(run, status, epoch, seq)
             self._append_checked(run_id, run.ledger, event, state)
+            if run.contract == CHECKPOINTED and seq % len(state["actors"]) == 0:
+                self._write_checkpoint(run, event, state)
         return event, status
 
     def run(

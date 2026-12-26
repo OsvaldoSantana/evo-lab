@@ -44,7 +44,16 @@ PROTECTED = [
 ]
 CONTROL, LEDGER = "src/evo/control.py", "src/evo/ledger.py"
 MANIFEST, CLI = "src/evo/manifest.py", "src/evo/control_cli.py"
+MAIN = "src/evo/__main__.py"
+FINISH = 'controller.finish(args.run_id, claim["epoch"], count)'
+CLAIM = 'if (run.status, run.epoch, run.position) != ("running", epoch, position):'
+JSONTREE, SCHEDULER = "src/evo/jsontree.py", "src/evo/scheduler.py"
 TESTS = ["tests/test_control.py", "tests/test_export.py"]
+TESTS += ["tests/test_checkpoint.py", "tests/test_checkpoint_processes.py"]
+TESTS += ["tests/test_cli_refusals.py"]
+TESTS += ["tests/test_nesting.py", "tests/test_demo_operator.py", "tests/test_utf16.py"]
+# Last: without a limit, its self-containing values never stop, so others must fail first.
+TESTS += ["tests/test_jsontree.py"]
 MUTATIONS = {
     "K01_IGNORE_PAUSE": (CONTROL, 'if run.status != "running" or run.epoch', "if run.epoch"),
     "K02_IGNORE_EPOCH": (CONTROL, "or run.epoch != epoch or", "or"),
@@ -133,6 +142,161 @@ MUTATIONS = {
         "controller.export_bound if args.with_manifest else",
         "controller.export if args.with_manifest else",
     ),
+    # Round checkpoint (contract section 9) and the recording done by `demo`.
+    "K31_CHECKPOINT_NOT_WRITTEN": (
+        CONTROL,
+        "                self._write_checkpoint(run, event, state)\n",
+        "                pass\n",
+    ),
+    "K32_BOUNDARY_SHIFTED": (
+        CONTROL,
+        'seq % len(state["actors"]) == 0',
+        'seq % len(state["actors"]) == 1',
+    ),
+    "K33_CHECKPOINT_NOT_ATOMIC": (
+        CONTROL,
+        "self._append_checked(run_id, run.ledger, event, state)\n",
+        "self._append_checked(run_id, run.ledger, event, state)\n"
+        '            self._conn.execute("COMMIT")\n'
+        '            self._conn.execute("BEGIN")\n',
+    ),
+    "K34_ROW_COUNT_UNCHECKED": (
+        CONTROL,
+        "if [event_id for (event_id,) in found] != closed:",
+        "if False:",
+    ),
+    "K35_STATE_HASH_UNCHECKED": (CONTROL, "or digest != recorded.encode()", "or False"),
+    "K36_STATE_TEXT_UNCHECKED": (
+        CONTROL,
+        "or hashlib.sha256(state).hexdigest() != recorded",
+        "or False",
+    ),
+    "K37_COLUMN_TYPE_UNCHECKED": (CONTROL, 'columns[0::2] != ["text", "text", "text"]', "False"),
+    "K38_RNG_UNCHECKED": (CONTROL, "or rng_state != expected.encode()", "or False"),
+    "K39_DEFINITION_UNCHECKED": (
+        CONTROL,
+        'if found != ("table", _CHECKPOINTS.encode()):',
+        "if False:",
+    ),
+    "K40_MISSING_TABLE_TOLERATED": (
+        CONTROL,
+        "            if required:\n"
+        '                raise ValueError("Checkpoint table is missing")\n',
+        "",
+    ),
+    "K41_START_RECREATES_TABLE": (CONTROL, "if marked is not None:", "if False:"),
+    "K42_HASH_WITHOUT_MARKER": (
+        CONTROL,
+        '"contract": contract,\n',
+        '"contract": CONTRACT,\n',
+    ),
+    "K43_ROW_TOLERATED_IN_PREVIOUS_RECORD": (
+        CONTROL,
+        '        actors = run.ledger["state"]["actors"]\n',
+        "        if not required:\n            return\n"
+        '        actors = run.ledger["state"]["actors"]\n',
+    ),
+    "K44_MEMO_WITHOUT_SEED": (
+        CONTROL,
+        "key = (seed, tuple(sorted(actors)))",
+        "key = tuple(sorted(actors))",
+    ),
+    "K45_MEMO_WITHOUT_ACTORS": (CONTROL, "key = (seed, tuple(sorted(actors)))", "key = seed"),
+    "K46_DEMO_WITHOUT_CANCEL": (MAIN, FINISH, '(True, "cancelled")'),
+    "K47_DEMO_EVENT_PLAIN_EQUALITY": (
+        MAIN,
+        "if _canonical(confirmed) != _canonical(event):",
+        "if confirmed != event:",
+    ),
+    "K48_DEMO_STORED_PLAIN_EQUALITY": (
+        MAIN,
+        "if _canonical(stored) != _canonical(expected):",
+        "if stored != expected:",
+    ),
+    "K49_LEDGER_CHECK_PLAIN_EQUALITY": (
+        MAIN,
+        "if _canonical(stored) != _canonical(saved):",
+        "if stored != saved:",
+    ),
+    "K50_DEMO_CHECKPOINTS_UNREAD": (
+        MAIN,
+        'if controller.status(args.run_id)["status"] != run["stop_reason"]:',
+        "if False:",
+    ),
+    # One nesting limit (section 10), the cause of a stopped demo and the file encoding.
+    "K51_NO_DEPTH_LIMIT": (JSONTREE, "if depth > limit:", "if False:"),
+    "K52_LIMIT_LOWERED_TO_990": (
+        JSONTREE,
+        "MAX_ACTION_DEPTH = 1000\n",
+        "MAX_ACTION_DEPTH = 990\n",
+    ),
+    "K53_LOOSE_MARGIN_OF_PLANS": (JSONTREE, "MAX_ACTION_DEPTH + 2 ", "MAX_ACTION_DEPTH + 3 "),
+    "K54_LOOSE_MARGIN_OF_DOCUMENT": (JSONTREE, "MAX_ACTION_DEPTH + 3 ", "MAX_ACTION_DEPTH + 4 "),
+    "K55_LOOSE_MARGIN_OF_EVENT": (JSONTREE, "MAX_ACTION_DEPTH + 1 ", "MAX_ACTION_DEPTH + 2 "),
+    "K56_TIGHT_MARGIN_OF_SEAL": (JSONTREE, "MAX_ACTION_DEPTH + 4 ", "MAX_ACTION_DEPTH + 3 "),
+    "K57_SHALLOW_COPY": (
+        JSONTREE,
+        "                pending.append(child)\n",
+        "                pass\n",
+    ),
+    "K58_DEEPCOPY_BACK_IN_PROPOSAL": (
+        SCHEDULER,
+        "return copy_json(actions[round_no - 1])",
+        "return deepcopy(actions[round_no - 1])",
+    ),
+    "K59_DEPTH_REPORTED_AS_INVALID_DATA": (
+        LEDGER,
+        "    except TooDeep:  # a refusal of its own, not invalid data\n        raise\n",
+        "",
+    ),
+    "K60_UTF16_READ_AS_UTF8": (CONTROL, ".decode(encoding)", '.decode("utf-8")'),
+    "K61_INTERRUPTION_CAUSE_IGNORED": (MAIN, "if confirmed is None:", "if False:"),
+    "K62_EVERY_CAUSE_THE_SAME": (
+        MAIN,
+        'cause = causes.get(status, "taken over by another runner")',
+        'cause = "taken over by another runner"',
+    ),
+    "K63_EVENT_COUNT_OFF_BY_ONE": (
+        MAIN,
+        'enumerate(run["events"])',
+        'enumerate(run["events"], 1)',
+    ),
+    "K64_RECURSIVE_TEXT_IN_DEMO": (
+        MAIN,
+        "file.write(indented(run)",
+        "file.write(json.dumps(run, ensure_ascii=False, indent=2)",
+    ),
+    "K65_RECURSIVE_TEXT_IN_EXPORT": (
+        CLI,
+        "file.write(indented(document)",
+        "file.write(json.dumps(document, ensure_ascii=False, indent=2)",
+    ),
+    # The programmed end of --stop-after is fenced like the rest of the run (QA015-01).
+    "K66_OPERATOR_CANCEL_BACK": (MAIN, FINISH, '(True, controller.cancel(args.run_id)["status"])'),
+    "K67_END_WITHOUT_STATUS": (
+        CONTROL,
+        CLAIM,
+        "if (run.epoch, run.position) != (epoch, position):",
+    ),
+    "K68_END_WITHOUT_EPOCH": (
+        CONTROL,
+        CLAIM,
+        'if (run.status, run.position) != ("running", position):',
+    ),
+    "K69_END_WITHOUT_POSITION": (
+        CONTROL,
+        CLAIM,
+        'if (run.status, run.epoch) != ("running", epoch):',
+    ),
+    "K70_END_CHECKED_AND_WRITTEN_APART": (
+        CONTROL,
+        """return False, run.status
+            self._write_control(run, "cancelled", epoch, position)""",
+        """return False, run.status
+        with self._transaction(write=True):
+            self._write_control(run, "cancelled", epoch, position)""",
+    ),
+    "K71_DEMO_IGNORES_REFUSAL": (MAIN, "if not ended:", "if False:"),
 }
 
 

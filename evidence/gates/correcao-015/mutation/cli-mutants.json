@@ -1,0 +1,102 @@
+[
+ {
+  "id": "evo.control_cli.x__execute__mutmut_79",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_record_is_controlled"
+ },
+ {
+  "id": "evo.control_cli.x__execute__mutmut_80",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_record_is_controlled"
+ },
+ {
+  "id": "evo.control_cli.x__execute__mutmut_81",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_record_is_controlled"
+ },
+ {
+  "id": "evo.control_cli.x__execute__mutmut_82",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_record_is_controlled"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_12",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='pause-resume', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_14",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='pause-resume', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_15",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='pause-resume', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_16",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='pause-resume', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_6",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='cancel', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_7",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='cancel', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_8",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='cancel', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x__interrupted__mutmut_9",
+  "result": "DETECTED",
+  "by": "SUBFAILED(action='cancel', after=0) tests/test_demo_operator.py::Stopped::test_the_cause_and_the_count"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_180",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_181",
+  "result": "DETECTED",
+  "by": "SUBFAILED[two rounds] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_201",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_202",
+  "result": "DETECTED",
+  "by": "FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_252",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_253",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_254",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ },
+ {
+  "id": "evo.__main__.x_main__mutmut_255",
+  "result": "DETECTED",
+  "by": "SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+ }
+]

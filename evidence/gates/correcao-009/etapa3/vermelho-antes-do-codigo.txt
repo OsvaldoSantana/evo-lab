@@ -1,0 +1,379 @@
+# Testes novos e o teste ajustado sobre o código de 3cb0a56 com o contrato emendado (antes de src/ mudar).
+# PYTHONPATH=src uv run --locked python -m pytest -q --tb=line -p no:cacheprovider tests/test_checkpoint.py tests/test_checkpoint_processes.py tests/test_cli_refusals.py
+..F.FF..FFF.FFF [ 48%]
+F..FFF..FF......                                    [100%]
+=================================== FAILURES ===================================
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   AssertionError: ValueError not raised
+/usr/lib/python3.12/unittest/case.py:200: AssertionError: ValueError not raised
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   AssertionError: Lists differ: [('evo-control/1',)] != [('evo-control/1+checkpoint',)]
+    
+    First differing element 0:
+    ('evo-control/1',)
+    ('evo-control/1+checkpoint',)
+    
+    - [('evo-control/1',)]
+    + [('evo-control/1+checkpoint',)]
+    ?                 +++++++++++
+/usr/lib/python3.12/unittest/case.py:715: AssertionError: Lists differ: [('evo-control/1',)] != [('evo-control/1+checkpoint',)]
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   AssertionError: Lists differ: [] != [('table', 'checkpoints')]
+    
+    Second list contains 1 additional elements.
+    First extra element 0:
+    ('table', 'checkpoints')
+    
+    - []
+    + [('table', 'checkpoints')]
+/usr/lib/python3.12/unittest/case.py:715: AssertionError: Lists differ: [] != [('table', 'checkpoints')]
+E   AssertionError: Lists differ: [] != [('table', 'checkpoints')]
+    
+    Second list contains 1 additional elements.
+    First extra element 0:
+    ('table', 'checkpoints')
+    
+    - []
+    + [('table', 'checkpoints')]
+/usr/lib/python3.12/unittest/case.py:715: AssertionError: Lists differ: [] != [('table', 'checkpoints')]
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:83: sqlite3.OperationalError: no such table: checkpoints
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   AttributeError: 'Controller' object has no attribute '_expected_rng'
+<repo>/tests/test_checkpoint.py:523: AttributeError: 'Controller' object has no attribute '_expected_rng'
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint.py:75: sqlite3.OperationalError: no such table: checkpoints
+E   AssertionError: Lists differ: [] != [('table', 'checkpoints')]
+    
+    Second list contains 1 additional elements.
+    First extra element 0:
+    ('table', 'checkpoints')
+    
+    - []
+    + [('table', 'checkpoints')]
+/usr/lib/python3.12/unittest/case.py:715: AssertionError: Lists differ: [] != [('table', 'checkpoints')]
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint_processes.py:38: sqlite3.OperationalError: no such table: checkpoints
+E   sqlite3.OperationalError: no such table: checkpoints
+<repo>/tests/test_checkpoint_processes.py:43: sqlite3.OperationalError: no such table: checkpoints
+E   AssertionError: Tuples differ: (0, '') != (2, 'EVO: event mismatch before persistence\n')
+    
+    First differing element 0:
+    0
+    2
+    
+    - (0, '')
+    + (2, 'EVO: event mismatch before persistence\n')
+/usr/lib/python3.12/unittest/case.py:715: AssertionError: Tuples differ: (0, '') != (2, 'EVO: event mismatch before persistence\n')
+E   AssertionError: Tuples differ: (0, '') != (2, 'EVO: event mismatch before persistence\n')
+    
+    First differing element 0:
+    0
+    2
+    
+    - (0, '')
+    + (2, 'EVO: event mismatch before persistence\n')
+/usr/lib/python3.12/unittest/case.py:715: AssertionError: Tuples differ: (0, '') != (2, 'EVO: event mismatch before persistence\n')
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   ValueError: Database has no operator control records
+<repo>/src/evo/control.py:108: ValueError: Database has no operator control records
+E   sqlite3.OperationalError: no such table: main.checkpoints
+<repo>/tests/test_checkpoint_processes.py:43: sqlite3.OperationalError: no such table: main.checkpoints
+E   AssertionError: 2 != 0 : EVO: Database has no operator control records
+/usr/lib/python3.12/unittest/case.py:878: AssertionError: 2 != 0 : EVO: Database has no operator control records
+E   AssertionError: Tuples differ: (2, 'EVO: persisted run does not match the replay\n') != (2, 'EVO: Event 2 differs from the run manifest\n')
+    
+    First differing element 1:
+    'EVO: persisted run does not match the replay\n'
+    'EVO: Event 2 differs from the run manifest\n'
+    
+    - (2, 'EVO: persisted run does not match the replay\n')
+    + (2, 'EVO: Event 2 differs from the run manifest\n')
+/usr/lib/python3.12/unittest/case.py:715: AssertionError: Tuples differ: (2, 'EVO: persisted run does not match the replay\n') != (2, 'EVO: Event 2 differs from the run manifest\n')
+=========================== short test summary info ============================
+SUBFAILED[complete mid-round] tests/test_checkpoint.py::OneRowPerClosedRound::test_complete_and_limit
+SUBFAILED[complete on a boundary] tests/test_checkpoint.py::OneRowPerClosedRound::test_complete_and_limit
+SUBFAILED[limit] tests/test_checkpoint.py::OneRowPerClosedRound::test_complete_and_limit
+SUBFAILED(command='pause', position=0) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='cancel', position=0) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='pause', position=3) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='cancel', position=3) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='pause', position=4) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='cancel', position=4) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='pause', position=5) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='cancel', position=5) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='pause', position=6) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='cancel', position=6) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='pause', position=8) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+SUBFAILED(command='cancel', position=8) tests/test_checkpoint.py::OneRowPerClosedRound::test_open_round_never_gets_a_row
+FAILED tests/test_checkpoint.py::OneRowPerClosedRound::test_pause_and_resume_at_each_position_changes_no_byte
+SUBFAILED(run='a') tests/test_checkpoint.py::OneRowPerClosedRound::test_runs_interleaved_in_one_database_and_one_controller
+SUBFAILED(run='b') tests/test_checkpoint.py::OneRowPerClosedRound::test_runs_interleaved_in_one_database_and_one_controller
+SUBFAILED(run='c') tests/test_checkpoint.py::OneRowPerClosedRound::test_runs_interleaved_in_one_database_and_one_controller
+SUBFAILED(run='d') tests/test_checkpoint.py::OneRowPerClosedRound::test_runs_interleaved_in_one_database_and_one_controller
+FAILED tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache
+FAILED tests/test_checkpoint.py::TamperedCheckpoints::test_keys_of_the_state_out_of_order
+SUBFAILED(position=0) tests/test_checkpoint.py::TableAndRecordFormat::test_a_dropped_table_is_not_recreated_by_another_start
+SUBFAILED(position=3) tests/test_checkpoint.py::TableAndRecordFormat::test_a_dropped_table_is_not_recreated_by_another_start
+SUBFAILED(position=4) tests/test_checkpoint.py::TableAndRecordFormat::test_a_dropped_table_is_not_recreated_by_another_start
+SUBFAILED(position=9) tests/test_checkpoint.py::TableAndRecordFormat::test_a_dropped_table_is_not_recreated_by_another_start
+SUBFAILED(operation='status') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='pause') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='resume') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='cancel') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='advance') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='export') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='export_bound') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='status') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='pause') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='resume') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='cancel') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='advance') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='export') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED(operation='export_bound') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+SUBFAILED[previous record upgraded] tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record
+FAILED tests/test_checkpoint.py::TableAndRecordFormat::test_new_records_carry_the_marker_and_report_the_contract
+FAILED tests/test_checkpoint.py::TableAndRecordFormat::test_orphan_rows_refuse_a_start_that_reuses_their_run_id
+FAILED tests/test_checkpoint.py::TableAndRecordFormat::test_start_checks_the_definition_of_an_existing_table
+SUBFAILED(database='new') tests/test_checkpoint.py::TableAndRecordFormat::test_start_creates_the_table_only_when_it_is_confirmed
+SUBFAILED(database='p0') tests/test_checkpoint.py::TableAndRecordFormat::test_start_creates_the_table_only_when_it_is_confirmed
+SUBFAILED(database='previous') tests/test_checkpoint.py::TableAndRecordFormat::test_start_creates_the_table_only_when_it_is_confirmed
+FAILED tests/test_checkpoint.py::PreviousRecords::test_a_row_for_it_is_refused_and_so_is_a_wrong_table
+FAILED tests/test_checkpoint.py::PreviousRecords::test_operates_to_the_end_without_the_table
+FAILED tests/test_checkpoint.py::PreviousRecords::test_reading_and_exporting_change_no_byte
+FAILED tests/test_checkpoint.py::ExpectedGeneratorState::test_a_thousand_rounds_and_a_shorter_request_after_it
+SUBFAILED(population=1, seed=0) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=1, seed=42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=1, seed=-42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=1, seed=1) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=1, seed=1208925819614629174706176) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=1, seed=-1180591620717411303424) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=2, seed=0) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=2, seed=42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=2, seed=-42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=2, seed=1) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=2, seed=1208925819614629174706176) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=2, seed=-1180591620717411303424) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=3, seed=0) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=3, seed=42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=3, seed=-42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=3, seed=1) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=3, seed=1208925819614629174706176) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=3, seed=-1180591620717411303424) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=4, seed=0) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=4, seed=42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=4, seed=-42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=4, seed=1) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=4, seed=1208925819614629174706176) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=4, seed=-1180591620717411303424) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=6, seed=0) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=6, seed=42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=6, seed=-42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=6, seed=1) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=6, seed=1208925819614629174706176) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=6, seed=-1180591620717411303424) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=20, seed=0) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=20, seed=42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=20, seed=-42) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=20, seed=1) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=20, seed=1208925819614629174706176) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(population=20, seed=-1180591620717411303424) tests/test_checkpoint.py::ExpectedGeneratorState::test_every_population_and_seed
+SUBFAILED(seed=1208925819614629174706176, population=3) tests/test_checkpoint.py::ExpectedGeneratorState::test_rows_of_large_seeds
+SUBFAILED(seed=-1180591620717411303424, population=20) tests/test_checkpoint.py::ExpectedGeneratorState::test_rows_of_large_seeds
+SUBFAILED(seed=0, population=1) tests/test_checkpoint.py::ExpectedGeneratorState::test_rows_of_large_seeds
+FAILED tests/test_checkpoint_processes.py::ConcurrentStarts::test_eight_processes_create_one_table
+FAILED tests/test_checkpoint_processes.py::AbruptDeath::test_death_around_the_row
+FAILED tests/test_checkpoint_processes.py::Demo::test_a_database_that_lost_the_table_takes_no_new_demo
+SUBFAILED[retyped] tests/test_checkpoint_processes.py::Demo::test_each_confirmed_event_is_compared_as_json
+SUBFAILED[not confirmed] tests/test_checkpoint_processes.py::Demo::test_each_confirmed_event_is_compared_as_json
+SUBFAILED[default] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[stopped before anything] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[stopped in round 2] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[stopped on a boundary] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[stop never reached] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[two rounds] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[two rounds, stop on the limit] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[negative seed] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+SUBFAILED[large seed] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record
+FAILED tests/test_checkpoint_processes.py::Demo::test_the_last_check_reads_the_checkpoints
+FAILED tests/test_checkpoint_processes.py::Demo::test_the_record_is_controlled
+SUBFAILED(actor='A02', stored='false') tests/test_cli_refusals.py::DemoComparison::test_a_record_retyped_while_being_written_is_refused
+107 failed, 16 passed, 58 subtests passed in 10.79s
+exit 1

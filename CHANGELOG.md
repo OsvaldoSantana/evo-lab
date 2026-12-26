@@ -1,6 +1,23 @@
 # Changelog
 Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
 
+## G01 — término programado do `demo` com fencing (EVO-PROMPT-017) — 26/12/2026 — `74600e8` (código), PR #32
+- QA015-01: com `--stop-after`, um `demo` pausado, cancelado ou substituído depois do último evento encerrava a execução mesmo assim. O término agora é `Controller.finish`, que só grava com o `epoch` e a posição do próprio runner (`contracts/CONTROL_G01.md` revisão 7, §9.3).
+- Sem mudança de esquema, registro, saída ou export.
+- Situação: execução só do autor; reteste independente e Windows pendentes. Evidência: `evidence/gates/correcao-017/`.
+
+## G01 — correção do parecer independente do 009-A (EVO-PROMPT-015) — 26/12/2026 — `ac1ba5c` (código), sucessor do PR #29
+- Uma ação proposta tem no máximo 1.000 contêineres aninhados em todos os comandos e bibliotecas, conferidos antes de gravar (ADR-006, `contracts/CONTROL_G01.md` §10). O que é aceito pode ser consultado, pausado, retomado, cancelado e exportado; execuções paradas por versões anteriores voltam a ser operáveis.
+- `demo --database` pausado, cancelado ou substituído por outro runner informa a causa; o contrato registra o prazo de lock de 30 s.
+- Banco SQLite em UTF-16 volta a funcionar.
+- Situação: execução só do autor; revisão independente e Windows pendentes. Evidência: `evidence/gates/correcao-015/`.
+
+## G01 — correções e checkpoint por rodada (EVO-PROMPT-009 e 009-A) — 26/12/2026 — `a0580ee` (código), PR #29
+- `ledger-check` e `demo` comparam JSON canônico (`true` e `1.0` deixam de passar por `1`); entrada aninhada demais vira recusa com mensagem, sem traceback.
+- O evento que fecha uma rodada grava, na mesma transação, um checkpoint derivado; todo comando de controle o confere (ADR-005, `contracts/CONTROL_G01.md` §9). `demo --database` passa a gravar pelo controlador; a saída e o export do `demo` não mudam.
+- Registros controlados antigos seguem operáveis, sem checkpoint. O código anterior recusa operar um registro novo.
+- Situação: execução só do autor; revisão independente e Windows pendentes. Evidência: `evidence/gates/correcao-009/`.
+
 ## Correção 010 — ressalvas de D00/D01 — 25/12/2026 — `6d8b4d1` (código), `f80a88b` (documentos), PR #28
 - Varredura de segredos: os hashes de `contracts/examples/` e de `findings/repro.txt` só são explicados por campo, lugar e valor recalculado; casos negativos para hash e credencial plantados. Somente `scripts/` e `tests/`; `src/` sem mudança.
 - Documentos: política do repositório público, ambientes atualizado, ODD versão 0, este changelog e correções na matriz.

@@ -1,0 +1,148 @@
+{
+  "commit": "ac3cef4157f91e56c249f02239b7b4066acdb6d8",
+  "tool": "mutmut 3.10.0",
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "workers": 4,
+  "segments": [
+    {
+      "seconds": 3551.3,
+      "exit_code": 0
+    }
+  ],
+  "critical_scope": [
+    "src/evo/domain.py",
+    "src/evo/scheduler.py",
+    "src/evo/ledger.py",
+    "src/evo/control.py",
+    "src/evo/manifest.py",
+    "src/evo/jsontree.py"
+  ],
+  "reported_apart": [
+    "src/evo/control_cli.py",
+    "src/evo/__main__.py"
+  ],
+  "deselected_in_measurement_only": [
+    "tests/test_control.py::Boundaries::test_imports_stay_local",
+    "tests/test_secret_rules.py::Rules::test_the_repro_output_hash_is_recomputed"
+  ],
+  "settings": "[mutmut]\nsource_paths=src/\nonly_mutate=\n    src/evo/domain.py\n    src/evo/scheduler.py\n    src/evo/ledger.py\n    src/evo/control.py\n    src/evo/manifest.py\n    src/evo/jsontree.py\n    src/evo/control_cli.py\n    src/evo/__main__.py\nalso_copy=\n    fixtures/\n    contracts/\n    scripts/\n    .gitignore\npytest_add_cli_args=\n    -p\n    no:cacheprovider\n    --deselect=tests/test_control.py::Boundaries::test_imports_stay_local\n    --deselect=tests/test_secret_rules.py::Rules::test_the_repro_output_hash_is_recomputed\npytest_add_cli_args_test_selection=\n    tests/\nuse_git_change_detection=false\n",
+  "classification_sha256": "5c2dda5b76f28d4bce3ac498d8a12fcb43a8a9a26ed2bb4ed5c9e663b78613f7",
+  "threshold": 85.0,
+  "critical": {
+    "total": 2783,
+    "statuses": {
+      "killed": 2685,
+      "survived": 95,
+      "timeout": 1,
+      "segfault": 2
+    },
+    "detected": 2686,
+    "invalid": 0,
+    "equivalent": 78,
+    "raw_score": 96.51,
+    "adjusted_score": 99.3
+  },
+  "modules": {
+    "src/evo/domain.py": {
+      "total": 855,
+      "statuses": {
+        "killed": 854,
+        "survived": 1
+      },
+      "detected": 854,
+      "invalid": 0,
+      "equivalent": 1,
+      "raw_score": 99.88,
+      "adjusted_score": 100.0
+    },
+    "src/evo/scheduler.py": {
+      "total": 407,
+      "statuses": {
+        "killed": 400,
+        "survived": 7
+      },
+      "detected": 400,
+      "invalid": 0,
+      "equivalent": 6,
+      "raw_score": 98.28,
+      "adjusted_score": 99.75
+    },
+    "src/evo/ledger.py": {
+      "total": 331,
+      "statuses": {
+        "killed": 307,
+        "survived": 24
+      },
+      "detected": 307,
+      "invalid": 0,
+      "equivalent": 23,
+      "raw_score": 92.75,
+      "adjusted_score": 99.68
+    },
+    "src/evo/control.py": {
+      "total": 811,
+      "statuses": {
+        "killed": 763,
+        "survived": 48
+      },
+      "detected": 763,
+      "invalid": 0,
+      "equivalent": 45,
+      "raw_score": 94.08,
+      "adjusted_score": 99.61
+    },
+    "src/evo/manifest.py": {
+      "total": 250,
+      "statuses": {
+        "killed": 248,
+        "survived": 2
+      },
+      "detected": 248,
+      "invalid": 0,
+      "equivalent": 2,
+      "raw_score": 99.2,
+      "adjusted_score": 100.0
+    },
+    "src/evo/jsontree.py": {
+      "total": 129,
+      "statuses": {
+        "killed": 113,
+        "survived": 13,
+        "timeout": 1,
+        "segfault": 2
+      },
+      "detected": 114,
+      "invalid": 0,
+      "equivalent": 1,
+      "raw_score": 88.37,
+      "adjusted_score": 89.06
+    },
+    "src/evo/control_cli.py": {
+      "total": 305,
+      "statuses": {
+        "no tests": 30,
+        "killed": 65,
+        "survived": 210
+      },
+      "detected": 65,
+      "invalid": 0,
+      "equivalent": 0,
+      "raw_score": 21.31,
+      "adjusted_score": 21.31
+    },
+    "src/evo/__main__.py": {
+      "total": 396,
+      "statuses": {
+        "killed": 145,
+        "survived": 251
+      },
+      "detected": 145,
+      "invalid": 0,
+      "equivalent": 0,
+      "raw_score": 36.62,
+      "adjusted_score": 36.62
+    }
+  },
+  "unclassified": 0,
+  "passed": true
+}

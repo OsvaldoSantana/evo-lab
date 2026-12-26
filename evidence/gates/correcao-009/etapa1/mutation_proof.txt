@@ -1,0 +1,4 @@
+M1_ledger_check_comparison_removed: previous tests -> 164 passed, 6815 subtests passed | new file -> 34 failed, 6 passed, 9 subtests passed
+M2_ledger_check_back_to_python_eq: previous tests -> 164 passed, 6815 subtests passed | new file -> 22 failed, 6 passed, 21 subtests passed
+M3_demo_comparison_removed: previous tests -> 164 passed, 6815 subtests passed | new file -> 3 failed, 6 passed, 40 subtests passed
+M4_recursion_clause_removed: previous tests -> 164 passed, 6815 subtests passed | new file -> 5 failed, 5 passed, 39 subtests passed

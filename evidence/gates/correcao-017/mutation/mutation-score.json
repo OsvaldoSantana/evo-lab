@@ -1,0 +1,51 @@
+{
+  "commit": "079cece4b305a25a3fe9682a286c0112542d881b",
+  "tool": "mutmut 3.10.0",
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "workers": 4,
+  "segments": [
+    {
+      "seconds": 1705.6,
+      "exit_code": 0
+    }
+  ],
+  "critical_scope": [
+    "src/evo/control.py"
+  ],
+  "reported_apart": [],
+  "deselected_in_measurement_only": [
+    "tests/test_control.py::Boundaries::test_imports_stay_local",
+    "tests/test_secret_rules.py::Rules::test_the_repro_output_hash_is_recomputed"
+  ],
+  "settings": "[mutmut]\nsource_paths=src/\nonly_mutate=\n    src/evo/control.py\nalso_copy=\n    fixtures/\n    contracts/\n    scripts/\n    .gitignore\npytest_add_cli_args=\n    -p\n    no:cacheprovider\n    --deselect=tests/test_control.py::Boundaries::test_imports_stay_local\n    --deselect=tests/test_secret_rules.py::Rules::test_the_repro_output_hash_is_recomputed\npytest_add_cli_args_test_selection=\n    tests/\nuse_git_change_detection=false\n",
+  "classification_sha256": "5c2dda5b76f28d4bce3ac498d8a12fcb43a8a9a26ed2bb4ed5c9e663b78613f7",
+  "threshold": 85.0,
+  "critical": {
+    "total": 834,
+    "statuses": {
+      "killed": 786,
+      "survived": 48
+    },
+    "detected": 786,
+    "invalid": 0,
+    "equivalent": 45,
+    "raw_score": 94.24,
+    "adjusted_score": 99.62
+  },
+  "modules": {
+    "src/evo/control.py": {
+      "total": 834,
+      "statuses": {
+        "killed": 786,
+        "survived": 48
+      },
+      "detected": 786,
+      "invalid": 0,
+      "equivalent": 45,
+      "raw_score": 94.24,
+      "adjusted_score": 99.62
+    }
+  },
+  "unclassified": 0,
+  "passed": true
+}
