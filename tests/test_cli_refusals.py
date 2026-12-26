@@ -196,7 +196,16 @@ class DemoComparison(CliCase):
         self.assertTrue(answer["verified_ledger"])
 
     def test_a_record_retyped_while_being_written_is_refused(self) -> None:
-        for actor, stored in (("A01", "true"), ("A01", "1.0"), ("A02", "false")):
+        # Seed 42 gives A01 the last turn of the round and A02 the second. A record
+        # retyped before the last turn is refused by the next opportunity; at the
+        # last one there is none, so the comparison of `demo` itself must refuse.
+        early = "EVO: Event 2 differs from the run manifest\n"
+        cases = (
+            ("A01", "true", NOT_PERSISTED),
+            ("A01", "1.0", NOT_PERSISTED),
+            ("A02", "false", early),
+        )
+        for actor, stored, message in cases:
             with self.subTest(actor=actor, stored=stored):
                 database = self.dir / f"trap-{actor}-{stored}.db"
                 self.passes(*self.demo(database, "first"))  # creates the tables
@@ -210,7 +219,7 @@ class DemoComparison(CliCase):
                     )
                     db.commit()
                 output = self.dir / f"{actor}-{stored}.json"
-                self.refused(NOT_PERSISTED, *self.demo(database, "r", "--output", output))
+                self.refused(message, *self.demo(database, "r", "--output", output))
                 self.assertFalse(output.exists())
                 with closing(sqlite3.connect(database)) as db:  # the trap did fire
                     count = db.execute(
