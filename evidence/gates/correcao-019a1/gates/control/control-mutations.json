@@ -1,0 +1,402 @@
+[
+  {
+    "id": "K01_IGNORE_PAUSE",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(confirmed=0) tests/test_control.py::PauseWhileRunning::test_pause_from_another_process_freezes_a_started_runner"
+  },
+  {
+    "id": "K02_IGNORE_EPOCH",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::Transitions::test_old_runner_is_fenced_after_resume"
+  },
+  {
+    "id": "K03_EPOCH_NOT_BUMPED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(position=0) tests/test_control.py::ResumeMatchesContinuousRun::test_every_pause_position_of_seed_42"
+  },
+  {
+    "id": "K04_CONTROL_HASH",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status', column='status') tests/test_control.py::Validation::test_isolated_corruption_of_each_field"
+  },
+  {
+    "id": "K05_POSITION_WITNESS",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status', column='position', value='5') tests/test_control.py::Validation::test_resealed_but_invalid_records"
+  },
+  {
+    "id": "K06_PLAN_TYPES",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status') tests/test_control.py::Validation::test_proposal_types_are_compared_strictly"
+  },
+  {
+    "id": "K07_STATUS_COHERENCE",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status', column='status', value='unknown') tests/test_control.py::Validation::test_resealed_but_invalid_records"
+  },
+  {
+    "id": "K08_EXPORT_PREFIX",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::Validation::test_paused_prefix_is_not_a_final_run"
+  },
+  {
+    "id": "K09_CANCEL_EXPORT",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(paused=False) tests/test_control.py::Transitions::test_cancel_from_running_and_paused_stops_the_runner"
+  },
+  {
+    "id": "K10_LIMIT_NOT_STORED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(seed=0, max_rounds=3) tests/test_control.py::ResumeMatchesContinuousRun::test_repeated_pauses_other_seeds_and_limits"
+  },
+  {
+    "id": "K11_PAUSE_REOPENS",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(status='cancelled') tests/test_control.py::Transitions::test_terminal_states_persist_and_block_everything"
+  },
+  {
+    "id": "K12_GUARD_TRIGGER",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='none') tests/test_control.py::Transitions::test_direct_ledger_append_cannot_bypass_control"
+  },
+  {
+    "id": "K13_COMMIT_TIMEOUT",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_commit_waits_for_a_reader_instead_of_failing"
+  },
+  {
+    "id": "K14_LOCK_DEADLINE",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_pause_is_not_confirmed_inside_an_open_opportunity"
+  },
+  {
+    "id": "K15_CREATES_ON_READ",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::Validation::test_only_start_may_create_or_alter_a_database"
+  },
+  {
+    "id": "K16_START_NOT_ATOMIC",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(point='start-control') tests/test_control.py::ProcessFailure::test_kill_during_start_leaves_all_or_nothing"
+  },
+  {
+    "id": "K17_EVENT_NOT_ATOMIC",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_concurrent_status_readers_do_not_break_the_runner"
+  },
+  {
+    "id": "K18_SNAPSHOT_NOT_ATOMIC",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::ProcessFailure::test_kill_after_pages_reached_the_disk_uses_the_hot_journal"
+  },
+  {
+    "id": "K19_TURN_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='status', status='paused') tests/test_control.py::Validation::test_actor_order_is_checked_against_the_seed"
+  },
+  {
+    "id": "K20_EXPECTED_HASH_IGNORED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(expected='') tests/test_export.py::Rejected::test_expected_hash_is_never_ignored"
+  },
+  {
+    "id": "K21_EMPTY_EXPECTED_HASH",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(expected='') tests/test_export.py::Rejected::test_expected_hash_is_never_ignored"
+  },
+  {
+    "id": "K22_FILE_HASH_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(value='0000000000000000000000000000000000000000000000000000000000000000') tests/test_export.py::Rejected::test_manifest_hash_is_compared"
+  },
+  {
+    "id": "K23_FILE_PLAN_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(ending='complete', edit='executed plan action') tests/test_export.py::Rejected::test_one_field_at_a_time"
+  },
+  {
+    "id": "K24_FILE_LIMIT_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_export.py::Rejected::test_max_rounds_change_that_v1_replay_accepts"
+  },
+  {
+    "id": "K25_STOP_AFTER_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(ending='complete', edit='stop_after') tests/test_export.py::Rejected::test_one_field_at_a_time"
+  },
+  {
+    "id": "K26_RUN_NOT_REPLAYED",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_export.py::Verified::test_cancelled_before_any_event - Asse..."
+  },
+  {
+    "id": "K27_REPEATED_KEY",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(case='repeated key') tests/test_export.py::Rejected::test_cli_errors_are_clean"
+  },
+  {
+    "id": "K28_SCENARIO_UNBOUND",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(ending='complete', pauses=False) tests/test_export.py::Verified::test_every_ending_with_and_without_pauses"
+  },
+  {
+    "id": "K29_CLI_EXPECT_DROPPED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(compared=True) tests/test_export.py::Verified::test_new_process_in_another_folder_without_a_database"
+  },
+  {
+    "id": "K30_CLI_MANIFEST_DROPPED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(compared=False) tests/test_export.py::Verified::test_new_process_in_another_folder_without_a_database"
+  },
+  {
+    "id": "K31_CHECKPOINT_NOT_WRITTEN",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_concurrent_status_readers_do_not_break_the_runner"
+  },
+  {
+    "id": "K32_BOUNDARY_SHIFTED",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::PauseWhileRunning::test_commit_waits_for_a_reader_instead_of_failing"
+  },
+  {
+    "id": "K33_CHECKPOINT_NOT_ATOMIC",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(event=4, point='checkpoint') tests/test_checkpoint_processes.py::AbruptDeath::test_death_around_the_row"
+  },
+  {
+    "id": "K34_ROW_COUNT_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status', warm=False) tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache"
+  },
+  {
+    "id": "K35_STATE_HASH_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status', warm=False) tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache"
+  },
+  {
+    "id": "K36_STATE_TEXT_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status', warm=False) tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache"
+  },
+  {
+    "id": "K37_COLUMN_TYPE_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status', warm=False) tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache"
+  },
+  {
+    "id": "K38_RNG_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status', warm=False) tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache"
+  },
+  {
+    "id": "K39_DEFINITION_UNCHECKED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status', warm=False) tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache"
+  },
+  {
+    "id": "K40_MISSING_TABLE_TOLERATED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status', warm=False) tests/test_checkpoint.py::TamperedCheckpoints::test_each_alteration_is_refused_cold_and_after_a_warm_cache"
+  },
+  {
+    "id": "K41_START_RECREATES_TABLE",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(position=0) tests/test_checkpoint.py::TableAndRecordFormat::test_a_dropped_table_is_not_recreated_by_another_start"
+  },
+  {
+    "id": "K42_HASH_WITHOUT_MARKER",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_control.py::Validation::test_reseal_helper_matches_the_implementation"
+  },
+  {
+    "id": "K43_ROW_TOLERATED_IN_PREVIOUS_RECORD",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(operation='status') tests/test_checkpoint.py::TableAndRecordFormat::test_marker_is_part_of_the_sealed_record"
+  },
+  {
+    "id": "K44_MEMO_WITHOUT_SEED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(run='b') tests/test_checkpoint.py::OneRowPerClosedRound::test_runs_interleaved_in_one_database_and_one_controller"
+  },
+  {
+    "id": "K45_MEMO_WITHOUT_ACTORS",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(run='a') tests/test_checkpoint.py::OneRowPerClosedRound::test_runs_interleaved_in_one_database_and_one_controller"
+  },
+  {
+    "id": "K46_DEMO_WITHOUT_CANCEL",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED[stopped before anything] tests/test_checkpoint_processes.py::Demo::test_same_output_and_a_controlled_record"
+  },
+  {
+    "id": "K47_DEMO_EVENT_PLAIN_EQUALITY",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED[retyped] tests/test_checkpoint_processes.py::Demo::test_each_confirmed_event_is_compared_as_json"
+  },
+  {
+    "id": "K48_DEMO_STORED_PLAIN_EQUALITY",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(actor='A01', stored='true') tests/test_cli_refusals.py::DemoComparison::test_a_record_retyped_while_being_written_is_refused"
+  },
+  {
+    "id": "K49_LEDGER_CHECK_PLAIN_EQUALITY",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(kind='v1', actor='A01', path=('v',), value='True') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database"
+  },
+  {
+    "id": "K50_DEMO_CHECKPOINTS_UNREAD",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_last_check_reads_the_checkpoints"
+  },
+  {
+    "id": "K51_NO_DEPTH_LIMIT",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+  },
+  {
+    "id": "K52_LIMIT_LOWERED_TO_990",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_nesting.py::EveryCommand::test_an_action_the_run_never_uses_counts_too"
+  },
+  {
+    "id": "K53_LOOSE_MARGIN_OF_PLANS",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(command='demo') tests/test_nesting.py::EveryCommand::test_an_action_the_run_never_uses_counts_too"
+  },
+  {
+    "id": "K54_LOOSE_MARGIN_OF_DOCUMENT",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(shape='lists') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere"
+  },
+  {
+    "id": "K55_LOOSE_MARGIN_OF_EVENT",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_nesting.py::Library::test_the_ledger_takes_the_boundary_and_no_more"
+  },
+  {
+    "id": "K56_TIGHT_MARGIN_OF_SEAL",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+  },
+  {
+    "id": "K57_SHALLOW_COPY",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_jsontree.py::Copy::test_changing_the_copy_leaves_the_original"
+  },
+  {
+    "id": "K58_DEEPCOPY_BACK_IN_PROPOSAL",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_checkpoint_processes.py::Demo::test_the_database_does_not_lower_the_accepted_nesting"
+  },
+  {
+    "id": "K59_DEPTH_REPORTED_AS_INVALID_DATA",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_nesting.py::Library::test_the_ledger_takes_the_boundary_and_no_more"
+  },
+  {
+    "id": "K60_UTF16_READ_AS_UTF8",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_utf16.py::Utf16::test_a_surrogate_in_the_definition_is_a_refusal_without_traceback"
+  },
+  {
+    "id": "K61_INTERRUPTION_CAUSE_IGNORED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED[not confirmed] tests/test_checkpoint_processes.py::Demo::test_each_confirmed_event_is_compared_as_json"
+  },
+  {
+    "id": "K62_EVERY_CAUSE_THE_SAME",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED[not confirmed] tests/test_checkpoint_processes.py::Demo::test_each_confirmed_event_is_compared_as_json"
+  },
+  {
+    "id": "K63_EVENT_COUNT_OFF_BY_ONE",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED[not confirmed] tests/test_checkpoint_processes.py::Demo::test_each_confirmed_event_is_compared_as_json"
+  },
+  {
+    "id": "K64_RECURSIVE_TEXT_IN_DEMO",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(shape='lists') tests/test_nesting.py::EveryCommand::test_one_beyond_is_refused_everywhere"
+  },
+  {
+    "id": "K65_RECURSIVE_TEXT_IN_EXPORT",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_nesting.py::EveryCommand::test_an_action_the_run_never_uses_counts_too"
+  },
+  {
+    "id": "K66_OPERATOR_CANCEL_BACK",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(action='pause', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins"
+  },
+  {
+    "id": "K67_END_WITHOUT_STATUS",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(action='pause', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins"
+  },
+  {
+    "id": "K68_END_WITHOUT_EPOCH",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(action='supersede', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins"
+  },
+  {
+    "id": "K69_END_WITHOUT_POSITION",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(status='running', epoch=1, position=5) tests/test_demo_operator.py::Finish::test_a_claim_that_no_longer_holds_writes_nothing"
+  },
+  {
+    "id": "K70_END_CHECKED_AND_WRITTEN_APART",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_demo_operator.py::Finish::test_one_write_transaction_that_a_failure_reverts"
+  },
+  {
+    "id": "K71_DEMO_IGNORES_REFUSAL",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(action='pause', stop=0) tests/test_demo_operator.py::Stopped::test_a_command_before_the_programmed_end_wins"
+  },
+  {
+    "id": "K72_TIMEOUT_NOT_EXACT",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_report.py::Content::test_events_project_every_field - Asser..."
+  },
+  {
+    "id": "K73_TIMEOUT_AS_INVALID",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_report.py::Content::test_waste_tells_timeouts_from_invalid_actions"
+  },
+  {
+    "id": "K74_SCORE_WITHOUT_100",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_report.py::Content::test_metrics_of_hand_counted_runs - Ass..."
+  },
+  {
+    "id": "K75_EFFICIENCY_WITHOUT_100",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_report.py::Content::test_metrics_of_hand_counted_runs - Ass..."
+  },
+  {
+    "id": "K76_ZERO_DENOMINATOR",
+    "status": "DETECTED",
+    "detected_by": "FAILED tests/test_report.py::Content::test_cancelled_without_events_has_no_denominator"
+  },
+  {
+    "id": "K77_ORDER_UNCOUNTED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(counter='integrity_out_of_order') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused"
+  },
+  {
+    "id": "K78_DUPLICATES_UNCOUNTED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(counter='integrity_duplicates') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused"
+  },
+  {
+    "id": "K79_LINKS_UNCOUNTED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(counter='integrity_hash_mismatches') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused"
+  },
+  {
+    "id": "K80_INVARIANTS_UNCOUNTED",
+    "status": "DETECTED",
+    "detected_by": "SUBFAILED(counter='integrity_invariant_failures') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused"
+  }
+]
