@@ -1,6 +1,11 @@
 # Changelog
 Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
 
+## G01 — término programado do `demo` com fencing (EVO-PROMPT-017) — 26/12/2026 — `74600e8` (código), PR #32
+- QA015-01: com `--stop-after`, um `demo` pausado, cancelado ou substituído depois do último evento encerrava a execução mesmo assim. O término agora é `Controller.finish`, que só grava com o `epoch` e a posição do próprio runner (`contracts/CONTROL_G01.md` revisão 7, §9.3).
+- Sem mudança de esquema, registro, saída ou export.
+- Situação: execução só do autor; reteste independente e Windows pendentes. Evidência: `evidence/gates/correcao-017/`.
+
 ## G01 — correção do parecer independente do 009-A (EVO-PROMPT-015) — 26/12/2026 — `ac1ba5c` (código), sucessor do PR #29
 - Uma ação proposta tem no máximo 1.000 contêineres aninhados em todos os comandos e bibliotecas, conferidos antes de gravar (ADR-006, `contracts/CONTROL_G01.md` §10). O que é aceito pode ser consultado, pausado, retomado, cancelado e exportado; execuções paradas por versões anteriores voltam a ser operáveis.
 - `demo --database` pausado, cancelado ou substituído por outro runner informa a causa; o contrato registra o prazo de lock de 30 s.

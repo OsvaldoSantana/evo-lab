@@ -34,7 +34,7 @@ Sem migração, sem preenchimento retroativo e sem DDL fora do `start`.
 Alternativas rejeitadas: coluna nova em `controls` (DDL em banco antigo e quebra do `INSERT` atual); tabela marcadora separada (apagável junto); decidir pela existência da tabela (um banco pode ter execuções antigas e novas).
 
 ### `demo` e execuções P0 sem controle
-`demo --database` passa a gravar pelo `Controller`: `start` com a seed, os planos e o limite do comando, uma oportunidade por evento e `cancel` quando `--stop-after` interrompe. Assim toda execução que um comando grava tem checkpoint, sem exceção ao passo 9. A saída e o arquivo de `--output` não mudam; o banco passa a ter registro de controle.
+`demo --database` passa a gravar pelo `Controller`: `start` com a seed, os planos e o limite do comando, uma oportunidade por evento e `cancel` quando `--stop-after` interrompe. Assim toda execução que um comando grava tem checkpoint, sem exceção ao passo 9. A saída e o arquivo de `--output` não mudam; o banco passa a ter registro de controle. O término programado de `--stop-after` deixou de usar `cancel`, que é do operador e dispensa `epoch`, e passou a gravar só enquanto o runner ainda detém a execução (contrato revisão 7, QA015-01).
 
 `demo` sem `--database`, `run_scripted` e `replay` não gravam ledger, eventos nem checkpoint: o checkpoint é registro do ledger (MD-001 §05.1, M07; §06), e a rodada é recalculável do documento. `Ledger.create` e `Ledger.append` permanecem como biblioteca (`RUNNER.md`, D06), sem seed e sem checkpoint; nenhum comando grava por eles.
 

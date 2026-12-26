@@ -45,6 +45,8 @@ PROTECTED = [
 CONTROL, LEDGER = "src/evo/control.py", "src/evo/ledger.py"
 MANIFEST, CLI = "src/evo/manifest.py", "src/evo/control_cli.py"
 MAIN = "src/evo/__main__.py"
+FINISH = 'controller.finish(args.run_id, claim["epoch"], count)'
+CLAIM = 'if (run.status, run.epoch, run.position) != ("running", epoch, position):'
 JSONTREE, SCHEDULER = "src/evo/jsontree.py", "src/evo/scheduler.py"
 TESTS = ["tests/test_control.py", "tests/test_export.py"]
 TESTS += ["tests/test_checkpoint.py", "tests/test_checkpoint_processes.py"]
@@ -200,7 +202,7 @@ MUTATIONS = {
         "key = tuple(sorted(actors))",
     ),
     "K45_MEMO_WITHOUT_ACTORS": (CONTROL, "key = (seed, tuple(sorted(actors)))", "key = seed"),
-    "K46_DEMO_WITHOUT_CANCEL": (MAIN, "controller.cancel(args.run_id)", "pass"),
+    "K46_DEMO_WITHOUT_CANCEL": (MAIN, FINISH, '(True, "cancelled")'),
     "K47_DEMO_EVENT_PLAIN_EQUALITY": (
         MAIN,
         "if _canonical(confirmed) != _canonical(event):",
@@ -269,6 +271,32 @@ MUTATIONS = {
         "file.write(indented(document)",
         "file.write(json.dumps(document, ensure_ascii=False, indent=2)",
     ),
+    # The programmed end of --stop-after is fenced like the rest of the run (QA015-01).
+    "K66_OPERATOR_CANCEL_BACK": (MAIN, FINISH, '(True, controller.cancel(args.run_id)["status"])'),
+    "K67_END_WITHOUT_STATUS": (
+        CONTROL,
+        CLAIM,
+        "if (run.epoch, run.position) != (epoch, position):",
+    ),
+    "K68_END_WITHOUT_EPOCH": (
+        CONTROL,
+        CLAIM,
+        'if (run.status, run.position) != ("running", position):',
+    ),
+    "K69_END_WITHOUT_POSITION": (
+        CONTROL,
+        CLAIM,
+        'if (run.status, run.epoch) != ("running", epoch):',
+    ),
+    "K70_END_CHECKED_AND_WRITTEN_APART": (
+        CONTROL,
+        """return False, run.status
+            self._write_control(run, "cancelled", epoch, position)""",
+        """return False, run.status
+        with self._transaction(write=True):
+            self._write_control(run, "cancelled", epoch, position)""",
+    ),
+    "K71_DEMO_IGNORES_REFUSAL": (MAIN, "if not ended:", "if False:"),
 }
 
 
