@@ -122,6 +122,11 @@ class Classification(IncidentCase):
                 with mock.patch.object(Controller, "status", side_effect=coded(name)):
                     self.assertRefused(self.evo("control", "status", self.db, "r"), "injected")
 
+    def test_extended_cantopen_still_looks_at_the_path(self) -> None:
+        error = coded("SQLITE_CANTOPEN_ISDIR")
+        self.assertIsNone(incidents.record(error, self.dir / "absent.db", "r", "status"))
+        self.assertIsNotNone(incidents.record(error, self.dir / "absent.db", "r", "start"))
+
     def test_defect_or_interruption_is_neither_recorded_nor_a_traceback(self) -> None:
         self.begin()
         defects = (sqlite3.ProgrammingError("defect"), RuntimeError("defect"), KeyError("defect"))
