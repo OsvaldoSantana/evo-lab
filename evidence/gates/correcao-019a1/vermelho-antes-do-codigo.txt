@@ -1,0 +1,10 @@
+RED: uv run python -m pytest -q -p no:cacheprovider tests/test_report.py, no commit 66c78e0 (testes + stub), exit 1. Últimas linhas.
+FAILED tests/test_report.py::Content::test_cancelled_without_events_has_no_denominator
+FAILED tests/test_report.py::Content::test_events_project_every_field - NotIm...
+FAILED tests/test_report.py::Content::test_keys_units_and_exported_envelope
+FAILED tests/test_report.py::Content::test_metrics_of_hand_counted_runs - Not...
+FAILED tests/test_report.py::Content::test_verified_with_and_dependencies - N...
+FAILED tests/test_report.py::Content::test_waste_tells_timeouts_from_invalid_actions
+FAILED tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused
+FAILED tests/test_report.py::Commands::test_only_a_final_run_and_never_over_a_file
+8 failed in 1.46s

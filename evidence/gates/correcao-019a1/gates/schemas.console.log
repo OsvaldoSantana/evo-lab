@@ -1,0 +1,3 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Installed 6 packages in 4ms
+schemas: PASS (0 failures; cli documents: 3, engine cases: 24, invalid_engine: 12, invalid_schema: 31, sweep events: 1066, valid: 24)

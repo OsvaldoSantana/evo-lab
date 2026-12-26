@@ -1,5 +1,5 @@
 # EVO — contrato complementar de controle do operador (G01) — `evo-control/1`
-Estado: **PROPOSTO, revisão 7**. A revisão 4 acrescentou o checkpoint por rodada (§9, `docs/adr/ADR-005-checkpoint-por-rodada.md`); a revisão 5 incorpora as emendas do H1 de 26/12/2026: criação da tabela sob lock, helper único do RNG, `demo --database` pelo controle e erros de estrutura. A revisão 6 responde ao parecer independente do 009-A: limite único de aninhamento (§10, `docs/adr/ADR-006-limite-de-aninhamento.md`), causa de um `demo` interrompido e prazo de lock dele (§9.3) e texto de banco em UTF-16 (§9.4); ainda não teve revisão independente. A revisão 7 responde ao achado QA015-01: o término programado do `demo` passa a ter o fencing do runner (§3, §9.3); ainda não teve revisão independente. A revisão 2 incorporou as emendas do H1 (`evidence/gates/G01/h1-review.md`); a revisão 3 acrescenta o export vinculado (`docs/adr/ADR-002-export-vinculado.md`, achado IR-03) e ainda não teve revisão independente. Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
+Estado: **PROPOSTO, revisão 8**. A revisão 4 acrescentou o checkpoint por rodada (§9, `docs/adr/ADR-005-checkpoint-por-rodada.md`); a revisão 5 incorpora as emendas do H1 de 26/12/2026: criação da tabela sob lock, helper único do RNG, `demo --database` pelo controle e erros de estrutura. A revisão 6 responde ao parecer independente do 009-A: limite único de aninhamento (§10, `docs/adr/ADR-006-limite-de-aninhamento.md`), causa de um `demo` interrompido e prazo de lock dele (§9.3) e texto de banco em UTF-16 (§9.4); ainda não teve revisão independente. A revisão 7 responde ao achado QA015-01: o término programado do `demo` passa a ter o fencing do runner (§3, §9.3); ainda não teve revisão independente. A revisão 8 acrescenta o relatório derivado `evo-report/1` (§11, `docs/adr/ADR-007-relatorio-derivado.md`); ainda não teve revisão independente. A revisão 2 incorporou as emendas do H1 (`evidence/gates/G01/h1-review.md`); a revisão 3 acrescenta o export vinculado (`docs/adr/ADR-002-export-vinculado.md`, achado IR-03) e ainda não teve revisão independente. Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
 
 ## 1. Camadas e fonte de verdade
 - **Autoridade do progresso: o prefixo de eventos confirmado no ledger.** Posição = número de eventos; próxima oportunidade = `schedule[posição]`, recalculado de `seed`, atores e `max_rounds`.
@@ -75,7 +75,8 @@ Sucesso: código 0 e um objeto com `verified, format, contract, run_id, manifest
 Biblioteca: `evo.control.Controller`. CLI `python -m evo control ...`:
 - `start DB RUN_ID [--scenario --plans --seed --rounds] [--step]` cria e executa, com os padrões do `demo`; `resume DB RUN_ID [--step]` retoma e executa;
 - `pause|cancel|status DB RUN_ID`, de outro terminal/processo; `export DB RUN_ID OUTPUT [--with-manifest]` (não sobrescreve);
-- `check-export ARQUIVO [--expect-manifest HASH]`, sem banco (§6.2).
+- `check-export ARQUIVO [--expect-manifest HASH]`, sem banco (§6.2);
+- `report DB RUN_ID SAIDA` (§11).
 
 Saída em stdout, um objeto JSON por linha:
 - **status**: `contract, run_id, status, final, epoch, position, total, next, score, state_hash, manifest_hash` (§6.1). `next` é `{seq, round, actor_id}` ou `null` se terminal; `total` é o tamanho do schedule. `pause` e `cancel` acrescentam `changed`; `export` devolve o status.
@@ -157,3 +158,37 @@ Uma ação proposta tem no máximo **1.000 contêineres aninhados** (listas e ob
 A conferência ocorre antes de gravar qualquer execução. Acima do limite: `ValueError`; na CLI, código 2 e `input JSON is nested too deeply`. Toda execução aceita pode ser consultada, pausada, retomada, cancelada, exportada e verificada, também depois da perda do processo.
 
 Execuções gravadas por versões anteriores com `start` acima do que elas conseguiam executar, paradas em `running`, voltam a ser operáveis: `pause` e depois `resume` (§4). Não há migração.
+
+## 11. Relatório derivado — `evo-report/1` (revisão 8)
+MD-001 §06 e §09. **Derivado, nunca fonte de verdade:** não é gravado no banco e não altera evento, hash, documento v1, envelope `evo-control-export/1`, saída de `status` nem esquema. Nomes do MD-001 §06 e sua equivalência: `docs/adr/ADR-007-relatorio-derivado.md`.
+
+### 11.1 Comando
+- `report DB RUN_ID SAIDA`: só estado terminal, sem sobrescrever. Parte do envelope da §6.1, que o replay já verificou. Imprime o `status`.
+
+**A verificação independente do relatório chega na próxima parte. Até lá, o relatório não é evidência:** nenhum comando confere um arquivo `evo-report/1`, e uma edição em `events`, `metrics` ou `verified_with` não é detectada. O `export` de dentro continua verificável pela §6.2.
+
+### 11.2 Conteúdo
+Chaves exatas: `format`, `run_id`, `export` (o envelope da §6.1, completo), `events`, `metrics`, `verified_with`.
+
+**`events`**, um por evento do `export`, na ordem, com as chaves exatas `run_id`, `event_id`, `round`, `turn_id`, `actor_id`, `type`, `payload`, `status`, `rule_id`, `previous_hash`, `state_hash`. `event_id` e `turn_id` são o `seq`; `payload` é a `action`; `type` é `result.type`; `rule_id` é `result.reason`; `status` é `accepted` ou `rejected`.
+
+**Timeout.** Somente a ação cujo JSON canônico é `{"type":"TIMEOUT"}` tem `type` e `rule_id` iguais a `TIMEOUT`. Qualquer outra (chave a mais, número, texto, `null`, objeto vazio) é proposta comum. O evento gravado não muda: nele o resultado continua `INVALID_SCHEMA`. **No G01, quem escreve `TIMEOUT` é o plano do operador.** No G02, o motor terá de marcar o timeout fora da ação proposta, para que um texto de modelo não o forje.
+
+**`metrics`**: lista, nesta ordem, cada item com `metric_name`, `value`, `unit` e `definition_version` (`"1"`). `run_id` aparece uma vez, no topo. Razão: `value` é `{numerator, denominator}` em inteiros, ou `"N/A"` se o denominador for zero. Contador: inteiro.
+
+| `metric_name` | `unit` | `value` |
+| --- | --- | --- |
+| `score_s` | `percent` | 100 × conjuntos entregues / conjuntos requeridos. **O fator 100 já está no numerador** |
+| `efficiency` | `per_100_opportunities` | 100 × conjuntos entregues / oportunidades. **O fator 100 já está no numerador** |
+| `waste_invalid` | `proportion` | ações recusadas que não são timeout / oportunidades |
+| `waste_timeout` | `proportion` | timeouts / oportunidades |
+| `integrity_out_of_order` | `count` | eventos com `seq` menor que o do anterior |
+| `integrity_duplicates` | `count` | eventos repetindo a oportunidade (rodada, ator) de outro |
+| `integrity_hash_mismatches` | `count` | elos quebrados da cadeia: estado inicial, `previous_hash`, `state_hash`, `final_hash` |
+| `integrity_invariant_failures` | `count` | 1 se o estado final viola as invariantes; senão 0 |
+
+"Conjuntos entregues" é o `score` do estado final (contagem, que **não** é S); "requeridos", o número de tarefas; "oportunidades", o número de eventos. Inválida é toda ação recusada que não seja timeout, inclusive ID inexistente e valor fora de faixa (MD-001 §04).
+
+**Integridade é zero por verificação:** a execução é validada (§5) e passa pelo replay antes de haver métrica, e um envelope com qualquer dessas falhas é recusado por `check-export` (§6.2).
+
+**`verified_with`**: `python` e `sqlite` (versões, só dígitos e pontos) e `runtime_dependencies` (lista; vazia neste produto). É o ambiente em que a execução foi **verificada ao gerar o relatório** e **não prova** o que a executou. Não há nome de máquina, caminho nem usuário.

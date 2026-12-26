@@ -1,6 +1,11 @@
 # Changelog
 Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
 
+## G01 — relatório derivado, primeira parte (EVO-PROMPT-019-A1) — 26/12/2026
+- Novo comando `control report`: documento `evo-report/1` de uma execução terminal, com o envelope exportado, eventos com os nomes do MD-001 §06, métricas do §09 e `verified_with` (ADR-007, `contracts/CONTROL_G01.md` revisão 8, §11). Nada gravado muda.
+- A verificação independente do relatório ainda não existe: até ela, o relatório não é evidência.
+- Situação: execução só do autor; QA, julgamento e Windows pendentes; nenhum requisito fechado. Evidência: `evidence/gates/correcao-019a1/`.
+
 ## G01 — término programado do `demo` com fencing (EVO-PROMPT-017) — 26/12/2026 — `74600e8` (código), PR #32
 - QA015-01: com `--stop-after`, um `demo` pausado, cancelado ou substituído depois do último evento encerrava a execução mesmo assim. O término agora é `Controller.finish`, que só grava com o `epoch` e a posição do próprio runner (`contracts/CONTROL_G01.md` revisão 7, §9.3).
 - Sem mudança de esquema, registro, saída ou export.

@@ -11,6 +11,7 @@ from typing import Any
 from evo.control import Controller
 from evo.jsontree import indented
 from evo.manifest import check_export, parse_export
+from evo.report import build_report, verified_with
 
 
 def add_commands(commands: Any) -> None:
@@ -23,6 +24,7 @@ def add_commands(commands: Any) -> None:
         "cancel": "End a run permanently",
         "status": "Describe the confirmed progress of a run",
         "export": "Write the v1 document of a final run",
+        "report": "Write the derived report of a final run",
     }
     for name, description in descriptions.items():
         command = actions.add_parser(name, help=description)
@@ -37,8 +39,9 @@ def add_commands(commands: Any) -> None:
             command.add_argument(
                 "--step", action="store_true", help="Wait for one input line per opportunity"
             )
-        if name == "export":
+        if name in ("export", "report"):
             command.add_argument("output", type=Path)
+        if name == "export":
             command.add_argument(
                 "--with-manifest",
                 action="store_true",
@@ -101,9 +104,12 @@ def _execute(args: argparse.Namespace) -> None:
                 claim = controller.resume(run_id)
             gate = _wait_for_operator if args.step else None
             _emit(controller.run(claim, gate, _confirmed))
-        elif args.action == "export":
-            export = controller.export_bound if args.with_manifest else controller.export
-            document = export(run_id)
+        elif args.action in ("export", "report"):
+            if args.action == "report":
+                document = build_report(controller.export_bound(run_id), verified_with())
+            else:
+                export = controller.export_bound if args.with_manifest else controller.export
+                document = export(run_id)
             with args.output.open("x", encoding="utf-8") as file:
                 file.write(indented(document) + "\n")
             _emit(controller.status(run_id))
