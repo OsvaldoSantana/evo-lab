@@ -11,6 +11,7 @@ from typing import Any
 from evo.control import Controller
 from evo.jsontree import indented
 from evo.manifest import check_export, parse_export
+from evo.report import build_report, check_report, verified_with
 
 
 def add_commands(commands: Any) -> None:
@@ -23,6 +24,7 @@ def add_commands(commands: Any) -> None:
         "cancel": "End a run permanently",
         "status": "Describe the confirmed progress of a run",
         "export": "Write the v1 document of a final run",
+        "report": "Write the derived report of a final run",
     }
     for name, description in descriptions.items():
         command = actions.add_parser(name, help=description)
@@ -37,20 +39,20 @@ def add_commands(commands: Any) -> None:
             command.add_argument(
                 "--step", action="store_true", help="Wait for one input line per opportunity"
             )
-        if name == "export":
+        if name in ("export", "report"):
             command.add_argument("output", type=Path)
+        if name == "export":
             command.add_argument(
                 "--with-manifest",
                 action="store_true",
                 help="Bind the v1 document to the seed, limit and plans that produced it",
             )
-    check = actions.add_parser(
-        "check-export", help="Verify a bound export; reads the file and no database"
-    )
-    check.add_argument("file", type=Path)
-    check.add_argument(
-        "--expect-manifest", help="Manifest hash the operator kept outside the database"
-    )
+    for name, subject in (("check-export", "a bound export"), ("check-report", "a report")):
+        check = actions.add_parser(name, help=f"Verify {subject}; reads the file and no database")
+        check.add_argument("file", type=Path)
+        check.add_argument(
+            "--expect-manifest", help="Manifest hash the operator kept outside the database"
+        )
 
 
 def _emit(value: dict) -> None:
@@ -86,9 +88,12 @@ def execute(args: argparse.Namespace) -> None:
 
 
 def _execute(args: argparse.Namespace) -> None:
-    if args.action == "check-export":
+    if args.action in ("check-export", "check-report"):
         document = parse_export(args.file.read_text(encoding="utf-8"))
-        _emit(check_export(document, args.expect_manifest))
+        if args.action == "check-export":
+            _emit(check_export(document, args.expect_manifest))
+        else:
+            _emit(check_report(document, args.expect_manifest))
         return
     run_id = args.run_id
     with Controller(args.database, create=args.action == "start") as controller:
@@ -101,9 +106,12 @@ def _execute(args: argparse.Namespace) -> None:
                 claim = controller.resume(run_id)
             gate = _wait_for_operator if args.step else None
             _emit(controller.run(claim, gate, _confirmed))
-        elif args.action == "export":
-            export = controller.export_bound if args.with_manifest else controller.export
-            document = export(run_id)
+        elif args.action in ("export", "report"):
+            if args.action == "report":
+                document = build_report(controller.export_bound(run_id), verified_with())
+            else:
+                export = controller.export_bound if args.with_manifest else controller.export
+                document = export(run_id)
             with args.output.open("x", encoding="utf-8") as file:
                 file.write(indented(document) + "\n")
             _emit(controller.status(run_id))
