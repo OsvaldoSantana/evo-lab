@@ -517,6 +517,17 @@ class PreviousRecords(CheckpointCase):
                 self.assertEveryOperationRefuses(message, controller)
                 controller.close()
 
+    def test_a_trigger_with_the_same_name_is_not_the_table(self) -> None:
+        """SQLite keeps trigger names apart, so one does not stand for the table."""
+        controller = self.previous()
+        execute(self.db, "CREATE TRIGGER checkpoints AFTER DELETE ON runs BEGIN SELECT 1; END")
+        self.assertEqual(controller.status("r")["position"], 5)
+        controller.start("other", S, P)
+        self.assertEqual(
+            sorted(tables(self.db)), [("table", "checkpoints"), ("trigger", "checkpoints")]
+        )
+        self.assertEqual(controller.status("other")["position"], 0)
+
 
 class ExpectedGeneratorState(CheckpointCase):
     """T10: the text the controller expects, against random.Random alone."""
