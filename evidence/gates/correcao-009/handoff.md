@@ -18,6 +18,8 @@ Checkpoint por rodada implementado conforme o contrato emendado (`CONTROL_G01.md
 Os commits deste handoff vêm depois de `74830bf` e só acrescentam documentos e evidência; o resultado dos gates sobre o HEAD publicado está no PR.
 
 ## Gates em clone limpo de 74830bf
+O clone veio do repositório local, que só tem branches desta missão e a `main`.
+
 | Comando | Exit | Resultado |
 | --- | --- | --- |
 | `uv sync --locked` | 0 | |
@@ -26,13 +28,21 @@ Os commits deste handoff vêm depois de `74830bf` e só acrescentam documentos e
 | `uv run -q --locked --with jsonschema==4.26.0 python scripts/check_schemas.py` | 0 | 0 falhas |
 | `uv run --locked python scripts/scan_g01.py --output <dir>` | 0 | segredos e dependências PASS |
 
-A varredura executada na cópia de trabalho, e não em clone limpo, falha: ela percorre todas as referências, e o histórico de `origin/claude/lucid-hopper-f881pm`, alheio a esta branch, tem achados sem regra. Nada foi alterado lá nem na regra.
+## Pendência: varredura
+A varredura percorre o histórico de **todas** as referências presentes no clone. Por isso o resultado depende do que se clona. Medido em 26/12/2026, sem alterar a regra:
 
-## Pendência: varredura no HEAD
-- Em 787ba64 a varredura acusa 2 achados, ambos o `lock_sha256` (SHA-256 do `uv.lock`, não é segredo) de um relatório de gate meu. Eu o salvei como `release-verification.json`; a regra só explica o campo em arquivo chamado `verification.json`.
-- O arquivo foi movido para `etapa3/gates/release/verification.json`, o que resolve o achado da árvore.
-- **Resta 1 achado no histórico**: o commit 787ba64 guarda o nome antigo, e a regra exige que todos os caminhos de um conteúdo sejam explicados. Só reescrever o histórico da branch (não autorizado) o elimina. A regra não foi alterada.
-- Se o PR for integrado com commit de merge, o achado entra no histórico da `main` e a varredura dela passa a falhar. Decisão do gestor antes do merge: autorizar a reescrita dos commits posteriores a 74830bf, ou integrar por squash e apagar a branch.
+| Clone | `scan_g01.py` |
+| --- | --- |
+| direto do GitHub, todas as branches, mesmo na `main` | exit 1: centenas de achados de outras branches, anteriores a este PR |
+| só a `main` | exit 0 |
+| só a `main`, com este PR integrado por commit de merge | **exit 1: 1 achado, meu** |
+| só a `main`, com este PR integrado por squash | **exit 1: 12 achados**, os SHAs de commit citados na evidência deixam de existir |
+| só a `main`, com os commits posteriores a 74830bf refeitos e merge | exit 0 (simulação local, nada publicado) |
+
+- O achado meu é o `lock_sha256` (SHA-256 do `uv.lock`, não é segredo) de um relatório de gate que salvei em 787ba64 como `release-verification.json`; a regra só explica o campo em arquivo chamado `verification.json`.
+- O arquivo foi movido para `etapa3/gates/release/verification.json`, o que resolve o achado da árvore. O histórico mantém o nome antigo, e a regra exige que todos os caminhos de um conteúdo sejam explicados.
+- **Decisão do gestor antes do merge:** autorizar a reescrita dos commits posteriores a 74830bf (push forçado só desta branch) e integrar com commit de merge. **Não usar squash.** Sem a reescrita, a integração deixa a varredura da `main` falhando.
+- Os achados das outras branches (`claude/lucid-hopper-f881pm`, `ops/windows-g01`) não são deste PR e nada foi alterado lá.
 
 ## T1 a T12
 Os testes estão em `tests/test_checkpoint.py` (C) e `tests/test_checkpoint_processes.py` (P).
