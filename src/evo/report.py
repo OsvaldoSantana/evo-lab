@@ -101,3 +101,8 @@ def build_report(export: Json, environment: Json) -> Json:
         "metrics": _metrics(export, events),
         "verified_with": environment,
     }
+
+
+def check_report(document: Any, expect_manifest: str | None = None) -> Json:
+    """Verify a report on its own; raises ValueError on any deviation."""
+    raise NotImplementedError
