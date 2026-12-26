@@ -149,12 +149,16 @@ class Receipts(unittest.TestCase):
         self.rc = importlib.import_module("receipts")
         self.ran, self.store = [], []
 
-    def unit(self, sha=SHAS[0], fail=(), safe=True, arm="B", phase="m1", par=1, **result):
+    def unit(
+        self, sha=SHAS[0], fail=(), safe=True, arm="B", phase="m1", par=1, forged={}, drop=None
+    ):
         def run(gate):
             self.ran.append(gate)
             code = int(gate in fail)
             data = {"exit_code": code, "result": "FAIL" if code else "PASS", "segundos": 10.0}
-            return {**data, **result}
+            data = {**data, **forged}
+            data.pop(drop, None)
+            return data
 
         context = {"fase": phase, "par": par, "estado": sha[:7], "sha": sha[:7]}
         args = (arm, context, sha, SHAS, self.store, run, lambda g: PRINT, lambda: safe)
@@ -195,7 +199,8 @@ class Receipts(unittest.TestCase):
 
     def test_only_a_completed_passing_run_creates_a_receipt(self):
         for change in ({"exit_code": None}, {"exit_code": 1}, {"exit_code": False}):
-            self.unit(**change)
+            self.unit(forged=change)
+        self.unit(drop="exit_code")
         self.unit(par=True)
         self.unit(arm="A")
         self.unit(phase="m2")
@@ -204,7 +209,8 @@ class Receipts(unittest.TestCase):
 
     def test_the_gate_return_cannot_override_identity(self):
         forged = {"braco": "A", "gate": "scan", "estado": "x", "sha": "x", "par": 9}
-        rows = self.unit(**forged, fase="x", inputs="N/D", reaproveitado=True)
+        forged |= {"fase": "x", "inputs": "N/D", "reaproveitado": True}
+        rows = self.unit(forged=forged)
         self.assertEqual({r["braco"] for r in rows}, {"B"})
         self.assertEqual({(r["par"], r["fase"], r["sha"]) for r in rows}, {(1, "m1", "aaaaaaa")})
         self.assertEqual({r["inputs"] for r in rows}, {"1234567"})
