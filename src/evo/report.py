@@ -2,7 +2,7 @@
 
 Everything here is recomputed from a verified bound export: the names of the
 requirements record, the metrics and the integrity counters. Nothing is stored
-and nothing here reads a file or a database.
+and nothing here reads a database; the only file read is the source of the rules.
 """
 
 from __future__ import annotations

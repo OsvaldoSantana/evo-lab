@@ -134,7 +134,8 @@ def _require_controlled(path: str, timeout: float) -> None:
 
     mode=rw never creates, yet still recovers a hot journal (mode=ro cannot).
     """
-    probe = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=rw", timeout=timeout, uri=True)
+    uri = Path(os.path.realpath(path)).as_uri()  # Path.resolve() raises on a loop of links
+    probe = sqlite3.connect(f"{uri}?mode=rw", timeout=timeout, uri=True)
     try:
         found = probe.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='controls'")
         if found.fetchone() is None:
