@@ -11,7 +11,7 @@ from typing import Any
 from evo.control import Controller
 from evo.jsontree import indented
 from evo.manifest import check_export, parse_export
-from evo.report import build_report, verified_with
+from evo.report import build_report, check_report, verified_with
 
 
 def add_commands(commands: Any) -> None:
@@ -47,13 +47,12 @@ def add_commands(commands: Any) -> None:
                 action="store_true",
                 help="Bind the v1 document to the seed, limit and plans that produced it",
             )
-    check = actions.add_parser(
-        "check-export", help="Verify a bound export; reads the file and no database"
-    )
-    check.add_argument("file", type=Path)
-    check.add_argument(
-        "--expect-manifest", help="Manifest hash the operator kept outside the database"
-    )
+    for name, subject in (("check-export", "a bound export"), ("check-report", "a report")):
+        check = actions.add_parser(name, help=f"Verify {subject}; reads the file and no database")
+        check.add_argument("file", type=Path)
+        check.add_argument(
+            "--expect-manifest", help="Manifest hash the operator kept outside the database"
+        )
 
 
 def _emit(value: dict) -> None:
@@ -89,9 +88,12 @@ def execute(args: argparse.Namespace) -> None:
 
 
 def _execute(args: argparse.Namespace) -> None:
-    if args.action == "check-export":
+    if args.action in ("check-export", "check-report"):
         document = parse_export(args.file.read_text(encoding="utf-8"))
-        _emit(check_export(document, args.expect_manifest))
+        if args.action == "check-export":
+            _emit(check_export(document, args.expect_manifest))
+        else:
+            _emit(check_report(document, args.expect_manifest))
         return
     run_id = args.run_id
     with Controller(args.database, create=args.action == "start") as controller:
