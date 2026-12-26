@@ -401,9 +401,6 @@ class Running(IncidentCase):
 
 
 class Output(IncidentCase):
-    def verifier(self, command: str, output: Path) -> list:
-        return ["replay", output] if command == "demo" else ["control", "check-report", output]
-
     def test_h9_output_that_cannot_be_written(self) -> None:
         self.completed()
 
