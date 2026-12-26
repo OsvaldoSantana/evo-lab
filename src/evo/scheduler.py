@@ -9,28 +9,24 @@ from random import Random
 from typing import Any, Iterator
 
 from evo.domain import initial_state, step, validate_state
+from evo.jsontree import (
+    DOCUMENT_DEPTH,
+    PLANS_DEPTH,
+    SEALED_DEPTH,
+    TooDeep,
+    check_json,
+    copy_json,
+)
 
 
-def _require_json(value: Any) -> None:
-    if value is None or type(value) in (str, int, float, bool):
-        return
-    if type(value) is list:
-        for element in value:
-            _require_json(element)
-        return
-    if type(value) is dict and all(type(key) is str for key in value):
-        for element in value.values():
-            _require_json(element)
-        return
-    raise ValueError("non-JSON value")
-
-
-def _canonical(value: Any) -> bytes:
+def _canonical(value: Any, depth: int = SEALED_DEPTH) -> bytes:
     try:
-        _require_json(value)
+        check_json(value, depth)
         return json.dumps(
             value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
         ).encode("utf-8")
+    except TooDeep:  # a refusal of its own, not invalid data
+        raise
     except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
         raise ValueError("invalid canonical JSON") from exc
 
@@ -72,12 +68,12 @@ def _check_plans(plans: dict, state: dict) -> None:
     ):
         raise ValueError("invalid scripted plans")
     # Script is inert JSON. Validate serializability before executing the run.
-    _canonical(plans)
+    _canonical(plans, PLANS_DEPTH)
 
 
 def _proposal(plans: dict, round_no: int, actor: str) -> Any:
     actions = plans.get(actor, [])
-    return deepcopy(actions[round_no - 1]) if round_no <= len(actions) else {"type": "WAIT"}
+    return copy_json(actions[round_no - 1]) if round_no <= len(actions) else {"type": "WAIT"}
 
 
 def _opportunity(state: dict, proposal: Any, seq: int, round_no: int, actor: str) -> tuple:
@@ -142,7 +138,7 @@ def replay(run: dict) -> dict:
     }
     if not isinstance(run, dict) or set(run) != expected_keys:
         raise ValueError("invalid run schema")
-    _canonical(run)
+    _canonical(run, DOCUMENT_DEPTH)
     _settings(run["seed"], run["max_rounds"], run["stop_after"])
     if not isinstance(run["events"], list):
         raise ValueError("invalid events")

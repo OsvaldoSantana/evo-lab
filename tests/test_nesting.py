@@ -161,8 +161,17 @@ class EveryCommand(CliCase):
         self.passes("demo", "--plans", plans, "--rounds", 2)
         self.passes("demo", "--plans", plans, "--rounds", 2, "--output", output)
         self.passes(
-            "demo", "--plans", plans, "--rounds", 2, "--database", database,
-            "--run-id", "r", "--output", stored,
+            "demo",
+            "--plans",
+            plans,
+            "--rounds",
+            2,
+            "--database",
+            database,
+            "--run-id",
+            "r",
+            "--output",
+            stored,
         )
         self.assertEqual(stored.read_bytes(), output.read_bytes())
         self.passes("replay", output)
@@ -186,8 +195,15 @@ class EveryCommand(CliCase):
             "demo": ("demo", "--plans", plans, "--rounds", 2),
             "output": ("demo", "--plans", plans, "--rounds", 2, "--output", output),
             "database": (
-                "demo", "--plans", plans, "--rounds", 2, "--database", database,
-                "--output", output,
+                "demo",
+                "--plans",
+                plans,
+                "--rounds",
+                2,
+                "--database",
+                database,
+                "--output",
+                output,
             ),
         }.items():
             with self.subTest(command=name):
@@ -223,8 +239,17 @@ class EveryCommand(CliCase):
         shallow = self.write("within.json", used(BOUNDARY))
         database, saved = self.dir / "files.db", self.dir / "files.json"
         self.passes(
-            "demo", "--plans", shallow, "--rounds", 2, "--database", database,
-            "--run-id", "r", "--output", saved,
+            "demo",
+            "--plans",
+            shallow,
+            "--rounds",
+            2,
+            "--database",
+            database,
+            "--run-id",
+            "r",
+            "--output",
+            saved,
         )
         started = self.dir / "files-control.db"
         self.passes("control", "start", started, "r", "--plans", shallow, "--rounds", 2)
@@ -316,8 +341,17 @@ class TerminalStates(CliCase):
                 database = self.dir / f"{reason}.db"
                 if reason == "cancelled":  # after the deep events: demo cancels there
                     self.passes(
-                        "demo", "--plans", file, "--rounds", rounds, "--stop-after", 6,
-                        "--database", database, "--run-id", "r",
+                        "demo",
+                        "--plans",
+                        file,
+                        "--rounds",
+                        rounds,
+                        "--stop-after",
+                        6,
+                        "--database",
+                        database,
+                        "--run-id",
+                        "r",
                     )
                 else:
                     self.passes(
@@ -405,8 +439,14 @@ class SmallStack(CliCase):
             with self.subTest(shape=shape):
                 plans = self.write(f"{shape}.json", used(BOUNDARY, shape))
                 result = self.evo(
-                    "demo", "--plans", plans, "--database", self.dir / f"{shape}.db",
-                    "--output", self.dir / f"{shape}-run.json", script=["-c", script],
+                    "demo",
+                    "--plans",
+                    plans,
+                    "--database",
+                    self.dir / f"{shape}.db",
+                    "--output",
+                    self.dir / f"{shape}-run.json",
+                    script=["-c", script],
                 )
                 self.assertEqual(result.returncode, 0, result.stderr[-600:])
 

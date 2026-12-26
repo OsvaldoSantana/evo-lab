@@ -9,6 +9,7 @@ import sys
 from typing import Any
 
 from evo.control import Controller
+from evo.jsontree import indented
 from evo.manifest import check_export, parse_export
 
 
@@ -104,7 +105,7 @@ def _execute(args: argparse.Namespace) -> None:
             export = controller.export_bound if args.with_manifest else controller.export
             document = export(run_id)
             with args.output.open("x", encoding="utf-8") as file:
-                file.write(json.dumps(document, ensure_ascii=False, indent=2) + "\n")
+                file.write(indented(document) + "\n")
             _emit(controller.status(run_id))
         else:
             _emit(getattr(controller, args.action)(run_id))

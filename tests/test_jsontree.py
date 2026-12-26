@@ -16,8 +16,9 @@ TOO_DEEP = "input JSON is nested too deeply"
 scalars = st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text()
 documents = st.recursive(
     scalars,
-    lambda children: st.lists(children, max_size=4)
-    | st.dictionaries(st.text(), children, max_size=4),
+    lambda children: (
+        st.lists(children, max_size=4) | st.dictionaries(st.text(), children, max_size=4)
+    ),
     max_leaves=25,
 )
 
@@ -51,7 +52,7 @@ class Text(unittest.TestCase):
             {},
             [],
             [[], {}],
-            {"b": 1, "a": [True, None, -0.0, 1.5e300, "ü\U0001f600\n\""]},
+            {"b": 1, "a": [True, None, -0.0, 1.5e300, 'ü\U0001f600\n"']},
             [math.pi, 10**40, {"": {"x": []}}],
             "text",
             7,

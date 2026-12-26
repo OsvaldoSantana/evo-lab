@@ -24,7 +24,9 @@ TAKEN = "taken over by another runner"
 
 
 def message(cause: str, events: int, run_id: str = "r") -> str:
-    return f"EVO: run {run_id} was {cause}; this demo recorded {events} events and exported nothing\n"
+    return (
+        f"EVO: run {run_id} was {cause}; this demo recorded {events} events and exported nothing\n"
+    )
 
 
 class Stopped(unittest.TestCase):
@@ -50,8 +52,19 @@ class Stopped(unittest.TestCase):
         database = self.dir / f"{action}-{after}.db"
         output = self.dir / f"{action}-{after}.json"
         result = self.evo(
-            database, action, after, "--", "demo", "--database", database, "--run-id", "r",
-            "--output", output, *options, script=[str(ROOT / "tests/demo_worker.py")],
+            database,
+            action,
+            after,
+            "--",
+            "demo",
+            "--database",
+            database,
+            "--run-id",
+            "r",
+            "--output",
+            output,
+            *options,
+            script=[str(ROOT / "tests/demo_worker.py")],
         )
         return result, database, output
 
@@ -76,9 +89,7 @@ class Stopped(unittest.TestCase):
             for after in (0, 1, 6):
                 with self.subTest(action=action, after=after):
                     result, database, output = self.demo(action, after)
-                    self.assertEqual(
-                        (result.returncode, result.stderr), (2, message(cause, after))
-                    )
+                    self.assertEqual((result.returncode, result.stderr), (2, message(cause, after)))
                     self.assertEqual(result.stdout, "")
                     self.assertFalse(output.exists())
                     ran = json.loads(self.evo("control", "status", database, "r").stdout)
@@ -90,7 +101,13 @@ class Stopped(unittest.TestCase):
     def test_the_run_id_is_the_one_given(self) -> None:
         database = self.dir / "named.db"
         result = self.evo(
-            database, "pause", 2, "--", "demo", "--database", database,
+            database,
+            "pause",
+            2,
+            "--",
+            "demo",
+            "--database",
+            database,
             script=[str(ROOT / "tests/demo_worker.py")],
         )
         self.assertEqual((result.returncode, result.stderr), (2, message(PAUSED, 2, "p0")))

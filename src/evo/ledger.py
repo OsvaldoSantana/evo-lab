@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from typing import Any, Iterator, Self
 
 from evo.domain import initial_state, step, validate_state
+from evo.jsontree import EVENT_DEPTH, SEALED_DEPTH, TooDeep, check_json
 
 Json = dict[str, Any]
 _EVENT_KEYS = {"seq", "round", "actor_id", "action", "result", "previous_hash", "state_hash"}
@@ -30,29 +31,16 @@ CREATE TABLE IF NOT EXISTS events (
 """
 
 
-def _json_value(value: Any) -> None:
-    """Reject non-JSON Python values rather than silently changing their types."""
-    if value is None or type(value) in (str, bool, int, float):
-        return
-    if type(value) is list:
-        for entry in value:
-            _json_value(entry)
-        return
-    if type(value) is dict and all(type(key) is str for key in value):
-        for entry in value.values():
-            _json_value(entry)
-        return
-    raise ValueError("Value is not JSON data")
-
-
-def _canonical(value: Any) -> str:
+def _canonical(value: Any, depth: int = SEALED_DEPTH) -> str:
     try:
-        _json_value(value)
+        check_json(value, depth)  # non-JSON types are refused, never converted
         encoded = json.dumps(
             value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
         )
         encoded.encode("utf-8")
         return encoded
+    except TooDeep:  # a refusal of its own, not invalid data
+        raise
     except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
         raise ValueError("Invalid canonical JSON data") from exc
 
@@ -82,7 +70,7 @@ def _check_run_id(run_id: str) -> None:
 
 def _verified_transition(state: Json, event: Json, past: list[Json]) -> Json:
     """Verify an event against the preceding state, not its claimed result."""
-    _canonical(event)
+    _canonical(event, EVENT_DEPTH)
     if not isinstance(event, dict) or set(event) != _EVENT_KEYS:
         raise ValueError("Invalid event schema")
     if state["score"] == len(state["tasks"]):

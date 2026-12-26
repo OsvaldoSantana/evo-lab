@@ -63,6 +63,18 @@ _CHECKPOINTS = """CREATE TABLE checkpoints (
 )"""
 
 
+def _utf8(raw: bytes | None, encoding: str) -> bytes:
+    """Stored text read with CAST(... AS BLOB), as UTF-8; empty if it is not text.
+
+    Nothing is converted in the file. Empty equals no expected value, so a null
+    or bytes that do not decode are a divergence like any other.
+    """
+    try:
+        return (raw or b"").decode(encoding).encode("utf-8")
+    except UnicodeError:
+        return b""
+
+
 @dataclass(frozen=True)
 class _Run:
     """One controlled run, fully validated inside the current transaction."""
@@ -209,6 +221,11 @@ class Controller(Ledger):
         self._check_checkpoints(run)
         return run
 
+    def _encoding(self) -> str:
+        """The text encoding of the file: UTF-8, UTF-16le or UTF-16be."""
+        (encoding,) = self._conn.execute("PRAGMA encoding").fetchone()
+        return encoding
+
     def _checkpoint_table(self) -> bool:
         """Whether the table exists; anything else under its name is corruption."""
         found = self._conn.execute(
@@ -217,6 +234,7 @@ class Controller(Ledger):
         ).fetchone()
         if found is None:
             return False
+        found = (found[0], _utf8(found[1], self._encoding()))
         if found != ("table", _CHECKPOINTS.encode()):
             raise ValueError("Checkpoint table has an unexpected definition")
         return True
@@ -269,7 +287,8 @@ class Controller(Ledger):
         if [event_id for (event_id,) in found] != closed:
             raise ValueError("Checkpoints differ from the closed rounds")
         generator = self._expected_rng(run.manifest["seed"], actors, len(closed))
-        # CAST keeps the stored bytes: text that is not UTF-8 is a plain mismatch.
+        # CAST keeps the stored bytes, in the encoding of the file.
+        encoding = self._encoding()
         stored = self._conn.execute(
             "SELECT event_id,"
             " typeof(state_hash), CAST(state_hash AS BLOB),"
@@ -279,7 +298,7 @@ class Controller(Ledger):
             (run.run_id,),
         )
         for (event_id, *columns), expected in zip(stored, generator):
-            digest, state, rng_state = columns[1::2]
+            digest, state, rng_state = (_utf8(raw, encoding) for raw in columns[1::2])
             recorded = run.ledger["events"][event_id - 1]["state_hash"]
             if (
                 columns[0::2] != ["text", "text", "text"]
