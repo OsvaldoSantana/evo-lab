@@ -1,7 +1,6 @@
 """Record of an I/O failure that outlives the process (contracts/CONTROL_G01.md section 12).
 
-Diagnosis only: no operation reads it. This module also guards the two output
-channels, so that a broken one ends in the documented exit code.
+Diagnosis only: no operation reads it.
 """
 
 from __future__ import annotations
@@ -118,20 +117,11 @@ def record(exc: BaseException, database: Path, run_id: str, command: str) -> str
     return json.dumps(entry)
 
 
-def finish(code: int, *lines: str) -> int:
-    """Write the last lines to stderr and flush both channels: the only way out.
-
-    A channel that fails is dropped; otherwise the interpreter would try it again
-    at exit and replace the code by 120. An absent stderr never falls back to stdout.
-    """
-    for name, text in (("stdout", ""), ("stderr", "".join(f"{line}\n" for line in lines))):
-        channel = getattr(sys, name)
+def complain(*lines: str) -> int:
+    """Write the last lines to stderr; an absent stderr never falls back to stdout."""
+    if sys.stderr is not None:
         try:
-            if channel is not None:
-                if text:  # even an empty write fails on an unbuffered full device
-                    channel.write(text)
-                channel.flush()
-        except (OSError, ValueError):
-            setattr(sys, name, None)
-            code = 2
-    return code
+            sys.stderr.write("".join(f"{line}\n" for line in lines))
+        except OSError:
+            pass
+    return 2

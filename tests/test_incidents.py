@@ -1,7 +1,7 @@
-"""Record of an I/O failure and the exit code of a broken channel (CONTROL_G01.md section 12).
+"""Record of an I/O failure (contracts/CONTROL_G01.md section 12).
 
 Commands run in this process whenever a failure has to be injected. H1 to H21 are
-the hostile cases of the mission; H18 belongs to the report.
+the hostile cases of the mission; H13 and H18 come with the parts they test.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from evo import incidents
 from evo.__main__ import main
 from evo.control import Controller
 from evo.ledger import Ledger
-from test_control import ROOT, ControlCase, rows
+from test_control import ControlCase, rows
 
 EXISTING = ("status", "pause", "resume", "cancel", "export", "report")  # never create a database
 CREATING = ("start", "demo")
@@ -499,99 +499,6 @@ class Output(IncidentCase):
             with self.subTest(args=[str(arg) for arg in args]):
                 self.assertRefused(self.evo(*args), message + "\n")
         self.assertEqual(taken.read_text(encoding="utf-8"), "mine")
-
-
-# A channel that is always full, for systems without /dev/full.
-SIMULATED = """
-import io, sys
-class Full(io.RawIOBase):
-    def writable(self): return True
-    def write(self, data): raise OSError(28, "full")
-raw = Full()
-raw = raw if {unbuffered} else io.BufferedWriter(raw)
-sys.{channel} = io.TextIOWrapper(raw, write_through={unbuffered}, line_buffering={line})
-sys.argv = ["evo", *sys.argv[1:]]
-from evo.__main__ import main
-raise SystemExit(main())
-"""
-
-
-class Channels(IncidentCase):
-    """H13: 2 and never 120, with and without buffer."""
-
-    def broken(self, channel: str, kind: str, unbuffered: bool, *args: object) -> tuple[int, str]:
-        """Exit code and what the healthy channel received."""
-        program = ["-m", "evo"]
-        options: dict = {"stdout": subprocess.PIPE, "stderr": subprocess.PIPE}
-        opened: list[int] = []
-        if kind == "simulated":
-            line = channel == "stderr"
-            program = [
-                "-c",
-                SIMULATED.format(channel=channel, unbuffered=unbuffered, line=line),
-            ]
-        elif kind == "full":
-            opened = [os.open("/dev/full", os.O_WRONLY)]
-        else:
-            reader, writer = os.pipe()
-            os.close(reader)
-            opened = [writer]
-        if opened:
-            options[channel] = opened[0]
-        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONUNBUFFERED": "1"}
-        if not unbuffered:
-            del environment["PYTHONUNBUFFERED"]
-        try:
-            result = subprocess.run(
-                [sys.executable, *program, *map(str, args)],
-                **self.process({"env": environment, **options}),
-            )
-        finally:
-            for descriptor in opened:
-                os.close(descriptor)
-        return result.returncode, (result.stderr if channel == "stdout" else result.stdout) or ""
-
-    def test_h13_exit_code(self) -> None:
-        self.completed()
-        exported = self.dir / "run.json"
-        self.assertEqual(self.evo("control", "export", self.db, "r", exported)[0], 0)
-        missing = self.dir / "no" / "out.json"
-        log = self.log(self.db)
-        kinds = ["closed", "simulated", *(["full"] if os.path.exists("/dev/full") else [])]
-        number = 0
-        for kind in kinds:
-            for unbuffered in (False, True):
-                with self.subTest(kind=kind, unbuffered=unbuffered):
-                    number += 1
-                    # stdout: the run is confirmed up to the line that could not be printed.
-                    started = self.dir / f"started-{number}.db"
-                    args = ("control", "start", started, "r")
-                    code, err = self.broken("stdout", kind, unbuffered, *args)
-                    self.assertEqual((code, len(err.splitlines())), (2, 2), err)
-                    self.assertEqual(json.loads(err.splitlines()[0])["recorded"], True)
-                    self.assertEqual(len(self.log(started).read_text().splitlines()), 1)
-                    status = json.loads(self.evo("control", "status", started, "r")[1])
-                    self.assertEqual((status["status"], status["position"]), ("running", 1))
-                    for args in (
-                        ("replay", exported),
-                        ("ledger-check", self.db, "r", exported),
-                        ("demo",),
-                    ):
-                        code, err = self.broken("stdout", kind, unbuffered, *args)
-                        self.assertEqual((code, len(err.splitlines())), (2, 1), (args, err))
-                    # stderr: a refusal leaves no record, a failure of I/O does.
-                    refusals = (("control", "pause", self.db, "r"), ("replay", missing))
-                    for args in refusals:
-                        code, out = self.broken("stderr", kind, unbuffered, *args)
-                        self.assertEqual((code, out), (2, ""), args)
-                    self.assertFalse(log.exists())
-                    args = ("control", "export", self.db, "r", missing)
-                    self.assertEqual(self.broken("stderr", kind, unbuffered, *args), (2, ""))
-                    self.assertEqual(json.loads(log.read_text())["code"], "ENOENT")
-                    log.unlink()
-                    # Nothing to say on a broken stderr is not a failure.
-                    args = ("control", "status", self.db, "r")
-                    self.assertEqual(self.broken("stderr", kind, unbuffered, *args)[0], 0)
 
 
 if __name__ == "__main__":

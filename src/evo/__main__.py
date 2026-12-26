@@ -148,14 +148,14 @@ def main() -> int:
                 )
             )
     except RecursionError:  # only input files nest deeply enough to reach this
-        return incidents.finish(2, "EVO: input JSON is nested too deeply")
+        return incidents.complain("EVO: input JSON is nested too deeply")
     except Exception as exc:
         expected_error = isinstance(exc, (ValueError, OSError, TypeError, sqlite3.Error))
         if database is None and not expected_error:
             raise
         line = incidents.record(exc, database, args.run_id, command) if database else None
-        return incidents.finish(2, *filter(None, [line]), f"EVO: {exc}")
-    return incidents.finish(0)
+        return incidents.complain(*filter(None, [line]), f"EVO: {exc}")
+    return 0
 
 
 if __name__ == "__main__":
