@@ -47,6 +47,7 @@ CRITICAL = [
     "src/evo/control.py",
     "src/evo/manifest.py",
     "src/evo/jsontree.py",
+    "src/evo/report.py",
 ]
 SEPARATE = ["src/evo/control_cli.py", "src/evo/__main__.py"]
 THRESHOLD = 85.0

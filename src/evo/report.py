@@ -12,14 +12,17 @@ import sys
 from typing import Any
 
 from evo.domain import initial_state, validate_state
-from evo.jsontree import MAX_ACTION_DEPTH
+from evo.jsontree import MAX_ACTION_DEPTH, SEALED_DEPTH
 from evo.ledger import Json, _canonical, _hash
+from evo.manifest import check_export
 
 REPORT_FORMAT = "evo-report/1"
 # pyproject.toml declares none; a test keeps the two equal.
 RUNTIME_DEPENDENCIES: list[str] = []
+_KEYS = {"format", "run_id", "export", "events", "metrics", "verified_with"}
 # The only action that is a timeout, as canonical text: no other key, type or value.
 _TIMEOUT = '{"type":"TIMEOUT"}'
+_DEPTH = SEALED_DEPTH + 1  # report > bound export
 
 
 def verified_with() -> Json:
@@ -50,7 +53,7 @@ def _projection(run_id: str, event: Json) -> Json:
 
 
 def integrity(export: Json) -> dict[str, int]:
-    """Defects counted in the run; an export with any is refused by check_export."""
+    """Defects counted in the run; a document with any is refused by check_export."""
     run = export["run"]
     events = run["events"]
     chain = [_hash(initial_state(run["scenario"])), *(event["state_hash"] for event in events)]
@@ -101,3 +104,36 @@ def build_report(export: Json, environment: Json) -> Json:
         "metrics": _metrics(export, events),
         "verified_with": environment,
     }
+
+
+def _version(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and value.isascii()
+        and all(part.isdecimal() for part in value.split("."))
+    )
+
+
+def _check_environment(value: Any) -> None:
+    """Form only; digits and dots leave no room for a path, user or machine name."""
+    if (
+        not isinstance(value, dict)
+        or set(value) != {"python", "sqlite", "runtime_dependencies"}
+        or not (_version(value["python"]) and _version(value["sqlite"]))
+        or not isinstance(value["runtime_dependencies"], list)
+        or not all(isinstance(name, str) and name for name in value["runtime_dependencies"])
+    ):
+        raise ValueError("Invalid verified_with")
+
+
+def check_report(document: Any, expect_manifest: str | None = None) -> Json:
+    """Verify a report on its own; raises ValueError on any deviation."""
+    if not isinstance(document, dict) or set(document) != _KEYS:
+        raise ValueError("Invalid report schema")
+    _check_environment(document["verified_with"])
+    summary = check_export(document["export"], expect_manifest)
+    rebuilt = build_report(document["export"], document["verified_with"])
+    # Canonical text, because 1 == True == 1.0 in Python.
+    if _canonical(document, _DEPTH) != _canonical(rebuilt, _DEPTH):
+        raise ValueError("Report differs from the one recomputed from its export")
+    return {**summary, "format": REPORT_FORMAT, "metrics": rebuilt["metrics"]}

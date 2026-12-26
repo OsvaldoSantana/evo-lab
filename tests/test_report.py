@@ -4,13 +4,18 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+from pathlib import Path
+import sqlite3
 import subprocess
+import sys
 import tomllib
 import unittest
+from unittest import mock
 
+from evo.jsontree import MAX_ACTION_DEPTH
 from evo.manifest import check_export
-from evo.report import build_report, integrity, verified_with
-from test_control import ROOT, S
+from evo.report import build_report, check_report, integrity, verified_with
+from test_control import ROOT, S, canonical
 from test_export import ENVELOPE_KEYS, ExportCase
 
 REPORT_KEYS = {"format", "run_id", "export", "events", "metrics", "verified_with"}
@@ -74,6 +79,11 @@ class ReportCase(ExportCase):
         claim = self.begin(plans=plans, max_rounds=rounds, scenario=scenario)
         self.open().run(claim)
         return build_report(self.open().export_bound("r"), verified_with())
+
+    def written(self, report: object, *args: str) -> subprocess.CompletedProcess:
+        file = self.dir / "report.json"
+        file.write_text(json.dumps(report), encoding="utf-8")
+        return self.cli("check-report", file, *args)
 
     def assertRefused(self, result: subprocess.CompletedProcess) -> None:
         self.assertEqual(result.returncode, 2, result.stdout)
@@ -163,6 +173,7 @@ class Content(ReportCase):
                 **ZEROS,
             },
         )
+        self.assertEqual(check_report(report)["events"], 0)
 
     def test_verified_with_and_dependencies(self) -> None:
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -171,6 +182,12 @@ class Content(ReportCase):
         self.assertEqual(environment["runtime_dependencies"], project["project"]["dependencies"])
         for key in ("python", "sqlite"):
             self.assertRegex(environment[key], r"^\d+\.\d+\.\d+$")
+
+    def test_verified_with_follows_the_running_environment(self) -> None:
+        with mock.patch.object(sys, "version_info", (9, 8, 7, "final", 0)):
+            self.assertEqual(verified_with()["python"], "9.8.7")
+        with mock.patch.object(sqlite3, "sqlite_version", "6.5.4"):
+            self.assertEqual(verified_with()["sqlite"], "6.5.4")
 
 
 def _set(*path_and_value):
@@ -183,6 +200,104 @@ def _set(*path_and_value):
         node[path[-1]] = value
 
     return apply
+
+
+def _delete(*path):
+    def apply(report: dict) -> None:
+        node = report
+        for key in path[:-1]:
+            node = node[key]
+        del node[path[-1]]
+
+    return apply
+
+
+# Each edit of a valid report of the complete run must be refused.
+REFUSED = {
+    "format": _set("format", "evo-report/2"),
+    "run_id": _set("run_id", "other"),
+    "export hash": _set("export", "manifest_hash", "0" * 64),
+    "export plan": _set("export", "manifest", "plans", {}),
+    "extra key": _set("extra", 1),
+    "missing events": _delete("events"),
+    "missing verified_with": _delete("verified_with"),
+    "events not a list": _set("events", {}),
+    "event removed": _delete("events", -1),
+    **{f"event {key}": _set("events", 0, key, "x") for key in EVENT_KEYS},
+    "event key added": _set("events", 0, "extra", 1),
+    "event_id as float": _set("events", 0, "event_id", 1.0),
+    "turn_id as bool": _set("events", 0, "turn_id", True),
+    "metric removed": _delete("metrics", -1),
+    "metric_name": _set("metrics", 0, "metric_name", "score"),
+    "unit": _set("metrics", 0, "unit", "count"),
+    "definition_version": _set("metrics", 0, "definition_version", 1),
+    "numerator": _set("metrics", 0, "value", "numerator", 1),
+    "numerator as float": _set("metrics", 0, "value", "numerator", 100.0),
+    "denominator as bool": _set("metrics", 0, "value", "denominator", True),
+    "counter": _set("metrics", 4, "value", 1),
+    "counter as false": _set("metrics", 4, "value", False),
+    "N/A over a number": _set("metrics", 1, "value", "N/A"),
+    "verified_with not an object": _set("verified_with", []),
+    "verified_with extra": _set("verified_with", "host", "x"),
+    "python empty": _set("verified_with", "python", ""),
+    "python with a path": _set("verified_with", "python", "/usr/bin/python"),
+    "python in other digits": _set("verified_with", "python", "\u0663.\u0661"),
+    "sqlite as number": _set("verified_with", "sqlite", 3),
+    "dependencies not a list": _set("verified_with", "runtime_dependencies", ""),
+    "dependency not text": _set("verified_with", "runtime_dependencies", [1]),
+}
+
+
+class Verification(ReportCase):
+    def test_positive_and_external_hash(self) -> None:
+        report = self.report()
+        digest = report["export"]["manifest_hash"]
+        answer = check_report(report, digest)
+        self.assertEqual(
+            (answer["format"], answer["verified"], answer["external_hash_compared"]),
+            ("evo-report/1", True, True),
+        )
+        self.assertSame(answer["metrics"], report["metrics"])
+        self.assertFalse(check_report(report)["external_hash_compared"])
+        with self.assertRaises(ValueError):
+            check_report(report, "0" * 64)
+        # Only the form of verified_with is checked: another environment passes.
+        report["verified_with"] = {"python": "3.0", "sqlite": "1", "runtime_dependencies": ["a"]}
+        self.assertTrue(check_report(report)["verified"])
+
+    def test_one_field_at_a_time(self) -> None:
+        original = self.report()
+        for name, edit in REFUSED.items():
+            with self.subTest(edit=name):
+                report = deepcopy(original)
+                edit(report)
+                self.assertNotEqual(canonical(report), canonical(original))
+                with self.assertRaises(ValueError):
+                    check_report(report)
+        for other in (None, [], "x", 1):
+            with self.subTest(document=other), self.assertRaises(ValueError):
+                check_report(other)
+
+    def test_command_refuses_without_a_traceback(self) -> None:
+        report = self.report()
+        self.assertEqual(self.written(report).returncode, 0)
+        for name in ("numerator as float", "turn_id as bool", "verified_with not an object"):
+            with self.subTest(edit=name):
+                edited = deepcopy(report)
+                REFUSED[name](edited)
+                self.assertRefused(self.written(edited))
+        file = self.dir / "report.json"
+        text = json.dumps(report)
+        for name, content in {
+            "repeated key": ('{"format": "evo-report/1", ' + text[1:]).encode(),
+            "not UTF-8": b"\xff\xfe",
+            "not JSON": b"{",
+            "NaN": text.replace('"definition_version": "1"', '"definition_version": NaN').encode(),
+            "deep": b"[" * 100000,
+        }.items():
+            with self.subTest(content=name):
+                file.write_bytes(content)
+                self.assertRefused(self.cli("check-report", file))
 
 
 class Integrity(ReportCase):
@@ -209,6 +324,29 @@ class Integrity(ReportCase):
                 self.assertEqual(integrity(broken)[counter], expected)
                 with self.assertRaises(ValueError):
                     check_export(broken)
+                report = build_report(envelope, verified_with())
+                report["export"] = broken
+                self.assertRefused(self.written(report))
+
+    def test_what_each_counter_compares(self) -> None:
+        envelope = self.bound()
+        first = envelope["run"]["events"][0]
+
+        def counted(*edit) -> dict:
+            broken = deepcopy(envelope)
+            _set(*edit)(broken["run"])
+            return integrity(broken)
+
+        # Both ends of the chain are links: the initial state and final_hash.
+        for edit in (("events", 0, "previous_hash", "0" * 64), ("final_hash", "0" * 64)):
+            with self.subTest(link=edit[:-1]):
+                self.assertEqual(counted(*edit), {**ZEROS, "integrity_hash_mismatches": 1})
+        # An opportunity is (round, actor), whatever the seq says.
+        repeated = deepcopy(envelope)
+        repeated["run"]["events"][1].update(round=first["round"], actor_id=first["actor_id"])
+        self.assertEqual(integrity(repeated), {**ZEROS, "integrity_duplicates": 1})
+        # An equal seq is not out of order; only a smaller one is.
+        self.assertEqual(counted("events", 1, "seq", first["seq"]), ZEROS)
 
 
 class Commands(ReportCase):
@@ -227,6 +365,42 @@ class Commands(ReportCase):
         self.assertSame(json.loads(original), expected)
         self.assertRefused(self.cli("report", self.db, "r", output))
         self.assertEqual(output.read_bytes(), original)
+
+    def test_new_process_in_another_folder_without_a_database(self) -> None:
+        """AT-10: manifest, hashes, state and metrics reproduced from the file alone."""
+        self.finished("complete")
+        output = self.dir / "report.json"
+        written = self.cli("report", self.db, "r", output)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        kept_outside = json.loads(written.stdout)["manifest_hash"]
+        report = json.loads(output.read_text(encoding="utf-8"))
+        elsewhere = self.dir / "other folder"
+        elsewhere.mkdir()
+        (elsewhere / "copy.json").write_bytes(output.read_bytes())
+        result = subprocess.run(
+            self.command("check-report", "copy.json", "--expect-manifest", kept_outside),
+            **self.process({"cwd": elsewhere}, capture_output=True),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        answer = json.loads(result.stdout)
+        self.assertSame(answer["metrics"], report["metrics"])
+        self.assertEqual(answer["manifest_hash"], kept_outside)
+        self.assertEqual(answer["final_hash"], report["export"]["run"]["final_hash"])
+        self.assertEqual([path.name for path in Path(elsewhere).iterdir()], ["copy.json"])
+        wrong = self.cli("check-report", output, "--expect-manifest", "0" * 64)
+        self.assertRefused(wrong)
+
+    def test_action_at_the_nesting_limit(self) -> None:
+        action: list = []
+        for _ in range(MAX_ACTION_DEPTH - 1):
+            action = [action]
+        claim = self.begin(plans={"A01": [action]}, max_rounds=1)
+        self.open().run(claim)
+        output = self.dir / "deep.json"
+        written = self.cli("report", self.db, "r", output)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        checked = self.cli("check-report", output)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,12 @@
 # Changelog
 Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
 
+## G01 — verificação independente do relatório (EVO-PROMPT-019-A2) — 26/12/2026
+- Novo comando `control check-report ARQUIVO [--expect-manifest HASH]`, sem banco: confere o export pelas regras do `check-export`, recalcula `events` e `metrics` e compara em JSON canônico; de `verified_with`, só a forma (ADR-007, `contracts/CONTROL_G01.md` revisão 9, §11.1).
+- `src/evo/report.py` entra em `CRITICAL` do medidor de mutação; a medição completa não rodou.
+- Matriz: teste e evidência em MD-10, MD-13, MD-14 e MD-17, teste e observação no AT-10; nenhum status muda.
+- Situação: execução só do autor; QA, julgamento e Windows pendentes. Evidência: `evidence/gates/correcao-019a2/`.
+
 ## G01 — relatório derivado, primeira parte (EVO-PROMPT-019-A1) — 26/12/2026
 - Novo comando `control report`: documento `evo-report/1` de uma execução terminal, com o envelope exportado, eventos com os nomes do MD-001 §06, métricas do §09 e `verified_with` (ADR-007, `contracts/CONTROL_G01.md` revisão 8, §11). Nada gravado muda.
 - A verificação independente do relatório ainda não existe: até ela, o relatório não é evidência.
