@@ -1,0 +1,32 @@
+tests/test_cli_refusals.py de 4029408 sobre src/ de 9af46a2 (deve falhar):
+SUBFAILED(kind='v1', actor='A01', path=('v',), value='True') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A01', path=('v',), value='1.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A02', path=('v',), value='False') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A02', path=('v',), value='0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A02', path=('v',), value='-0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A03', path=('v',), value='-0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A03', path=('v',), value='0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A04', path=('v', 'list', 0), value='True') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A04', path=('v', 'list', 0), value='1.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A04', path=('v', 'list', 1, 'w'), value='False') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='v1', actor='A04', path=('v', 'list', 1, 'w'), value='-0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A01', path=('v',), value='True') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A01', path=('v',), value='1.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A02', path=('v',), value='False') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A02', path=('v',), value='0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A02', path=('v',), value='-0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A03', path=('v',), value='-0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A03', path=('v',), value='0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A04', path=('v', 'list', 0), value='True') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A04', path=('v', 'list', 0), value='1.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A04', path=('v', 'list', 1, 'w'), value='False') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(kind='controlled', actor='A04', path=('v', 'list', 1, 'w'), value='-0.0') tests/test_cli_refusals.py::LedgerComparison::test_a_retyped_value_is_refused_in_the_file_and_in_the_database
+SUBFAILED(actor='A01', stored='true') tests/test_cli_refusals.py::DemoComparison::test_a_record_retyped_while_being_written_is_refused
+SUBFAILED(actor='A01', stored='1.0') tests/test_cli_refusals.py::DemoComparison::test_a_record_retyped_while_being_written_is_refused
+SUBFAILED(actor='A02', stored='false') tests/test_cli_refusals.py::DemoComparison::test_a_record_retyped_while_being_written_is_refused
+FAILED tests/test_cli_refusals.py::DeeplyNestedInput::test_nesting_the_parser_accepts_but_the_run_cannot_copy
+SUBFAILED(command='replay') tests/test_cli_refusals.py::DeeplyNestedInput::test_replay_ledger_check_and_demo
+SUBFAILED(command='ledger-check') tests/test_cli_refusals.py::DeeplyNestedInput::test_replay_ledger_check_and_demo
+SUBFAILED(command='demo scenario') tests/test_cli_refusals.py::DeeplyNestedInput::test_replay_ledger_check_and_demo
+SUBFAILED(command='demo plans') tests/test_cli_refusals.py::DeeplyNestedInput::test_replay_ledger_check_and_demo
+30 failed, 5 passed, 14 subtests passed

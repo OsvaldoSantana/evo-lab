@@ -1,0 +1,25 @@
+#!/bin/bash
+# Mutation proof on disposable copies. Usage: jz01.sh REPO WORKDIR PYTHON
+set -u
+repo=$1; work=$2; py=$3
+run() {  # name, python expression old, new
+  rm -rf "$work/$1"; mkdir -p "$work/$1"; git -C "$repo" archive HEAD | tar -x -C "$work/$1"
+  "$py" -I - "$work/$1/src/evo/__main__.py" "$2" "$3" <<'PY' || exit 1
+import sys; from pathlib import Path
+path, old, new = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+source = path.read_text(encoding="utf-8")
+assert source.count(old) == 1, f"{source.count(old)} matches"
+path.write_text(source.replace(old, new), encoding="utf-8")
+PY
+  cd "$work/$1"
+  old_suite=$("$py" -m pytest -q -p no:cacheprovider --ignore=tests/test_cli_refusals.py 2>&1 | tail -1 | sed 's/ in [0-9.]*s.*//')
+  new_file=$("$py" -m pytest -q -p no:cacheprovider tests/test_cli_refusals.py 2>&1 | tail -1 | sed 's/ in [0-9.]*s.*//')
+  echo "$1: previous tests -> $old_suite | new file -> $new_file"
+  cd "$work"
+}
+run M1_ledger_check_comparison_removed 'if _canonical(stored) != _canonical(saved):' 'if False:'
+run M2_ledger_check_back_to_python_eq 'if _canonical(stored) != _canonical(saved):' 'if stored != saved:'
+run M3_demo_comparison_removed 'if _canonical(stored) != _canonical(expected):' 'if False:'
+run M4_recursion_clause_removed '    except RecursionError:  # only input files nest deeply enough to reach this
+        cli.exit(2, "EVO: input JSON is nested too deeply\n")
+' ''

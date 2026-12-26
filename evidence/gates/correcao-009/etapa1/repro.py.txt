@@ -1,0 +1,34 @@
+"""Before/after demonstration of NC-G01-01 and NC-D00-B through the real CLI.
+Usage: python repro.py REPO"""
+import json, os, subprocess, sys, tempfile
+from pathlib import Path
+
+repo = Path(sys.argv[1]).resolve()
+env = {**os.environ, "PYTHONPATH": str(repo / "src")}
+
+def evo(*args):
+    return subprocess.run([sys.executable, "-m", "evo", *map(str, args)], cwd=repo, env=env,
+                          text=True, capture_output=True, timeout=60)
+
+with tempfile.TemporaryDirectory() as temp:
+    d = Path(temp)
+    (d / "plans.json").write_text(json.dumps({"A01": [{"type": "WAIT", "v": 1}]}))
+    evo("demo", "--plans", d / "plans.json", "--database", d / "a.db", "--run-id", "r",
+        "--output", d / "a.json").check_returncode()
+    run = json.loads((d / "a.json").read_text())
+    for value in (True, 1.0, 2):
+        other = json.loads(json.dumps(run))
+        event = next(e for e in other["events"] if e["action"] == {"type": "WAIT", "v": 1})
+        event["action"]["v"] = value
+        (d / "b.json").write_text(json.dumps(other))
+        r = evo("ledger-check", d / "a.db", "r", d / "b.json")
+        said = "verified_ledger true" if '"verified_ledger": true' in r.stdout else r.stderr.strip()
+        print(f"A ledger-check, file has v={json.dumps(value)}: exit {r.returncode}, {said}")
+    (d / "deep.json").write_text("[" * 100_000 + "]" * 100_000)
+    for name, args in (("replay", ("replay", d / "deep.json")),
+                       ("ledger-check", ("ledger-check", d / "a.db", "r", d / "deep.json")),
+                       ("demo", ("demo", "--plans", d / "deep.json"))):
+        r = evo(*args)
+        last = r.stderr.strip().splitlines()[-1].split(" while ")[0]
+        print(f"B {name}, 100000 nested lists: exit {r.returncode}, "
+              f"traceback {'Traceback' in r.stderr}, last line: {last}")

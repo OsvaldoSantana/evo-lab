@@ -1,0 +1,15 @@
+Base 9af46a2, sem a correção (src/ inalterado):
+A ledger-check, file has v=true: exit 0, verified_ledger true
+A ledger-check, file has v=1.0: exit 0, verified_ledger true
+A ledger-check, file has v=2: exit 2, EVO: ledger differs from saved run
+B replay, 100000 nested lists: exit 1, traceback True, last line: RecursionError: maximum recursion depth exceeded
+B ledger-check, 100000 nested lists: exit 1, traceback True, last line: RecursionError: maximum recursion depth exceeded
+B demo, 100000 nested lists: exit 1, traceback True, last line: RecursionError: maximum recursion depth exceeded
+
+Candidato 4029408:
+A ledger-check, file has v=true: exit 2, EVO: ledger differs from saved run
+A ledger-check, file has v=1.0: exit 2, EVO: ledger differs from saved run
+A ledger-check, file has v=2: exit 2, EVO: ledger differs from saved run
+B replay, 100000 nested lists: exit 2, traceback False, last line: EVO: input JSON is nested too deeply
+B ledger-check, 100000 nested lists: exit 2, traceback False, last line: EVO: input JSON is nested too deeply
+B demo, 100000 nested lists: exit 2, traceback False, last line: EVO: input JSON is nested too deeply
