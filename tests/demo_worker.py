@@ -10,11 +10,20 @@ and outside any transaction, ACTION happens:
   supersede      pause, then a resume that stays waiting for its first turn
 
 With AFTER 0 it happens right after the run was created.
+
+The other actions happen at the programmed end of --stop-after, with AFTER -1:
+
+  die-before-commit  the process dies as the transaction is about to commit
+  die-after-commit   the process dies once the end was committed
+  commands-after     pause, cancel and resume; their exit codes go to DB.codes
+  none               nothing
 """
 
 from __future__ import annotations
 
 import atexit
+import json
+from pathlib import Path
 import subprocess
 import sys
 
@@ -25,13 +34,13 @@ from evo.control import Controller
 waiting: list = []
 
 
-def operator(database: str, run_id: str, command: str) -> None:
-    subprocess.run(
+def operator(database: str, run_id: str, command: str, check: bool = True) -> int:
+    return subprocess.run(
         [sys.executable, "-m", "evo", "control", command, database, run_id],
-        check=True,
+        check=check,
         capture_output=True,
         timeout=60,
-    )
+    ).returncode
 
 
 def stop_waiting() -> None:
@@ -83,7 +92,24 @@ def main() -> int:
                 act(database, run_id, action)
         return event, status
 
+    real_finish = getattr(Controller, "finish", None)
+
+    def finish(controller, run_id, epoch, position):
+        if action == "die-before-commit":
+            controller._conn.set_trace_callback(
+                lambda sql: sql == "COMMIT" and control_worker.die()
+            )
+        answer = real_finish(controller, run_id, epoch, position)
+        if action == "die-after-commit":
+            control_worker.die()
+        if action == "commands-after":
+            codes = [operator(database, run_id, c, False) for c in ("pause", "cancel", "resume")]
+            Path(f"{database}.codes").write_text(json.dumps(codes), encoding="utf-8")
+        return answer
+
     Controller.start, Controller.advance = start, advance
+    if real_finish is not None:
+        Controller.finish = finish
     sys.argv = ["evo", *arguments]
     return cli()
 
