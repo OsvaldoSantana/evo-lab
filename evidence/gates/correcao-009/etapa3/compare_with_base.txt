@@ -1,0 +1,26 @@
+base: 9af46a21380e47ff0d68bc3238ebbfb29c3dff3d
+candidate: 47c47e97c1493b8f463eb8be0515157cd30f561c
+ok   T11 demo default: stdout, output, runs and events, ledger-check
+ok   T11 demo stop-after 0: stdout, output, runs and events, ledger-check
+ok   T11 demo stop-after 6: stdout, output, runs and events, ledger-check
+ok   T11 demo stop-after 8: stdout, output, runs and events, ledger-check
+ok   T11 demo stop-after 40: stdout, output, runs and events, ledger-check
+ok   T11 demo rounds 2: stdout, output, runs and events, ledger-check
+ok   T11 demo rounds 2 stop-after 8: stdout, output, runs and events, ledger-check
+ok   T11 demo negative seed: stdout, output, runs and events, ledger-check
+ok   T11 demo large seed: stdout, output, runs and events, ledger-check
+ok   T12 control default: event lines, status, v1 export, envelope and manifest_hash
+ok   T12 control --rounds 2: event lines, status, v1 export, envelope and manifest_hash
+ok   T12 control --seed -42: event lines, status, v1 export, envelope and manifest_hash
+ok   T8 the base wrote a paused run
+ok   T8 it is a previous record without the table
+ok   T8 status: same output, not one byte changed
+ok   T8 base: status and export of the finished run change no byte
+ok   T8 candidate: status and export of the finished run change no byte
+ok   T8 candidate finished it without creating the table
+ok   T8 resume to the end: same lines, export and records as the base
+ok   T8 cancel works without creating the table
+ok   T8 a row for the previous record is refused
+ok   rollback: the base refuses to operate a checkpointed record
+ok   rollback: the base still reads its ledger (ledger-check)
+PASS: 0 failures

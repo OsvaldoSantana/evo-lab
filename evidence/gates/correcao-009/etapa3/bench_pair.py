@@ -222,9 +222,7 @@ def main() -> int:
             print(f"round {round_no} done", flush=True)
 
         peaks = {
-            side: {
-                str(size): worker("memory", {**specs[side], "size": size}) for size in SIZES
-            }
+            side: {str(size): worker("memory", {**specs[side], "size": size}) for size in SIZES}
             for side in sides
         }
 
