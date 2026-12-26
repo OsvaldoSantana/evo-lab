@@ -9,7 +9,7 @@ from pathlib import Path
 
 from evo import control_cli
 from evo.domain import step
-from evo.ledger import Ledger
+from evo.ledger import Ledger, _canonical
 from evo.scheduler import replay, run_scripted
 
 
@@ -56,11 +56,13 @@ def main() -> int:
                         ledger.append(args.run_id, event, current)
                 with Ledger(args.database) as ledger:
                     stored = ledger.load(args.run_id)
-                    if stored != {
+                    expected = {
                         "scenario": scenario,
                         "events": run["events"],
                         "state": run["final_state"],
-                    }:
+                    }
+                    # Canonical text, because 1 == True == 1.0 in Python.
+                    if _canonical(stored) != _canonical(expected):
                         raise ValueError("persisted run does not match the replay")
                     ledger_verified = True
             if args.output:
@@ -88,7 +90,8 @@ def main() -> int:
             final = replay(data)
             with Ledger(args.database) as ledger:
                 stored = ledger.load(args.run_id)
-            if stored != {"scenario": data["scenario"], "events": data["events"], "state": final}:
+            saved = {"scenario": data["scenario"], "events": data["events"], "state": final}
+            if _canonical(stored) != _canonical(saved):
                 raise ValueError("ledger differs from saved run")
             print(
                 json.dumps(
@@ -115,6 +118,8 @@ def main() -> int:
                     indent=2,
                 )
             )
+    except RecursionError:  # only input files nest deeply enough to reach this
+        cli.exit(2, "EVO: input JSON is nested too deeply\n")
     except (ValueError, OSError, TypeError, sqlite3.Error) as exc:
         cli.exit(2, f"EVO: {exc}\n")
     return 0

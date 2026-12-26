@@ -249,6 +249,18 @@ class DeeplyNestedInput(CliCase):
         self.assertFalse(untouched.exists())
         self.assertFalse(output.exists())
 
+    def test_nesting_the_parser_accepts_but_the_run_cannot_copy(self) -> None:
+        """Between the two limits the recursion error arises after parsing."""
+        plans = self.dir / "plans-700.json"
+        nested = "[" * 700 + "]" * 700
+        plans.write_text(f'{{"A01":[{{"type":"WAIT","v":{nested}}}]}}', encoding="utf-8")
+        database, output = self.dir / "new.db", self.dir / "new.json"
+        self.assertCleanRefusal(
+            "demo", "--plans", plans, "--database", database, "--output", output
+        )
+        self.assertFalse(database.exists())
+        self.assertFalse(output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
