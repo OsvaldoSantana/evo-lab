@@ -1,12 +1,12 @@
 # ADR-007 — Relatório derivado `evo-report/1`
-Estado: **proposto**; sem revisão independente. Contrato: `contracts/CONTROL_G01.md` revisão 8, §11. Requisitos: MD-001 §06 e §09 (MD-10, MD-13, MD-14, MD-17 na matriz).
+Estado: **proposto**; sem revisão independente. Contrato: `contracts/CONTROL_G01.md` revisão 8, §11. Requisitos: MD-001 §06 e §09 (MD-10, MD-13, MD-14, MD-17 na matriz). Esta primeira parte não fecha nenhum deles.
 
 ## Contexto
 O §06 lista campos mínimos por entidade e manda a exportação incluir manifesto, eventos, respostas de ação, tarefas, hashes, métricas e versões de dependências. O evento gravado (v1) tem outros nomes, o produto só calculava o `score` (uma contagem) e nada registrava versões.
 
 ## Decisão
 1. Um documento novo, derivado, gerado sob demanda a partir do envelope verificado (`evo-control-export/1`), que vai inteiro dentro dele. Nada gravado muda.
-2. Os nomes do §06 são uma **projeção**. É uma interpretação: o §06 lista campos mínimos, não nomes de coluna, e nenhum campo deixa de existir. `check-report` recalcula a projeção, então ela não pode divergir do evento.
+2. Os nomes do §06 são uma **projeção**. É uma interpretação: o §06 lista campos mínimos, não nomes de coluna, e nenhum campo deixa de existir. A projeção é recalculável a partir do `export` que vai dentro; o comando que confere isso vem na próxima parte e, até lá, o relatório não é evidência (§11.1).
 3. `verified_with`, não `environment`: uma execução pode ser pausada numa máquina e retomada em outra, então só se declara o ambiente da verificação.
 4. Timeout reconhecido pela ação exata, na projeção. Limite declarado na §11.2 para o G02.
 
@@ -43,4 +43,4 @@ Custo de execução (§09) não está aqui: é do 012-B.
 - **Razões como número de ponto flutuante:** arredondamento e `1` versus `1.0`; numerador e denominador são exatos.
 
 ## Consequências e rollback
-Só código e comandos novos (`src/evo/report.py`, `report`, `check-report`). Reverter remove os dois comandos; bancos e exports anteriores não dependem deles. Mudança de definição de métrica exige novo `definition_version`.
+Só código e um comando novo (`src/evo/report.py`, `report`). Reverter remove o comando; bancos e exports anteriores não dependem deles. Mudança de definição de métrica exige novo `definition_version`.

@@ -76,7 +76,7 @@ Biblioteca: `evo.control.Controller`. CLI `python -m evo control ...`:
 - `start DB RUN_ID [--scenario --plans --seed --rounds] [--step]` cria e executa, com os padrões do `demo`; `resume DB RUN_ID [--step]` retoma e executa;
 - `pause|cancel|status DB RUN_ID`, de outro terminal/processo; `export DB RUN_ID OUTPUT [--with-manifest]` (não sobrescreve);
 - `check-export ARQUIVO [--expect-manifest HASH]`, sem banco (§6.2);
-- `report DB RUN_ID SAIDA` e `check-report ARQUIVO [--expect-manifest HASH]` (§11).
+- `report DB RUN_ID SAIDA` (§11).
 
 Saída em stdout, um objeto JSON por linha:
 - **status**: `contract, run_id, status, final, epoch, position, total, next, score, state_hash, manifest_hash` (§6.1). `next` é `{seq, round, actor_id}` ou `null` se terminal; `total` é o tamanho do schedule. `pause` e `cancel` acrescentam `changed`; `export` devolve o status.
@@ -88,7 +88,7 @@ Códigos: 0 se o comando valeu ou o runner parou em estado válido, inclusive `s
 `--step`: antes de cada oportunidade o runner emite `{"awaiting": seq}` e espera uma linha em stdin, **fora de transação**. O conteúdo é ignorado. EOF encerra com código 2, como perda de processo (§4).
 
 ## 8. Fora do escopo e não alegado
-Importação de export para banco e pacote reproduzível (G06): o `check-report` (§11) reproduz manifesto, hashes, estado e métricas a partir do arquivo, sem banco, mas não os grava em outro banco. Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: ramificar ou retomar a partir de checkpoint (§9); vários runners como modo de uso, filesystems de rede, Windows (há um ensaio próprio, `scripts/verify_windows.py`, cujo resultado só vale por SHA executado), queda de energia/mídia, morte no meio do `COMMIT`, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
+Importação de export para banco (G06): por isso AT-10 continua **parcial**. Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: ramificar ou retomar a partir de checkpoint (§9); vários runners como modo de uso, filesystems de rede, Windows (há um ensaio próprio, `scripts/verify_windows.py`, cujo resultado só vale por SHA executado), queda de energia/mídia, morte no meio do `COMMIT`, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
 
 ## 9. Checkpoint por rodada (revisão 4)
 MD-001 §05.2 passo 9 e §06. **Derivado, nunca fonte de verdade:** nenhuma operação o lê para calcular progresso, estado ou ordem. Não é visível a participantes e não entra em export algum.
@@ -153,7 +153,7 @@ Seed 42, rodada 1: os atores agem na ordem A03, A02, A04, A01; o checkpoint de `
 Recusados (execução com checkpoint em `position` 9, linhas 4 e 8): linha 8 apagada; linha extra `event_id` 6 ou 12; um caractere trocado em `canonical_state`; `state_hash` de outro evento; estado de RNG da seed 43; o mesmo estado de RNG com espaços (não canônico); tabela apagada. Recusado também: linha de checkpoint em registro `"evo-control/1"`; `start` de outro `run_id` depois de `DROP TABLE checkpoints`, com a execução anterior em `position` 0, 3, 4 e 9; coluna acrescentada à tabela.
 
 ## 10. Limite de aninhamento
-Uma ação proposta tem no máximo **1.000 contêineres aninhados** (listas e objetos), contando a própria ação. O limite é do contrato, não do interpretador: não depende da pilha nem de quem chama. Vale para `demo`, `control start`, `replay`, `ledger-check`, `check-export`, `report` e `check-report`, e para as bibliotecas `run_scripted`, `Ledger` e `Controller`, inclusive em ações do plano que a execução não chega a usar.
+Uma ação proposta tem no máximo **1.000 contêineres aninhados** (listas e objetos), contando a própria ação. O limite é do contrato, não do interpretador: não depende da pilha nem de quem chama. Vale para `demo`, `control start`, `replay`, `ledger-check` e `check-export`, e para as bibliotecas `run_scripted`, `Ledger` e `Controller`, inclusive em ações do plano que a execução não chega a usar.
 
 A conferência ocorre antes de gravar qualquer execução. Acima do limite: `ValueError`; na CLI, código 2 e `input JSON is nested too deeply`. Toda execução aceita pode ser consultada, pausada, retomada, cancelada, exportada e verificada, também depois da perda do processo.
 
@@ -162,11 +162,10 @@ Execuções gravadas por versões anteriores com `start` acima do que elas conse
 ## 11. Relatório derivado — `evo-report/1` (revisão 8)
 MD-001 §06 e §09. **Derivado, nunca fonte de verdade:** não é gravado no banco e não altera evento, hash, documento v1, envelope `evo-control-export/1`, saída de `status` nem esquema. Nomes do MD-001 §06 e sua equivalência: `docs/adr/ADR-007-relatorio-derivado.md`.
 
-### 11.1 Comandos
+### 11.1 Comando
 - `report DB RUN_ID SAIDA`: só estado terminal, sem sobrescrever. Parte do envelope da §6.1, que o replay já verificou. Imprime o `status`.
-- `check-report ARQUIVO [--expect-manifest HASH]`: lê só o arquivo; não abre nem cria banco. Exige UTF-8 sem chave repetida e as chaves exatas; verifica `export` pelas regras da §6.2; recalcula `run_id`, `events` e `metrics` a partir dele e compara em JSON canônico (`1`, `true` e `1.0` diferem). Sucesso: código 0 e o objeto da §6.2 com `format` `"evo-report/1"` e as `metrics` recalculadas. Falha: código 2, mensagem em stderr, sem traceback.
 
-O alcance é o da §6.2: hashes não autenticam, e sem `--expect-manifest` passa quem refaz o documento inteiro de forma coerente.
+**A verificação independente do relatório chega na próxima parte. Até lá, o relatório não é evidência:** nenhum comando confere um arquivo `evo-report/1`, e uma edição em `events`, `metrics` ou `verified_with` não é detectada. O `export` de dentro continua verificável pela §6.2.
 
 ### 11.2 Conteúdo
 Chaves exatas: `format`, `run_id`, `export` (o envelope da §6.1, completo), `events`, `metrics`, `verified_with`.
@@ -190,6 +189,6 @@ Chaves exatas: `format`, `run_id`, `export` (o envelope da §6.1, completo), `ev
 
 "Conjuntos entregues" é o `score` do estado final (contagem, que **não** é S); "requeridos", o número de tarefas; "oportunidades", o número de eventos. Inválida é toda ação recusada que não seja timeout, inclusive ID inexistente e valor fora de faixa (MD-001 §04).
 
-**Integridade é zero por verificação:** documento com qualquer dessas falhas é recusado pela §6.2 antes de haver métrica.
+**Integridade é zero por verificação:** a execução é validada (§5) e passa pelo replay antes de haver métrica, e um envelope com qualquer dessas falhas é recusado por `check-export` (§6.2).
 
-**`verified_with`**: `python` e `sqlite` (versões, só dígitos e pontos) e `runtime_dependencies` (lista; vazia neste produto). É o ambiente em que a execução foi **verificada ao gerar o relatório** e **não prova** o que a executou. `check-report` confere só o formato. Não há nome de máquina, caminho nem usuário.
+**`verified_with`**: `python` e `sqlite` (versões, só dígitos e pontos) e `runtime_dependencies` (lista; vazia neste produto). É o ambiente em que a execução foi **verificada ao gerar o relatório** e **não prova** o que a executou. Não há nome de máquina, caminho nem usuário.
