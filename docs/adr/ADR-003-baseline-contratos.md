@@ -1,5 +1,5 @@
 # ADR-003 — Baseline de contratos: prosa, JSON Schema e o que só o motor valida
-Estado: proposto; revisão independente e homologação pendentes. Base: `b6c6b1f`. Cartão: D01 (#4). Requisitos: PD-001 §05 e §14; PIT-001 §03.1.
+Estado: proposto; revisado por sessão distinta da autora e julgado no PR #28; aceite do gestor pendente junto com D01. Base: `b6c6b1f`. Cartão: D01 (#4). Requisitos: PD-001 §05 e §14; PIT-001 §03.1.
 
 ## Contexto
 `contracts/P0.md`, `RUNNER.md` e `CONTROL_G01.md` descrevem ações, estado, eventos e exports em prosa. Não havia forma legível por máquina nem exemplos válidos e inválidos. O produto não tem dependências em tempo de execução, e o motor já valida tudo o que precisa.
