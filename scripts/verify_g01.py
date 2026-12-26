@@ -320,6 +320,36 @@ MUTATIONS = {
     "K78_DUPLICATES_UNCOUNTED": (REPORT, "len(events) - len({", "0 * len({"),
     "K79_LINKS_UNCOUNTED": (REPORT, "broken_links + (", "0 * broken_links + ("),
     "K80_INVARIANTS_UNCOUNTED": (REPORT, "invariant_failures = 1", "invariant_failures = 0"),
+    # check-report (contract section 11.1).
+    "K81_REPORT_NOT_COMPARED": (REPORT, "!= _canonical(rebuilt, _DEPTH):", "and False:"),
+    "K82_REPORT_PYTHON_EQUALITY": (
+        REPORT,
+        "_canonical(document, _DEPTH) != _canonical(rebuilt, _DEPTH)",
+        "document != rebuilt",
+    ),
+    "K83_REPORT_EXPORT_UNVERIFIED": (
+        REPORT,
+        'check_export(document["export"], expect_manifest)',
+        '{"verified": True, "external_hash_compared": expect_manifest is not None}',
+    ),
+    "K84_REPORT_HASH_IGNORED": (REPORT, '["export"], expect_manifest)', '["export"])'),
+    "K85_REPORT_FORM_UNCHECKED": (REPORT, '_check_environment(document["verified_with"])', "pass"),
+    "K86_REPORT_ANY_VERSION": (
+        REPORT,
+        'all(part.isdecimal() for part in value.split("."))',
+        "True",
+    ),
+    "K87_REPORT_ANY_DEPENDENCY": (
+        REPORT,
+        'or not all(isinstance(name, str) and name for name in value["runtime_dependencies"])',
+        "",
+    ),
+    "K88_REPORT_CLI_HASH_DROPPED": (
+        "src/evo/control_cli.py",
+        "check_report(document, args.expect_manifest)",
+        "check_report(document)",
+    ),
+    "K89_REPORT_DEPTH": (REPORT, "SEALED_DEPTH + 1  #", "SEALED_DEPTH  #"),
 }
 
 
