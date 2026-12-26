@@ -1,0 +1,7 @@
+JZ-07: cada defeito plantado sozinho em src/evo/report.py (commit c787de1), tests/test_report.py executado, arquivo restaurado.
+final_hash fora da conta de elos: exit 1; falha(m): Integrity::test_what_each_counter_compares
+estado inicial fora da conta de elos: exit 1; falha(m): Integrity::test_what_each_counter_compares
+duplicata por seq: exit 1; falha(m): Integrity::test_what_each_counter_compares
+<= na ordem: exit 1; falha(m): Integrity::test_what_each_counter_compares
+versão do SQLite fixa: exit 1; falha(m): Content::test_verified_with_follows_the_running_environment
+versão do Python fixa: exit 1; falha(m): Content::test_verified_with_follows_the_running_environment

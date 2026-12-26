@@ -1,0 +1,10 @@
+sha=3ec83fcbdc015c93bbcc4ba0862b8e4f0376df62
+exit=0 sync: uv sync --locked
+exit=0 sigint: python3 -c import signal; print(signal.getsignal(signal.SIGINT))
+exit=0 release: uv run --locked python scripts/verify.py --profile release --output <saida>/release
+exit=0 g01: uv run --locked python scripts/verify_g01.py --output <saida>/control
+exit=0 schemas: uv run --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
+exit=0 scan: uv run --locked python scripts/scan_g01.py --output <saida>/scan
+exit=0 ops: uv run --locked python -m pytest -q -p no:cacheprovider ops
+exit=0 guard: python3 ops/pr-size/pr_size.py origin/main
+tree: 0

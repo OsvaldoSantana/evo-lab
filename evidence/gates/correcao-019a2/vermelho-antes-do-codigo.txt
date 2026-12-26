@@ -1,0 +1,56 @@
+RED: uv run --locked python -m pytest -q -p no:cacheprovider tests/test_report.py, no commit cc0d8b9 (testes + stub), exit 1.
+FAILED tests/test_report.py::Content::test_cancelled_without_events_has_no_denominator
+FAILED tests/test_report.py::Verification::test_command_refuses_without_a_traceback
+SUBFAILED(edit='format') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='run_id') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='export hash') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='export plan') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='extra key') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='missing events') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='missing verified_with') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='events not a list') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event removed') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event run_id') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event round') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event actor_id') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event type') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event rule_id') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event status') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event state_hash') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event previous_hash') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event turn_id') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event event_id') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event payload') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event key added') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='event_id as float') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='turn_id as bool') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='metric removed') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='metric_name') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='unit') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='definition_version') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='numerator') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='numerator as float') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='denominator as bool') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='counter') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='counter as false') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='N/A over a number') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='verified_with not an object') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='verified_with extra') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='python empty') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='python with a path') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='python in other digits') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='sqlite as number') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='dependencies not a list') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(edit='dependency not text') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(document=None) tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(document=[]) tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(document='x') tests/test_report.py::Verification::test_one_field_at_a_time
+SUBFAILED(document=1) tests/test_report.py::Verification::test_one_field_at_a_time
+FAILED tests/test_report.py::Verification::test_positive_and_external_hash - ...
+SUBFAILED(counter='integrity_out_of_order') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused
+SUBFAILED(counter='integrity_duplicates') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused
+SUBFAILED(counter='integrity_hash_mismatches') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused
+SUBFAILED(counter='integrity_invariant_failures') tests/test_report.py::Integrity::test_each_integrity_counter_counts_and_its_document_is_refused
+FAILED tests/test_report.py::Commands::test_action_at_the_nesting_limit - Ass...
+FAILED tests/test_report.py::Commands::test_new_process_in_another_folder_without_a_database
+54 failed, 10 passed, 2 subtests passed in 3.46s
