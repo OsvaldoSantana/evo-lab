@@ -16,7 +16,7 @@ Entre 494 e 496, `demo --database` gravava uma execução que os comandos de ope
 
 ## Decisão
 1. Uma ação proposta tem no máximo 1.000 contêineres aninhados, contando ela mesma. A regra é do contrato e é conferida antes de gravar.
-2. Para o limite não depender da pilha, nada que percorre o conteúdo de uma ação recorre em Python: validação, cópia da proposta e texto indentado são iterativos (`src/evo/jsontree.py`). O JSON compacto e a leitura continuam com o módulo `json`, cujo limite em C é próprio e maior (1.500 contêineres em 3.12.0 e 3.12.1).
+2. Para o limite não depender da pilha, nada que percorre o conteúdo de uma ação recorre em Python: validação, cópia da proposta e texto indentado são iterativos (`src/evo/jsontree.py`). O JSON compacto e a leitura continuam com o módulo `json`, cujo limite em C é próprio e maior que 1.004 em todo Python 3.12 (1.500 em 3.12.0 e 3.12.1, 3.000 no Windows, 10.000 no Linux nas versões atuais; aqui só foi exercitado o 3.12.3 no Linux).
 3. O mesmo limite vale em cada documento que carrega uma ação, somada a sua margem: evento +1, planos +2, documento v1 +3, registro selado e export vinculado +4.
 
 Por que 1.000: é maior que tudo o que alguma versão aceitou (990 listas, 991 contêineres), porque cada nível gastava ao menos um dos 1.000 frames do Python; e cabe no limite em C de todo Python 3.12.
