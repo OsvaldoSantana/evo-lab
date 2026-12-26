@@ -44,5 +44,19 @@ Fonte: PyPI JSON da versão indicada, ou METADATA instalada para as que coincide
 
 ## 3. Observações
 - MPL-2.0 (hypothesis, pathspec, certifi) é copyleft por arquivo. Hoje todas são ferramentas de desenvolvimento, não distribuídas com o produto; reavaliar antes de empacotar (G06).
-- Ferramentas fora do escopo pedido (CPython, uv, Git, SQLite, GitHub CLI) não tiveram a licença levantada: **N/D**.
+- CPython, SQLite, uv, Git e GitHub CLI: ver a seção 4.
 - Dependência nova exige justificativa e atualização deste registro.
+
+## 4. Runtimes e ferramentas de base
+Consulta em 26/12/2026, nas versões de `inventario.md`. **Não é revisão jurídica**: registra o que o próprio projeto declara. Componentes de terceiros embutidos nos binários e empacotamentos de distribuição (Ubuntu, imagem do runner) não foram levantados.
+
+| Item | Versões inventariadas | Licença declarada | Fonte oficial |
+| --- | --- | --- | --- |
+| CPython | 3.12.3 (projeto), 3.13.18 (sistema), 3.12.13 (runner Windows) | Python Software Foundation License Version 2; o mesmo arquivo reúne as licenças históricas (BeOpen, CNRI, CWI) e a Zero-Clause BSD para código da documentação | `LICENSE` nas tags [v3.12.3](https://raw.githubusercontent.com/python/cpython/v3.12.3/LICENSE), [v3.12.13](https://raw.githubusercontent.com/python/cpython/v3.12.13/LICENSE) e [v3.13.18](https://raw.githubusercontent.com/python/cpython/v3.13.18/LICENSE); [página de licença](https://docs.python.org/3.12/license.html) |
+| SQLite | 3.45.1 (Linux), 3.53.1 (runner Windows) | domínio público | [sqlite.org/copyright.html](https://sqlite.org/copyright.html); versões: [3.45.1](https://sqlite.org/releaselog/3_45_1.html), [3.53.1](https://sqlite.org/releaselog/3_53_1.html) |
+| uv | 0.11.32 | Apache-2.0 ou MIT, à escolha de quem usa | [LICENSE-APACHE](https://raw.githubusercontent.com/astral-sh/uv/0.11.32/LICENSE-APACHE) e [LICENSE-MIT](https://raw.githubusercontent.com/astral-sh/uv/0.11.32/LICENSE-MIT) na tag 0.11.32; [política de licença](https://docs.astral.sh/uv/reference/policies/license/) |
+| Git | 2.43.0 (Linux) | GPL versão 2 | [COPYING na tag v2.43.0](https://raw.githubusercontent.com/git/git/v2.43.0/COPYING); [git-scm.com/about](https://git-scm.com/about) |
+| Git for Windows | 2.56.1.windows.2 (runner Windows) | GPL versão 2 (arquivo do Git; os demais programas do pacote não foram levantados) | [COPYING na tag v2.56.1.windows.2](https://raw.githubusercontent.com/git-for-windows/git/v2.56.1.windows.2/COPYING) |
+| GitHub CLI | 2.89.0 | MIT | [LICENSE na tag v2.89.0](https://raw.githubusercontent.com/cli/cli/v2.89.0/LICENSE) |
+
+Nenhum desses itens é distribuído com o produto. Reavaliar antes de empacotar (G06).

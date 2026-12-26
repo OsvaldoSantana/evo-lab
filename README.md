@@ -1,6 +1,9 @@
 # EVO — Observatório de Sociedades Artificiais
 R01-pre: fundação P0 executável. Mundo determinístico de logística, quatro agentes roteirizados, ações tipadas, testes independentes, replay de JSON e ledger SQLite. **Sem LLM**, sem publicação, rede ou ferramentas externas para agentes.
 
+## Estado
+Em 26/12/2026: o PR #28 (documentos e contratos de D00/D01) está integrado em `ba3c6bf`, com revisão independente feita. **D00, D01 e G01 em HOLD** (issues #3, #4 e #10); integrar não homologa. Detalhes em `STATUS.md`.
+
 ## Executar
 Python 3.12 e uv. No diretório do projeto:
 
