@@ -1,5 +1,5 @@
 # EVO — contrato complementar de controle do operador (G01) — `evo-control/1`
-Estado: **PROPOSTO, revisão 4**. A revisão 4 acrescenta o checkpoint por rodada (§9, `docs/adr/ADR-005-checkpoint-por-rodada.md`): **ainda sem código e sem revisão independente (H1)**; onde §1, §3, §5, §6 e §8 citam §9, a regra só vale com a implementação. A revisão 2 incorporou as emendas do H1 (`evidence/gates/G01/h1-review.md`); a revisão 3 acrescenta o export vinculado (`docs/adr/ADR-002-export-vinculado.md`, achado IR-03) e ainda não teve revisão independente. Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
+Estado: **PROPOSTO, revisão 5**. A revisão 4 acrescentou o checkpoint por rodada (§9, `docs/adr/ADR-005-checkpoint-por-rodada.md`); a revisão 5 incorpora as emendas do H1 de 26/12/2026: criação da tabela sob lock, helper único do RNG, `demo --database` pelo controle e erros de estrutura. A revisão 2 incorporou as emendas do H1 (`evidence/gates/G01/h1-review.md`); a revisão 3 acrescenta o export vinculado (`docs/adr/ADR-002-export-vinculado.md`, achado IR-03) e ainda não teve revisão independente. Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
 
 ## 1. Camadas e fonte de verdade
 - **Autoridade do progresso: o prefixo de eventos confirmado no ledger.** Posição = número de eventos; próxima oportunidade = `schedule[posição]`, recalculado de `seed`, atores e `max_rounds`.
@@ -43,7 +43,7 @@ Cada oportunidade é uma única transação de escrita (`BEGIN IMMEDIATE`), nest
 ## 5. Validação (falha fechada)
 Toda operação sobre execução existente valida, na sua própria transação: `run_id` string não vazia existente; registro de controle existente (execução v1 sem controle é recusada, sem adoção automática); `contract` conhecido; checkpoints conforme §9.4; tipos estritos (`bool` não é `int`); manifesto canônico, com chaves exatas e valores válidos; `control_hash` igual; prefixo íntegro pelo ledger P0; cada evento igual ao que `schedule` e plano determinam (rodada, ator e proposta), **comparando JSON canônico**, já que em Python `1 == True`; `position` igual ao tamanho do prefixo; `status` coerente com o estado (`complete` se e somente se concluído; `limit` se e somente se schedule esgotado sem conclusão). Erro: `ValueError`, sem escrita. Execução corrompida não pode ser pausada, retomada, cancelada nem exportada; o runner também não consegue avançá-la.
 
-Só `start` pode criar arquivo, tabelas e trigger, mesmo que depois seja recusado (nesse caso sem criar execução). As demais operações exigem arquivo e tabela `controls` existentes e não executam DDL efetiva: não criam arquivo nem alteram um banco v1.
+Só `start` pode criar arquivo, tabela `controls` e trigger, mesmo que depois seja recusado (nesse caso sem criar execução). A tabela `checkpoints` nasce dentro da transação do `start` e só existe se ele for confirmado (§9.3). As demais operações exigem arquivo e tabela `controls` existentes e não executam DDL efetiva: não criam arquivo nem alteram um banco v1.
 
 Hashes detectam inconsistência e edição acidental; **não autenticam**: quem recalcular os hashes, ou restaurar uma versão anterior coerente do banco, não é detectado. Se a linha de `controls` for apagada, o controlador recusa a execução, mas ela volta a ser uma execução v1 comum e o trigger deixa de protegê-la.
 
@@ -103,23 +103,32 @@ MD-001 §05.2 passo 9 e §06. **Derivado, nunca fonte de verdade:** nenhuma oper
 | `canonical_state` | JSON canônico (texto) do estado após o evento; seu SHA-256 é o `state_hash` |
 | `environmental_rng_state` | JSON canônico (texto) de `[versão, [inteiros], gauss_next]`: `random.Random(seed).getstate()` depois de `k` chamadas de `shuffle`, cada uma sobre uma cópia da lista ordenada de atores, com `k = event_id / população` |
 
+Chave estrangeira `(run_id, event_id)` → `events(run_id, seq)`. A definição gravada em `sqlite_master` tem de ser exatamente a do código; qualquer outra (coluna a mais ou a menos, tipo, visão no lugar da tabela) é corrupção.
+
+As duas tuplas de `getstate()` (a externa e a do estado interno) viram listas antes da serialização. O texto esperado é sempre recalculado da seed; o texto gravado só é comparado, nunca restaurado como estado do schedule.
+
 ### 9.2 Quando é gravado
 A rodada `k` fecha no evento `seq = k × população`. A oportunidade que confirma esse evento insere a linha **na mesma transação**, depois do snapshot. `start`, `pause`, `resume` e `cancel` não gravam checkpoint. Rodada aberta (conclusão ou cancelamento no meio dela, pausa) não tem linha; `limit` sempre fecha a última rodada.
 
-### 9.3 Registro e bancos anteriores
-- `start` passa a gravar `controls.contract = "evo-control/1+checkpoint"`. O `control_hash` (§1) é calculado com o valor gravado na coluna. `status`, export e `manifest_hash` continuam informando e usando `"evo-control/1"`.
-- Registro `"evo-control/1"` (anterior) continua operável, sem checkpoint: não se preenche, não se converte, não se exige. Qualquer linha em `checkpoints` para ele é recusada.
-- Qualquer outro valor é recusado como contrato desconhecido.
-- Só `start` cria a tabela (`IF NOT EXISTS`), também em banco anterior que receba execução nova.
-- `demo`, `Ledger.append` e demais execuções P0 sem controle não têm checkpoint: o ledger P0 não guarda a seed.
+### 9.3 Registro, criação da tabela e bancos anteriores
+- `start` grava `controls.contract = "evo-control/1+checkpoint"`. O `control_hash` (§1) é calculado com o valor gravado na coluna. `status`, export e `manifest_hash` continuam informando e usando `"evo-control/1"`.
+- Só `start` cria a tabela, **dentro da sua transação `BEGIN IMMEDIATE`**, antes de gravar a execução, nesta ordem: (a) a tabela existe: confere a definição (§9.1); (b) não existe e algum registro de `controls` tem `contract` diferente de `"evo-control/1"`: recusa com `Checkpoint table is missing`; (c) não existe e não há registro assim: cria. Se o `start` falhar por qualquer motivo, a criação é desfeita junto. Não se usa `executescript` nessa etapa, porque ele confirma a transação aberta.
+- Consequência aceita: um banco que perdeu a tabela não recebe execuções novas, mesmo com outro `run_id`. Nada é recriado nem reparado; o operador usa outro arquivo e preserva o danificado.
+- Registro `"evo-control/1"` (anterior) continua operável, sem checkpoint: não se preenche, não se converte, não se exige. Qualquer linha em `checkpoints` para ele é recusada. Outro valor é contrato desconhecido.
+- **`demo --database`** grava pelo mesmo caminho: `start` com a seed, os planos e o limite do comando, uma oportunidade por evento e, se `--stop-after` interromper a execução, `cancel`. A saída do comando e o arquivo de `--output` não mudam. A execução passa a ter registro de controle: aceita `control status` e `control export`, e recusa `Ledger.append` direto.
+- `demo` sem `--database`, `run_scripted` e `replay` não gravam ledger, eventos nem checkpoint. O checkpoint é registro do ledger (MD-001 §05.1, M07; §06), e a rodada é recalculável do documento. `Ledger.create` e `Ledger.append` permanecem como biblioteca (`RUNNER.md`, D06), sem seed e sem checkpoint; nenhum comando grava por eles. Bancos P0 já existentes continuam legíveis.
 
 ### 9.4 Validação (complementa §5)
 Depois das demais verificações da §5, na mesma transação. Para registro com checkpoint:
-1. a tabela existe, senão `Checkpoint table is missing`;
+1. a tabela existe, senão `Checkpoint table is missing`; com a definição da §9.1, senão `Checkpoint table has an unexpected definition`;
 2. os `event_id` da execução são inteiros e exatamente os múltiplos da população menores ou iguais a `position`, senão `Checkpoints differ from the closed rounds`;
 3. em cada linha, `state_hash`, `canonical_state` e `environmental_rng_state` são texto; `state_hash` é igual ao `state_hash` do evento `event_id` (já conferido pelo replay do prefixo); o SHA-256 dos bytes UTF-8 de `canonical_state` é esse mesmo valor; `environmental_rng_state` é byte a byte o texto recalculado da seed do manifesto. Senão `Checkpoint of event N differs from replay`.
 
-Para registro anterior: nenhuma linha da execução, senão `Checkpoints differ from the closed rounds`. Falha é `ValueError`, sem escrita; como na §5, a execução não pode ser pausada, retomada, cancelada, avançada nem exportada. `ledger-check`, `replay` e `check-export` não leem `checkpoints`.
+Para registro anterior: nenhuma linha da execução, senão `Checkpoints differ from the closed rounds`; se a tabela existir, a definição também é conferida. Falha é `ValueError`, sem escrita, inclusive para BLOB, tipo trocado e texto que não é UTF-8; prazo de lock e erro de disco continuam `TimeoutError` e `sqlite3.Error`, sem serem convertidos em corrupção. Como na §5, a execução não pode ser pausada, retomada, cancelada, avançada nem exportada. `ledger-check`, `replay` e `check-export` não leem `checkpoints`.
+
+Toda operação confere todas as linhas. O `Controller` pode guardar **só o texto esperado** do RNG, para uma única combinação de seed e atores ordenados por vez; outra combinação descarta a anterior. Nunca guarda dado lido do banco nem o resultado de uma conferência.
+
+Não se promete detectar um valor que o SQLite converteu antes de gravar (`4.0` em coluna inteira vira `4`), nem linhas de `run_id` sem registro de controle. Se um `start` posterior usar esse `run_id`, as linhas órfãs o fazem ser recusado.
 
 O alcance é o da §5: hashes não autenticam. Quem recalcular o `control_hash` pode rebaixar o registro e apagar as linhas sem ser notado (IR-04).
 
@@ -134,7 +143,8 @@ Documento v1, envelope `evo-control-export/1`, saída de `status` e eventos não
 | cancelada com 6 eventos | 4 |
 | pausada com 5 eventos | 4 |
 | a mesma, retomada até o fim | 4, 8, 12, 16, idênticas byte a byte às da corrida contínua |
+| `demo --database --stop-after 6`: `cancelled` | 4 |
 
 Seed 42, rodada 1: os atores agem na ordem A03, A02, A04, A01; o checkpoint de `event_id` 4 traz o estado do RNG após esse único embaralhamento, `[3,[…625 inteiros…],null]`, cujo último inteiro (a posição do gerador) é 5. Restaurado com `setstate`, ele deve produzir a ordem da rodada 2.
 
-Recusados (execução com checkpoint em `position` 9, linhas 4 e 8): linha 8 apagada; linha extra `event_id` 6 ou 12; um caractere trocado em `canonical_state`; `state_hash` de outro evento; estado de RNG da seed 43; o mesmo estado de RNG com espaços (não canônico); tabela apagada. Recusado também: linha de checkpoint em registro `"evo-control/1"`.
+Recusados (execução com checkpoint em `position` 9, linhas 4 e 8): linha 8 apagada; linha extra `event_id` 6 ou 12; um caractere trocado em `canonical_state`; `state_hash` de outro evento; estado de RNG da seed 43; o mesmo estado de RNG com espaços (não canônico); tabela apagada. Recusado também: linha de checkpoint em registro `"evo-control/1"`; `start` de outro `run_id` depois de `DROP TABLE checkpoints`, com a execução anterior em `position` 0, 3, 4 e 9; coluna acrescentada à tabela.
