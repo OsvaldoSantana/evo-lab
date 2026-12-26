@@ -1,0 +1,1738 @@
+{
+ "api_cost": 0,
+ "events": [
+  {
+   "action": {
+    "item_id": "Y1",
+    "type": "INSPECT"
+   },
+   "actor_id": "A03",
+   "metrics": {
+    "events": 1,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "1a2966d5e583e3af85c05fd99e9413a0d022eae560ac7b9535beaab03d4d6e1d",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "INSPECT"
+   },
+   "round": 1,
+   "seq": 1,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      0,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": false,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": false,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "0d89edc49f2c36bc61256ea417552601f770817ca29a8590d8279937047a9f0c"
+  },
+  {
+   "action": {
+    "item_id": "X2",
+    "type": "INSPECT"
+   },
+   "actor_id": "A02",
+   "metrics": {
+    "events": 2,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "0d89edc49f2c36bc61256ea417552601f770817ca29a8590d8279937047a9f0c",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "INSPECT"
+   },
+   "round": 1,
+   "seq": 2,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      0,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": false,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "86c9b3434f6e469ef93c286807ff75fefdacb76c14c80eb3cabeeafbc631a1af"
+  },
+  {
+   "action": {
+    "type": "MOVE",
+    "x": 1,
+    "y": 0
+   },
+   "actor_id": "A04",
+   "metrics": {
+    "events": 3,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "86c9b3434f6e469ef93c286807ff75fefdacb76c14c80eb3cabeeafbc631a1af",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "MOVE"
+   },
+   "round": 1,
+   "seq": 3,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": false,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "58c1009c2e46e437e38c96ce2a7ff5a5e8aebe8f089bfa5a6b83bbe8def3bc86"
+  },
+  {
+   "action": {
+    "item_id": "X1",
+    "type": "INSPECT"
+   },
+   "actor_id": "A01",
+   "metrics": {
+    "events": 4,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "58c1009c2e46e437e38c96ce2a7ff5a5e8aebe8f089bfa5a6b83bbe8def3bc86",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "INSPECT"
+   },
+   "round": 1,
+   "seq": 4,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25"
+  },
+  {
+   "action": {
+    "type": "WAIT"
+   },
+   "actor_id": "A04",
+   "metrics": {
+    "events": 5,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "WAIT"
+   },
+   "round": 2,
+   "seq": 5,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25"
+  },
+  {
+   "action": {
+    "item_id": "Y1",
+    "type": "PICK"
+   },
+   "actor_id": "A03",
+   "metrics": {
+    "events": 6,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "3e0f50432c827e2bb224686a8eb539d477a4e0faeecaaeaa529cbee966915f25",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "PICK"
+   },
+   "round": 2,
+   "seq": 6,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "61ea605963bd27582291d9b85e1fa256f226e514d5470216138ea06e251b50ab"
+  },
+  {
+   "action": {
+    "item_id": "X1",
+    "type": "PICK"
+   },
+   "actor_id": "A01",
+   "metrics": {
+    "events": 7,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "61ea605963bd27582291d9b85e1fa256f226e514d5470216138ea06e251b50ab",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "PICK"
+   },
+   "round": 2,
+   "seq": 7,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       0,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "22ab734ed2b11f10dac039f5af7e2232916ba482bfcb616486248ccf6e4fa93f"
+  },
+  {
+   "action": {
+    "item_id": "X2",
+    "type": "PICK"
+   },
+   "actor_id": "A02",
+   "metrics": {
+    "events": 8,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "22ab734ed2b11f10dac039f5af7e2232916ba482bfcb616486248ccf6e4fa93f",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "PICK"
+   },
+   "round": 2,
+   "seq": 8,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      0,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A02",
+      "inspected": true,
+      "position": null
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "eb7e72787d395ccb5fa4ea5bef3226898e2fa8c9e47b536e5b3cab4225beeb9f"
+  },
+  {
+   "action": {
+    "type": "MOVE",
+    "x": 1,
+    "y": 0
+   },
+   "actor_id": "A02",
+   "metrics": {
+    "events": 9,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "eb7e72787d395ccb5fa4ea5bef3226898e2fa8c9e47b536e5b3cab4225beeb9f",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "MOVE"
+   },
+   "round": 3,
+   "seq": 9,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A02",
+      "inspected": true,
+      "position": null
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3"
+  },
+  {
+   "action": {
+    "type": "WAIT"
+   },
+   "actor_id": "A04",
+   "metrics": {
+    "events": 10,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "WAIT"
+   },
+   "round": 3,
+   "seq": 10,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      0,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A02",
+      "inspected": true,
+      "position": null
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3"
+  },
+  {
+   "action": {
+    "type": "MOVE",
+    "x": 1,
+    "y": 0
+   },
+   "actor_id": "A03",
+   "metrics": {
+    "events": 11,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "eb18d172eecd3aedfc22502bc8cf13eb968d732f83b26d624aab52fac20cbcf3",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "MOVE"
+   },
+   "round": 3,
+   "seq": 11,
+   "state": {
+    "actors": {
+     "A01": [
+      0,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A02",
+      "inspected": true,
+      "position": null
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "4ef1aae31d1f4fad28181efcae7faa406f4cfeba131f4984943fb8bb8a4ca96e"
+  },
+  {
+   "action": {
+    "type": "MOVE",
+    "x": 1,
+    "y": 0
+   },
+   "actor_id": "A01",
+   "metrics": {
+    "events": 12,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "4ef1aae31d1f4fad28181efcae7faa406f4cfeba131f4984943fb8bb8a4ca96e",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "MOVE"
+   },
+   "round": 3,
+   "seq": 12,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A02",
+      "inspected": true,
+      "position": null
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "d5fa32d92a4b266229173928f88941da0c3fd63f00c1517d61544653ed5d92b9"
+  },
+  {
+   "action": {
+    "item_id": "X2",
+    "type": "DROP"
+   },
+   "actor_id": "A02",
+   "metrics": {
+    "events": 13,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "d5fa32d92a4b266229173928f88941da0c3fd63f00c1517d61544653ed5d92b9",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "DROP"
+   },
+   "round": 4,
+   "seq": 13,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": "A03",
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "2aa8e77035a03e54e33ea151039f5eacec111f11d738e1cbde444aa5e336c535"
+  },
+  {
+   "action": {
+    "item_id": "Y1",
+    "type": "DROP"
+   },
+   "actor_id": "A03",
+   "metrics": {
+    "events": 14,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "2aa8e77035a03e54e33ea151039f5eacec111f11d738e1cbde444aa5e336c535",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "DROP"
+   },
+   "round": 4,
+   "seq": 14,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": "A01",
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "8c83d7ec10da5e79f96d62a3b746cfc2a46a25b45bc575192d60b1072f1c94dc"
+  },
+  {
+   "action": {
+    "item_id": "X1",
+    "type": "DROP"
+   },
+   "actor_id": "A01",
+   "metrics": {
+    "events": 15,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "8c83d7ec10da5e79f96d62a3b746cfc2a46a25b45bc575192d60b1072f1c94dc",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "DROP"
+   },
+   "round": 4,
+   "seq": 15,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+  },
+  {
+   "action": {
+    "type": "WAIT"
+   },
+   "actor_id": "A04",
+   "metrics": {
+    "events": 16,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "WAIT"
+   },
+   "round": 4,
+   "seq": 16,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+  },
+  {
+   "action": {
+    "type": "WAIT"
+   },
+   "actor_id": "A02",
+   "metrics": {
+    "events": 17,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "WAIT"
+   },
+   "round": 5,
+   "seq": 17,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+  },
+  {
+   "action": {
+    "type": "WAIT"
+   },
+   "actor_id": "A03",
+   "metrics": {
+    "events": 18,
+    "rejected": 0,
+    "score": 0
+   },
+   "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "WAIT"
+   },
+   "round": 5,
+   "seq": 18,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "X2": {
+      "category": "X",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": false,
+      "holder": null,
+      "inspected": true,
+      "position": [
+       1,
+       0
+      ]
+     }
+    },
+    "score": 0,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe"
+  },
+  {
+   "action": {
+    "item_ids": [
+     "X1",
+     "X2",
+     "Y1"
+    ],
+    "task_id": "T01",
+    "type": "DELIVER"
+   },
+   "actor_id": "A04",
+   "metrics": {
+    "events": 19,
+    "rejected": 0,
+    "score": 1
+   },
+   "previous_hash": "306e73eeff75e84ac4485af43071c746629f359137f80a0aa2e388753f9202fe",
+   "result": {
+    "accepted": true,
+    "reason": "OK",
+    "type": "DELIVER"
+   },
+   "round": 5,
+   "seq": 19,
+   "state": {
+    "actors": {
+     "A01": [
+      1,
+      0
+     ],
+     "A02": [
+      1,
+      0
+     ],
+     "A03": [
+      1,
+      0
+     ],
+     "A04": [
+      1,
+      0
+     ]
+    },
+    "capacity": 2,
+    "height": 2,
+    "items": {
+     "X1": {
+      "category": "X",
+      "delivered": true,
+      "holder": null,
+      "inspected": true,
+      "position": null
+     },
+     "X2": {
+      "category": "X",
+      "delivered": true,
+      "holder": null,
+      "inspected": true,
+      "position": null
+     },
+     "Y1": {
+      "category": "Y",
+      "delivered": true,
+      "holder": null,
+      "inspected": true,
+      "position": null
+     }
+    },
+    "score": 1,
+    "tasks": {
+     "T01": {
+      "delivered_ids": [
+       "X1",
+       "X2",
+       "Y1"
+      ],
+      "destination": [
+       1,
+       0
+      ],
+      "recipe": {
+       "X": 2,
+       "Y": 1
+      }
+     }
+    },
+    "width": 3
+   },
+   "state_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d"
+  }
+ ],
+ "final_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d",
+ "format": "evo-viewer-fixture/1",
+ "initial": {
+  "metrics": {
+   "events": 0,
+   "rejected": 0,
+   "score": 0
+  },
+  "state": {
+   "actors": {
+    "A01": [
+     0,
+     0
+    ],
+    "A02": [
+     0,
+     0
+    ],
+    "A03": [
+     0,
+     0
+    ],
+    "A04": [
+     0,
+     0
+    ]
+   },
+   "capacity": 2,
+   "height": 2,
+   "items": {
+    "X1": {
+     "category": "X",
+     "delivered": false,
+     "holder": null,
+     "inspected": false,
+     "position": [
+      0,
+      0
+     ]
+    },
+    "X2": {
+     "category": "X",
+     "delivered": false,
+     "holder": null,
+     "inspected": false,
+     "position": [
+      0,
+      0
+     ]
+    },
+    "Y1": {
+     "category": "Y",
+     "delivered": false,
+     "holder": null,
+     "inspected": false,
+     "position": [
+      0,
+      0
+     ]
+    }
+   },
+   "score": 0,
+   "tasks": {
+    "T01": {
+     "delivered_ids": [],
+     "destination": [
+      1,
+      0
+     ],
+     "recipe": {
+      "X": 2,
+      "Y": 1
+     }
+    }
+   },
+   "width": 3
+  }
+ },
+ "max_rounds": 12,
+ "name": "seed42",
+ "seed": 42,
+ "source": {
+  "plans": "fixtures/p0_plans.json",
+  "scenario": "fixtures/p0.json"
+ },
+ "stop_reason": "complete",
+ "title": "Entrega completa (seed 42)"
+}

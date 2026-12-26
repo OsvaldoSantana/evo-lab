@@ -1,0 +1,12 @@
+uv_sync exit=0
+release exit=0
+fixtures_check exit=0
+npm_ci exit=0
+build exit=0
+preview_check exit=0
+eslint exit=0
+tsc exit=0
+vitest exit=0
+playwright exit=0
+npm_audit exit=0
+detect_secrets exit=0
