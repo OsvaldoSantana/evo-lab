@@ -2,7 +2,7 @@
 26/12/2026 (UTC). Branch `claude/g01-correcoes`, PR #29 em rascunho. Execução do autor; nada aqui é aprovação. Esta missão não homologa o G01.
 
 # Etapa 3 (EVO-PROMPT-009-A, liberada após H1)
-Checkpoint por rodada implementado conforme o contrato emendado (`CONTROL_G01.md` revisão 5, ADR-005). Os quatro gates passam em clone limpo de `74830bf`. Faltam revisão independente e Windows. Relatórios dos gates em `etapa3/gates/`.
+Checkpoint por rodada implementado conforme o contrato emendado (`CONTROL_G01.md` revisão 5, ADR-005). Os quatro gates passam em clone limpo de `74830bf`; **no HEAD publicado a varredura sai com exit 1** por um erro meu (ver abaixo). Faltam revisão independente e Windows. Relatórios dos gates em `etapa3/gates/`.
 
 ## Base e commits
 | SHA | Conteúdo |
@@ -27,6 +27,12 @@ Os commits deste handoff vêm depois de `74830bf` e só acrescentam documentos e
 | `uv run --locked python scripts/scan_g01.py --output <dir>` | 0 | segredos e dependências PASS |
 
 A varredura executada na cópia de trabalho, e não em clone limpo, falha: ela percorre todas as referências, e o histórico de `origin/claude/lucid-hopper-f881pm`, alheio a esta branch, tem achados sem regra. Nada foi alterado lá nem na regra.
+
+## Pendência: varredura no HEAD
+- Em 787ba64 a varredura acusa 2 achados, ambos o `lock_sha256` (SHA-256 do `uv.lock`, não é segredo) de um relatório de gate meu. Eu o salvei como `release-verification.json`; a regra só explica o campo em arquivo chamado `verification.json`.
+- O arquivo foi movido para `etapa3/gates/release/verification.json`, o que resolve o achado da árvore.
+- **Resta 1 achado no histórico**: o commit 787ba64 guarda o nome antigo, e a regra exige que todos os caminhos de um conteúdo sejam explicados. Só reescrever o histórico da branch (não autorizado) o elimina. A regra não foi alterada.
+- Se o PR for integrado com commit de merge, o achado entra no histórico da `main` e a varredura dela passa a falhar. Decisão do gestor antes do merge: autorizar a reescrita dos commits posteriores a 74830bf, ou integrar por squash e apagar a branch.
 
 ## T1 a T12
 Os testes estão em `tests/test_checkpoint.py` (C) e `tests/test_checkpoint_processes.py` (P).
