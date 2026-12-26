@@ -132,7 +132,7 @@ class Check(unittest.TestCase):
             {"a": {1.0}},
         ):
             with self.subTest(value=repr(value)):
-                with self.assertRaises(ValueError) as caught:
+                with self.assertRaisesRegex(ValueError, "^Value is not JSON data$") as caught:
                     jsontree.check_json(value, 10)
                 self.assertNotIsInstance(caught.exception, jsontree.TooDeep)
 
