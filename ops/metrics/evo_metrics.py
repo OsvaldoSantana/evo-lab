@@ -1,9 +1,10 @@
 """Coletor operacional mínimo do EVO-OPS-EVAL (#25). Só biblioteca padrão, sem rede.
 
 Uso:
-  python evo_metrics.py check  eventos.jsonl [--uso uso.jsonl] [--base eventos_antigos.jsonl]
-  python evo_metrics.py report eventos.jsonl [--uso uso.jsonl] --out LINHA_DE_BASE.md
-Operação da equipe apenas; não toca no ledger nem na simulação.
+  python evo_metrics.py check  eventos.jsonl [--base eventos_publicados.jsonl]
+  python evo_metrics.py report eventos.jsonl [--out LINHA_DE_BASE.md]
+Só metadados da operação da equipe. Consumo e custo não passam por este arquivo.
+`check` não autentica fontes nem substitui a revisão humana antes de publicar.
 """
 
 from __future__ import annotations
@@ -31,9 +32,14 @@ TYPES = {
     "escaped_defect",
 }
 ROLES = {"gestor", "executor", "revisor", "qa_externo", "juiz", "ci", "titular"}
+REVIEWERS = {"revisor", "qa_externo", "juiz"}  # veredito do gestor não é revisão independente
 RESULTS = {"PASS", "READY", "HOLD", "FAIL"}
 PRECISION = {"api", "commit", "arquivo_mtime", "registro_gestor"}
-SEVERITY = ("critico", "alto", "medio", "baixo", "nao_classificado")
+SEVERITY = {"critico", "alto", "medio", "baixo", "nao_classificado"}
+CONTEXTS = {"autor", "pre_merge", "pos_merge", "independente"}
+GATES = {"release", "g01", "schemas", "scan", "windows"}
+FAMILIES = {"claude", "gpt"}
+EFFORTS = {"low", "medium", "high"}
 REQUIRED = {"id", "ts", "ts_precision", "type", "item", "role", "source"}
 OPTIONAL = {
     "sha",
@@ -51,31 +57,31 @@ OPTIONAL = {
     "inputs",
     "contexto",
 }
-CONTEXTS = {"autor", "pre_merge", "pos_merge", "independente"}
-SHA7 = re.compile(r"^[0-9a-f]{7}$")  # 7 caracteres: não dispara o detector de segredos
-ITEM = re.compile(r"^(PR-\d+|PKG-[A-Z]\d{2}|OPS-[A-Z0-9]+)$")  # OPS: operação sem PR
-FORBIDDEN = re.compile(r"@|session_|cse_|claude\.ai/|\b\d{1,3}(\.\d{1,3}){3}\b")
-TOKEN_KEYS = ("input", "output", "cache_read", "cache_write")
-USAGE_KEYS = {
-    "alias",
-    "observed_at",
-    "category",
-    "family",
-    "model",
-    "effort",
-    "item",
-    "note",
-    "cost_usd_platform",
-    "source",
-    *TOKEN_KEYS,
+TS = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+SHA7 = re.compile(r"[0-9a-f]{7}")  # 7 caracteres: não dispara o detector de segredos
+PATTERNS = {
+    "id": re.compile(r"E\d+"),
+    "item": re.compile(r"PR-\d+|PKG-[A-Z]\d{2}|OPS-[A-Z0-9]+"),
+    "model": re.compile(r"(claude|gpt)-[a-z0-9.-]{1,40}"),
+    "motivo": re.compile(r"[a-z0-9_]{1,80}"),
+    "source": re.compile(r"[\w #.,:;()/+-]{1,160}"),
+    "sha": SHA7,
+    "head": SHA7,
+    "inputs": SHA7,
 }
-CATEGORIES = {"execucao", "revisao", "gestao"}
+# Barreira preventiva no texto livre. Não reconhece nomes de pessoas nem de máquinas.
+FORBIDDEN = re.compile(
+    r"session_|cse_|claude\.ai|://|\b\d{1,3}(\.\d{1,3}){3}\b"
+    r"|(?<![\w:])[0-9a-fA-F]{0,4}(:[0-9a-fA-F]{0,4}){2,7}(?![\w:])"
+    r"|gh[opsur]_|github_pat_|\bsk-[\w-]{8}|AKIA[0-9A-Z]{8}|eyJ[\w-]{10}|xox[abp]-"
+    r"|[0-9a-fA-F]{32}|/home/|/Users/|/mnt/|/root/|/tmp/"
+)
 
 
 def when(text: str) -> datetime:
-    if not text.endswith("Z"):
-        raise ValueError("timestamp deve ser UTC com Z")
-    return datetime.fromisoformat(text[:-1]).replace(tzinfo=timezone.utc)
+    if not isinstance(text, str) or not TS.fullmatch(text):
+        raise ValueError("timestamp deve ser AAAA-MM-DDTHH:MM:SSZ")
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
 def load(path: Path) -> list[dict]:
@@ -89,95 +95,119 @@ def load(path: Path) -> list[dict]:
     return rows
 
 
-def check_schema(events: list[dict]) -> list[str]:
-    errors = []
-    for e in events:
-        ident = e.get("id", "?")
-        missing = REQUIRED - e.keys()
-        extra = e.keys() - REQUIRED - OPTIONAL
-        if missing or extra:
-            errors.append(f"{ident}: faltam {sorted(missing)}, sobram {sorted(extra)}")
+def schema_errors(e: dict) -> list[str]:
+    missing, extra = REQUIRED - e.keys(), e.keys() - REQUIRED - OPTIONAL
+    if missing or extra:
+        return [f"faltam {sorted(missing)}, sobram {sorted(extra)}"]
+    bad = []
+    for key, value in e.items():
+        if key == "findings":
+            if not isinstance(value, dict) or any(
+                k not in SEVERITY or type(v) is not int or v < 0 for k, v in value.items()
+            ):
+                bad.append("findings inválido")
+        elif key == "exit_code":
+            if type(value) is not int:
+                bad.append("exit_code deve ser inteiro")
+        elif value is None and key in ("start", "inputs"):
             continue
-        try:
-            when(e["ts"])
-        except (ValueError, AttributeError, TypeError):
-            errors.append(f"{ident}: ts inválido")
-        if e["type"] not in TYPES:
-            errors.append(f"{ident}: tipo desconhecido")
-        if e["role"] not in ROLES:
-            errors.append(f"{ident}: papel desconhecido")
-        if e["ts_precision"] not in PRECISION:
-            errors.append(f"{ident}: precisão desconhecida")
-        if not ITEM.match(str(e["item"])):
-            errors.append(f"{ident}: item inválido")
-        for key in ("sha", "head"):
-            if e.get(key) is not None and not SHA7.match(str(e[key])):
-                errors.append(f"{ident}: {key} deve ter 7 hexadecimais")
-        if e["type"] in ("verdict", "acceptance", "gate_run") and e.get("result") not in RESULTS:
-            errors.append(f"{ident}: result obrigatório")
-        needs_sha = not str(e["item"]).startswith("OPS-")
-        if e["type"] in ("delivered", "verdict", "merged") and needs_sha and not e.get("sha"):
-            errors.append(f"{ident}: sha obrigatório")
-        if e["type"] == "gate_run":
-            if not e.get("gate") or type(e.get("exit_code")) is not int:
-                errors.append(f"{ident}: gate_run exige gate e exit_code inteiro")
-            elif (e["exit_code"] == 0) != (e.get("result") == "PASS"):
-                errors.append(f"{ident}: exit_code contradiz result")
-            if e.get("contexto") not in CONTEXTS:
-                errors.append(f"{ident}: contexto inválido")
-            if e.get("inputs") is not None and not SHA7.match(str(e["inputs"])):
-                errors.append(f"{ident}: inputs deve ter 7 hexadecimais")
-            if e.get("start") is not None:
-                try:
-                    if when(e["start"]) > when(e["ts"]):
-                        errors.append(f"{ident}: início depois do fim")
-                except (ValueError, AttributeError, TypeError, KeyError):
-                    errors.append(f"{ident}: start inválido")
-        findings = e.get("findings")
-        if findings is not None and any(
-            k not in SEVERITY or type(v) is not int or v < 0 for k, v in findings.items()
-        ):
-            errors.append(f"{ident}: findings inválido")
-        if FORBIDDEN.search(json.dumps(e, ensure_ascii=False)):
-            errors.append(f"{ident}: contém e-mail, link/ID de sessão ou IP")
-    return errors
+        elif not isinstance(value, str):
+            bad.append(f"{key} deve ser texto")
+        elif key in PATTERNS and not PATTERNS[key].fullmatch(value):
+            bad.append(f"{key} fora do formato")
+    if bad:
+        return bad
+    for key, allowed in (
+        ("type", TYPES),
+        ("role", ROLES),
+        ("ts_precision", PRECISION),
+        ("result", RESULTS),
+        ("family", FAMILIES),
+        ("effort", EFFORTS),
+        ("gate", GATES),
+        ("contexto", CONTEXTS),
+    ):
+        if key in e and e[key] not in allowed:
+            bad.append(f"{key} desconhecido")
+    for key in ("ts", "start"):
+        if e.get(key) is not None:
+            try:
+                when(e[key])
+            except ValueError:
+                bad.append(f"{key} inválido")
+    for key in ("source", "motivo", "model", "corrects"):
+        if key in e and (FORBIDDEN.search(e[key]) or "@" in e[key]):
+            bad.append(f"{key} contém dado proibido")
+    if bad:
+        return bad
+    kind = e["type"]
+    if kind in ("verdict", "acceptance", "gate_run") and "result" not in e:
+        bad.append("result obrigatório")
+    if (
+        kind in ("delivered", "verdict", "merged")
+        and e["item"].startswith("PR-")
+        and "sha" not in e
+    ):
+        bad.append("sha obrigatório")
+    if kind == "merged" and "head" not in e:
+        bad.append("head obrigatório")
+    if kind == "gate_run":
+        if not {"gate", "exit_code", "contexto"} <= e.keys():
+            bad.append("gate_run exige gate, exit_code e contexto")
+        elif (e["exit_code"] == 0) != (e.get("result") == "PASS"):
+            bad.append("exit_code contradiz result")
+        if e.get("start") is not None and when(e["start"]) > when(e["ts"]):
+            bad.append("início depois do fim")
+    return bad
+
+
+def check_schema(events: list[dict]) -> list[str]:
+    return [f"{e.get('id')}: {message}" for e in events for message in schema_errors(e)]
 
 
 def check_duplicates(events: list[dict]) -> list[str]:
-    errors, ids, keys = [], set(), set()
+    """Só para eventos com schema válido."""
+    errors, ids, keys, corrected = [], set(), set(), set()
     for e in events:
-        if e.get("id") in ids:
-            errors.append(f"{e.get('id')}: id repetido")
-        ids.add(e.get("id"))
-        key = tuple(e.get(k) for k in ("type", "item", "sha", "role", "ts", "gate"))
-        if key in keys and not e.get("corrects"):
-            errors.append(f"{e.get('id')}: evento repetido {key}")
+        ident, target = e["id"], e.get("corrects")
+        if ident in ids:
+            errors.append(f"{ident}: id repetido")
+        if target is not None:
+            if target not in ids:
+                errors.append(f"{ident}: corrige evento inexistente ou posterior")
+            if target in corrected:
+                errors.append(f"{ident}: {target} já corrigido; corrija a última revisão")
+            corrected.add(target)
+        fields = ("type", "item", "sha", "head", "role", "gate", "contexto", "motivo")
+        key = (when(e["ts"]), *(e.get(k) for k in fields))
+        if key in keys and target is None:
+            errors.append(f"{ident}: evento repetido")
         keys.add(key)
-    seen = set()
-    for e in events:
-        if e.get("corrects") and e["corrects"] not in seen:
-            errors.append(f"{e.get('id')}: corrige evento inexistente ou posterior")
-        seen.add(e.get("id"))
+        ids.add(ident)
     return errors
 
 
 def effective(events: list[dict]) -> list[dict]:
-    replaced = {e["corrects"] for e in events if e.get("corrects")}
+    replaced = {e["corrects"] for e in events if "corrects" in e}
     return sorted((e for e in events if e["id"] not in replaced), key=lambda e: when(e["ts"]))
+
+
+def by_item(events: list[dict]) -> dict[str, list[dict]]:
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    for e in effective(events):
+        grouped[e["item"]].append(e)
+    return grouped
 
 
 def check_transitions(events: list[dict]) -> list[str]:
     errors = []
-    by_item: dict[str, list[dict]] = defaultdict(list)
-    for e in effective(events):
-        by_item[e["item"]].append(e)
-    for item, rows in by_item.items():
+    for item, rows in by_item(events).items():
         started = merged = accepted = False
-        delivered: set[str] = set()
-        ready: set[str] = set()
-        blocked = 0
+        delivered: set = set()
+        ready: set = set()
+        blocked: list = []
         for e in rows:
-            kind, ident = e["type"], e["id"]
+            kind, ident, sha = e["type"], e["id"], e.get("sha")
             if merged and kind in ("delivered", "verdict", "merged"):
                 errors.append(f"{ident}: {kind} depois do merge")
             if kind == "started":
@@ -185,27 +215,28 @@ def check_transitions(events: list[dict]) -> list[str]:
             elif kind == "delivered":
                 if not started:
                     errors.append(f"{ident}: entrega sem início")
-                delivered.add(e.get("sha"))
+                delivered.add(sha)
             elif kind == "verdict":
-                if e.get("sha") not in delivered:
+                if sha not in delivered:
                     errors.append(f"{ident}: veredito de SHA não entregue")
                 if e["result"] == "READY":
-                    ready.add(e.get("sha"))
+                    ready.add(sha)
                 else:
-                    ready.discard(e.get("sha"))
+                    ready.discard(sha)
             elif kind == "merged":
-                if e.get("head") not in ready:
+                if e["head"] not in ready:
                     errors.append(f"{ident}: merge sem READY do mesmo head")
                 merged = True
             elif kind == "blocked":
-                blocked += 1
+                blocked.append(e.get("motivo"))
             elif kind == "unblocked":
-                if not blocked:
-                    errors.append(f"{ident}: desbloqueio sem bloqueio")
-                blocked -= 1
+                if e.get("motivo") in blocked:
+                    blocked.remove(e.get("motivo"))
+                else:
+                    errors.append(f"{ident}: desbloqueio sem bloqueio do mesmo motivo")
             elif kind == "acceptance":
                 if not item.startswith("PKG-"):
-                    errors.append(f"{ident}: aceite é de pacote, não de PR")
+                    errors.append(f"{ident}: aceite é de pacote")
                 accepted = accepted or e["result"] == "PASS"
             elif kind == "reopened":
                 if not accepted:
@@ -216,33 +247,16 @@ def check_transitions(events: list[dict]) -> list[str]:
     return errors
 
 
-def check_usage(rows: list[dict]) -> list[str]:
-    errors, last = [], {}
-    for r in rows:
-        alias = r.get("alias", "?")
-        if r.keys() != USAGE_KEYS:
-            errors.append(f"uso {alias}: campos {sorted(r.keys() ^ USAGE_KEYS)}")
-            continue
-        if r["category"] not in CATEGORIES:
-            errors.append(f"uso {alias}: categoria inválida")
-        if any(r[k] is not None and (type(r[k]) is not int or r[k] < 0) for k in TOKEN_KEYS):
-            errors.append(f"uso {alias}: tokens inválidos")
-        if FORBIDDEN.search(json.dumps(r, ensure_ascii=False)):
-            errors.append(f"uso {alias}: contém identificador proibido")
-        previous = last.get(alias)
-        if previous:
-            if when(r["observed_at"]) <= when(previous["observed_at"]):
-                errors.append(f"uso {alias}: leitura repetida ou fora de ordem")
-            if any((r[k] or 0) < (previous[k] or 0) for k in TOKEN_KEYS):
-                errors.append(f"uso {alias}: contador acumulado diminuiu")
-        last[alias] = r
-    return errors
+def validate(events: list[dict]) -> list[str]:
+    errors = check_schema(events)
+    if not errors:
+        errors = check_duplicates(events)
+    return errors or check_transitions(events)
 
 
 def check_append_only(old: str, new: str) -> list[str]:
-    return (
-        [] if new.startswith(old) else ["o arquivo novo não preserva o antigo (só se acrescenta)"]
-    )
+    kept = new.startswith(old) and (not old or old.endswith("\n"))
+    return [] if kept else ["o arquivo novo não preserva o antigo (só se acrescenta)"]
 
 
 def minutes(a: dict, b: dict) -> float:
@@ -251,104 +265,116 @@ def minutes(a: dict, b: dict) -> float:
 
 def percentile(values: list[float], p: float) -> float | None:
     """Nearest-rank: sempre um valor observado."""
-    if not values:
-        return None
     ordered = sorted(values)
-    return ordered[max(0, math.ceil(p * len(ordered)) - 1)]
+    return ordered[max(0, math.ceil(p * len(ordered)) - 1)] if ordered else None
 
 
-def metrics(events: list[dict]) -> dict:
-    by_item: dict[str, list[dict]] = defaultdict(list)
-    rows_all = effective(events)
-    for e in rows_all:
-        by_item[e["item"]].append(e)
-    prs = {}
-    for item, rows in by_item.items():
-        if not item.startswith("PR-"):
-            continue
-        first = {
-            k: next((e for e in rows if e["type"] == k), None)
-            for k in ("released", "started", "verdict", "merged")
-        }
-        waits, pending = [], None
-        for e in rows:
-            if e["type"] == "delivered":
-                pending = e
-            elif e["type"] == "verdict" and pending is not None and e["sha"] == pending["sha"]:
-                waits.append(minutes(pending, e))
-                pending = None
-        ready = [e for e in rows if e["type"] == "verdict" and e["result"] == "READY"]
-        blocks, opened = [], None
-        for e in rows:
-            if e["type"] == "blocked":
-                opened = e
-            elif e["type"] == "unblocked" and opened:
-                blocks.append(minutes(opened, e))
-                opened = None
-        verdicts = [e for e in rows if e["type"] == "verdict"]
-        merged, started, released = first["merged"], first["started"], first["released"]
-        prs[item] = {
-            "merged": bool(merged),
-            "lead_start_merge": minutes(started, merged) if merged and started else None,
-            "lead_release_merge": (
-                minutes(released, merged)
-                if merged and released and started and when(released["ts"]) <= when(started["ts"])
-                else None
-            ),
-            "deliveries": len({e["sha"] for e in rows if e["type"] == "delivered"}),
-            "holds": len({e["sha"] for e in verdicts if e["result"] in ("HOLD", "FAIL")}),
-            "first_pass": (
-                first["verdict"]["result"] in ("PASS", "READY")
-                and not any(e["result"] in ("HOLD", "FAIL") for e in verdicts)
-                if merged and first["verdict"]
-                else None
-            ),
-            "review_waits": waits,
-            "ready_to_merge": minutes(ready[-1], merged) if merged and ready else None,
-            "blocked": blocks,
-        }
-    merged_prs = [v for v in prs.values() if v["merged"]]
-    status: dict[str, str] = {}
-    for e in rows_all:
-        if e["type"] == "acceptance":
-            status[e["item"]] = e["result"]
-        elif e["type"] == "reopened":
-            status[e["item"]] = "REOPENED"
-    ever = {e["item"] for e in rows_all if e["type"] == "acceptance" and e["result"] == "PASS"}
-    reopened = {e["item"] for e in rows_all if e["type"] == "reopened"}
-    last = when(rows_all[-1]["ts"]) if rows_all else None
-    days = (last - when(rows_all[0]["ts"])).total_seconds() / 86400 if rows_all else 0
-    exposure = [
-        (last - when(e["ts"])).total_seconds() / 3600 for e in rows_all if e["type"] == "merged"
+def blocks_of(rows: list[dict], end: datetime) -> list[tuple[str, float, bool]]:
+    """(motivo, minutos, aberto). Aberto é censurado no fim da janela."""
+    opened: list[dict] = []
+    done = []
+    for e in rows:
+        if e["type"] == "blocked":
+            opened.append(e)
+        elif e["type"] == "unblocked":
+            start = next(b for b in opened if b.get("motivo") == e.get("motivo"))
+            opened.remove(start)
+            done.append((start.get("motivo", "sem_motivo"), minutes(start, e), False))
+    for b in opened:
+        done.append(
+            (b.get("motivo", "sem_motivo"), (end - when(b["ts"])).total_seconds() / 60, True)
+        )
+    return done
+
+
+def pr_metrics(rows: list[dict]) -> dict:
+    first: dict[str, dict] = {}
+    for e in rows:
+        first.setdefault(e["type"], e)
+    merged, started, released = (first.get(k) for k in ("merged", "started", "released"))
+    verdicts = [e for e in rows if e["type"] == "verdict"]
+    reviews = [e for e in verdicts if e["role"] in REVIEWERS]
+    delivered: dict = {}
+    for e in rows:
+        if e["type"] == "delivered":
+            delivered.setdefault(e["sha"], e)
+    waits = []
+    for sha, delivery in delivered.items():
+        answer = next(
+            (v for v in reviews if v["sha"] == sha and when(v["ts"]) >= when(delivery["ts"])), None
+        )
+        if answer:
+            waits.append(minutes(delivery, answer))
+    ready = [
+        v for v in verdicts if merged and v["result"] == "READY" and v["sha"] == merged["head"]
     ]
+    clean = None
+    if merged and reviews:
+        clean = reviews[0]["result"] in ("PASS", "READY") and not any(
+            v["result"] in ("HOLD", "FAIL") for v in verdicts
+        )
+    lead = minutes(started, merged) if merged and started else None
+    from_release = None
+    if merged and released and started and when(released["ts"]) <= when(started["ts"]):
+        from_release = minutes(released, merged)
     return {
-        "prs": prs,
-        "window": (rows_all[0]["ts"], rows_all[-1]["ts"], days) if rows_all else None,
-        "merged": len(merged_prs),
-        "accepted": sorted(k for k, v in status.items() if v == "PASS"),
-        "packages_seen": sorted(status),
-        "first_pass": (
-            sum(v["first_pass"] is True for v in merged_prs),
-            sum(v["first_pass"] is not None for v in merged_prs),
-        ),
-        "reopen": (len(reopened), len(ever)),
-        "escaped": sum(e["type"] == "escaped_defect" for e in rows_all),
-        "exposure_hours": exposure,
+        "merged": bool(merged),
+        "lead_start_merge": lead,
+        "lead_release_merge": from_release,
+        "deliveries": len(delivered),
+        "holds": len({v["sha"] for v in verdicts if v["result"] in ("HOLD", "FAIL")}),
+        "first_pass": clean,
+        "review_waits": waits,
+        "ready_to_merge": minutes(ready[-1], merged) if ready else None,
     }
 
 
-def usage_totals(rows: list[dict], key: str) -> dict[str, dict]:
-    latest = {r["alias"]: r for r in rows}
-    totals: dict[str, dict] = defaultdict(
-        lambda: {"sessions": 0, "tokens": 0, "output": 0, "usd": 0.0}
-    )
-    for r in latest.values():
-        t = totals[str(r[key])]
-        t["sessions"] += 1
-        t["tokens"] += sum(r[k] or 0 for k in TOKEN_KEYS)
-        t["output"] += r["output"] or 0
-        t["usd"] += r["cost_usd_platform"] or 0.0
-    return dict(totals)
+def metrics(events: list[dict]) -> dict:
+    rows_all = effective(events)
+    if not rows_all:
+        raise ValueError("sem eventos")
+    grouped = by_item(events)
+    start, end = when(rows_all[0]["ts"]), when(rows_all[-1]["ts"])
+    prs = {k: pr_metrics(v) for k, v in grouped.items() if k.startswith("PR-")}
+    status, ready_to_accept, without_ready = {}, {}, []
+    ever, reopened = set(), set()
+    for item, rows in grouped.items():
+        released = None
+        for e in rows:
+            if e["type"] == "released":
+                released = e
+            elif e["type"] == "acceptance":
+                status[item] = e["result"]
+                if e["result"] == "PASS" and item not in ever:
+                    ever.add(item)
+                    if released:
+                        ready_to_accept[item] = minutes(released, e)
+                    else:
+                        without_ready.append(item)
+            elif e["type"] == "reopened":
+                status[item] = "REOPENED"
+                reopened.add(item)
+    merged = [v for v in prs.values() if v["merged"]]
+    return {
+        "prs": prs,
+        "window": (rows_all[0]["ts"], rows_all[-1]["ts"], (end - start).total_seconds() / 86400),
+        "events": len(rows_all),
+        "merged": len(merged),
+        "accepted": sorted(k for k, v in status.items() if v == "PASS"),
+        "packages_seen": sorted(status),
+        "ready_to_accept": ready_to_accept,
+        "without_ready": sorted(without_ready),
+        "first_pass": (
+            sum(v["first_pass"] is True for v in merged),
+            sum(v["first_pass"] is not None for v in merged),
+        ),
+        "reopen": (len(reopened), len(ever)),
+        "escaped": sum(e["type"] == "escaped_defect" for e in rows_all),
+        "exposure_hours": [
+            (end - when(e["ts"])).total_seconds() / 3600 for e in rows_all if e["type"] == "merged"
+        ],
+        "blocks": {k: b for k, v in sorted(grouped.items()) if (b := blocks_of(v, end))},
+    }
 
 
 def fmt(value: float | None) -> str:
@@ -358,41 +384,38 @@ def fmt(value: float | None) -> str:
     return f"{total // 60}h{total % 60:02d}" if total >= 60 else f"{total} min"
 
 
-def ratio(pair: tuple[int, int]) -> str:
+def ratio(pair: tuple[int, int], reason: str) -> str:
     part, whole = pair
-    return "N/D (denominador 0)" if not whole else f"{part}/{whole} ({100 * part / whole:.0f}%)"
+    return f"N/D ({reason})" if not whole else f"{part}/{whole} ({100 * part / whole:.0f}%)"
 
 
-def dist(values: list) -> str:
-    seen = [v for v in values if v is not None]
+def dist(values: list, reason: str = "nenhum caso") -> str:
+    seen = sorted(v for v in values if v is not None)
     if not seen:
-        return "N/D (n=0)"
+        return f"N/D ({reason})"
     warn = " ⚠ n<10" if len(seen) < 10 else ""
-    listed = ", ".join(fmt(v) for v in sorted(seen))
     return (
-        f"n={len(seen)}: [{listed}]; p50 {fmt(percentile(seen, 0.5))}, "
+        f"n={len(seen)}: [{', '.join(map(fmt, seen))}]; p50 {fmt(percentile(seen, 0.5))}, "
         f"p90 {fmt(percentile(seen, 0.9))}{warn}"
     )
 
 
-def render(events: list[dict], usage: list[dict]) -> str:
+def render(events: list[dict]) -> str:
     m = metrics(events)
     prs = m["prs"]
-    out = ["# EVO | Visão operacional (gerada por evo_metrics.py; não editar à mão)", ""]
-    if m["window"]:
-        out.append(
-            f"Janela UTC: {m['window'][0]} a {m['window'][1]} ({m['window'][2]:.2f} dia). "
-            f"Eventos efetivos: {len(effective(events))}."
-        )
-    out += [
+    start, end, days = m["window"]
+    out = [
+        "# EVO | Visão operacional (gerada por evo_metrics.py; não editar à mão)",
+        "",
+        f"Janela UTC: {start} a {end} ({days:.2f} dia). Eventos efetivos: {m['events']}.",
         "",
         "**Amostra pequena: p50/p90 com n<10 são só descrição, não previsão.**",
         "",
         "## Por PR",
         "",
         "| PR | Integrado | Início→merge | Liberação→merge | SHAs entregues | SHAs com HOLD | "
-        "1ª revisão aprovou | Entrega→veredito | READY→merge | Bloqueio externo |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "Aprovado sem retorno | Entrega→revisão | READY→merge |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for name in sorted(prs, key=lambda n: int(n[3:])):
         v = prs[name]
@@ -400,55 +423,49 @@ def render(events: list[dict], usage: list[dict]) -> str:
         out.append(
             f"| {name} | {'sim' if v['merged'] else 'aberto'} | {fmt(v['lead_start_merge'])} | "
             f"{fmt(v['lead_release_merge'])} | {v['deliveries']} | {v['holds']} | {first} | "
-            f"{', '.join(map(fmt, v['review_waits'])) or 'N/D'} | {fmt(v['ready_to_merge'])} | "
-            f"{', '.join(map(fmt, v['blocked'])) or 'nenhum registrado'} |"
+            f"{', '.join(map(fmt, v['review_waits'])) or 'N/D'} | {fmt(v['ready_to_merge'])} |"
         )
     merged = [v for v in prs.values() if v["merged"]]
-    days = m["window"][2] if m["window"] else 0
+    if not m["accepted"] and not m["ready_to_accept"] and not m["without_ready"]:
+        lead = "N/D (nenhum pacote aceito)"
+    else:
+        lead = dist(list(m["ready_to_accept"].values()), "falta o instante Ready dos aceitos")
+        if m["without_ready"]:
+            lead += f". Sem evento `released` do pacote: {', '.join(m['without_ready'])}"
+    count = len(m["accepted"])
+    rate = f"{count / days:.2f} por dia" if days >= 1 else "taxa N/D (janela menor que 1 dia)"
+    exposure = ", ".join(f"{h:.1f}" for h in m["exposure_hours"])
     out += [
         "",
         "## Indicadores",
         "",
-        f"- Lead time início→merge (PRs integrados): {dist([v['lead_start_merge'] for v in merged])}",
-        "- Lead time Ready→aceite (definição do PD-001 §12): N/D, nenhum pacote aceito.",
-        f"- Pacotes aceitos por dia: {len(m['accepted'])} em {days:.2f} dia. "
-        f"Pacotes com decisão registrada: {', '.join(m['packages_seen']) or 'nenhum'} "
-        f"(aceitos: {', '.join(m['accepted']) or 'nenhum'}).",
+        f"- Início→merge (PRs integrados; substituto, não é o lead time do PD): "
+        f"{dist([v['lead_start_merge'] for v in merged])}",
+        f"- Lead time Ready→aceite (PD-001 §12, em horas corridas): {lead}",
+        f"- Pacotes aceitos ao fim da janela: {count} em {days:.2f} dia; {rate}. "
+        f"Com decisão registrada: {', '.join(m['packages_seen']) or 'nenhum'}.",
         f"- PRs integrados: {m['merged']}. Integração não é homologação.",
-        f"- Primeira aprovação (PRs integrados): {ratio(m['first_pass'])}",
-        f"- Reabertura de pacote aceito: {ratio(m['reopen'])}",
-        f"- Defeitos escapados após merge: {m['escaped']} registrados; exposição por PR de "
-        f"{', '.join(f'{h:.1f}' for h in m['exposure_hours'])} h. Não é taxa.",
-        "- Espera entrega→veredito: " + dist([w for v in prs.values() for w in v["review_waits"]]),
-        "- Espera READY→merge: " + dist([v["ready_to_merge"] for v in merged]),
-        "- Duração ativa (trabalho x ociosidade dentro da sessão): N/D.",
+        "- Aprovados sem retorno (1ª revisão independente PASS/READY e nenhum HOLD/FAIL): "
+        + ratio(m["first_pass"], "nenhum PR integrado com revisão"),
+        f"- Reabertura de pacote aceito: {ratio(m['reopen'], 'nenhum pacote aceito')}",
+        f"- Defeitos escapados após merge: {m['escaped']} registrados; exposição por PR: "
+        f"{exposure + ' h' if exposure else 'nenhuma'}. Não é taxa.",
+        "- Espera entrega→1ª revisão independente: "
+        + dist([w for v in prs.values() for w in v["review_waits"]]),
+        "- Espera READY→merge (mesmo head): " + dist([v["ready_to_merge"] for v in merged]),
+        "- Duração ativa (trabalho x ociosidade dentro da sessão): N/D (não registrada).",
+        "",
+        "## Bloqueios",
+        "",
     ]
-    if usage:
-        out += [
-            "",
-            "## Consumo observado (privado: não vai para o repositório)",
-            "",
-            "USD é a estimativa da plataforma por sessão, **não é cobrança**. "
-            "Auditor externo (GPT/Codex) não observado: N/D.",
-            "",
-        ]
-        grand = sum(t["usd"] for t in usage_totals(usage, "category").values())
-        for key, label in (("category", "Categoria"), ("model", "Modelo"), ("item", "PR/item")):
-            out += [
-                f"| {label} | Sessões | Tokens (com cache) | Tokens de saída | USD estimado | % USD |",
-                "| --- | --- | --- | --- | --- | --- |",
-            ]
-            for name, t in sorted(usage_totals(usage, key).items(), key=lambda kv: -kv[1]["usd"]):
-                name = "não atribuído" if name == "None" else name
-                out.append(
-                    f"| {name} | {t['sessions']} | {t['tokens']:,} | {t['output']:,} | "
-                    f"{t['usd']:.2f} | {100 * t['usd'] / grand:.0f}% |"
-                )
-            out.append("")
-        out.append(
-            f"Total: USD {grand:.2f} estimado. Por pacote aceito: "
-            + ("N/D (0 aceitos)." if not m["accepted"] else f"{grand / len(m['accepted']):.2f}.")
-        )
+    for item, blocks in m["blocks"].items():
+        for motivo, length, still in blocks:
+            state = (
+                f"aberto há {fmt(length)} (censurado no fim da janela)" if still else fmt(length)
+            )
+            out.append(f"- {item}, `{motivo}`: {state}")
+    if not m["blocks"]:
+        out.append("- Nenhum registrado.")
     return "\n".join(out) + "\n"
 
 
@@ -456,35 +473,28 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=("check", "report"))
     parser.add_argument("events", type=Path)
-    parser.add_argument("--uso", type=Path)
     parser.add_argument("--base", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     try:
         events = load(args.events)
-        usage = load(args.uso) if args.uso else []
-        errors = check_schema(events) + check_duplicates(events)
-        if not errors:
-            errors += check_transitions(events)
-        errors += check_usage(usage)
+        errors = validate(events)
         if args.base:
             errors += check_append_only(
-                args.base.read_text(encoding="utf-8"), args.events.read_text(encoding="utf-8")
+                args.base.read_bytes().decode("utf-8"), args.events.read_bytes().decode("utf-8")
             )
-    except (OSError, ValueError) as error:
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            return 2
+        if args.command == "check":
+            print(f"OK: {len(events)} eventos")
+        elif args.out:
+            args.out.write_text(render(events), encoding="utf-8")
+        else:
+            print(render(events), end="")
+    except (OSError, ValueError, RecursionError) as error:
         print(f"EVO-OPS: {error}", file=sys.stderr)
         return 2
-    if errors:
-        print("\n".join(errors), file=sys.stderr)
-        return 2
-    if args.command == "report":
-        text = render(events, usage)
-        if args.out:
-            args.out.write_text(text, encoding="utf-8")
-        else:
-            print(text, end="")
-    else:
-        print(f"OK: {len(events)} eventos, {len(usage)} leituras de uso")
     return 0
 
 
