@@ -45,9 +45,13 @@ PROTECTED = [
 CONTROL, LEDGER = "src/evo/control.py", "src/evo/ledger.py"
 MANIFEST, CLI = "src/evo/manifest.py", "src/evo/control_cli.py"
 MAIN = "src/evo/__main__.py"
+JSONTREE, SCHEDULER = "src/evo/jsontree.py", "src/evo/scheduler.py"
 TESTS = ["tests/test_control.py", "tests/test_export.py"]
 TESTS += ["tests/test_checkpoint.py", "tests/test_checkpoint_processes.py"]
 TESTS += ["tests/test_cli_refusals.py"]
+TESTS += ["tests/test_nesting.py", "tests/test_demo_operator.py", "tests/test_utf16.py"]
+# Last: without a limit, its self-containing values never stop, so others must fail first.
+TESTS += ["tests/test_jsontree.py"]
 MUTATIONS = {
     "K01_IGNORE_PAUSE": (CONTROL, 'if run.status != "running" or run.epoch', "if run.epoch"),
     "K02_IGNORE_EPOCH": (CONTROL, "or run.epoch != epoch or", "or"),
@@ -217,7 +221,54 @@ MUTATIONS = {
         'if controller.status(args.run_id)["status"] != run["stop_reason"]:',
         "if False:",
     ),
-    "K51_DEMO_WITHOUT_HEADROOM": (MAIN, "sys.setrecursionlimit(limit + 32)", "pass"),
+    # One nesting limit (section 10), the cause of a stopped demo and the file encoding.
+    "K51_NO_DEPTH_LIMIT": (JSONTREE, "if depth > limit:", "if False:"),
+    "K52_LIMIT_LOWERED_TO_990": (
+        JSONTREE,
+        "MAX_ACTION_DEPTH = 1000\n",
+        "MAX_ACTION_DEPTH = 990\n",
+    ),
+    "K53_LOOSE_MARGIN_OF_PLANS": (JSONTREE, "MAX_ACTION_DEPTH + 2 ", "MAX_ACTION_DEPTH + 3 "),
+    "K54_LOOSE_MARGIN_OF_DOCUMENT": (JSONTREE, "MAX_ACTION_DEPTH + 3 ", "MAX_ACTION_DEPTH + 4 "),
+    "K55_LOOSE_MARGIN_OF_EVENT": (JSONTREE, "MAX_ACTION_DEPTH + 1 ", "MAX_ACTION_DEPTH + 2 "),
+    "K56_TIGHT_MARGIN_OF_SEAL": (JSONTREE, "MAX_ACTION_DEPTH + 4 ", "MAX_ACTION_DEPTH + 3 "),
+    "K57_SHALLOW_COPY": (
+        JSONTREE,
+        "                pending.append(child)\n",
+        "                pass\n",
+    ),
+    "K58_DEEPCOPY_BACK_IN_PROPOSAL": (
+        SCHEDULER,
+        "return copy_json(actions[round_no - 1])",
+        "return deepcopy(actions[round_no - 1])",
+    ),
+    "K59_DEPTH_REPORTED_AS_INVALID_DATA": (
+        LEDGER,
+        "    except TooDeep:  # a refusal of its own, not invalid data\n        raise\n",
+        "",
+    ),
+    "K60_UTF16_READ_AS_UTF8": (CONTROL, ".decode(encoding)", '.decode("utf-8")'),
+    "K61_INTERRUPTION_CAUSE_IGNORED": (MAIN, "if confirmed is None:", "if False:"),
+    "K62_EVERY_CAUSE_THE_SAME": (
+        MAIN,
+        'cause = causes.get(status, "taken over by another runner")',
+        'cause = "taken over by another runner"',
+    ),
+    "K63_EVENT_COUNT_OFF_BY_ONE": (
+        MAIN,
+        'enumerate(run["events"])',
+        'enumerate(run["events"], 1)',
+    ),
+    "K64_RECURSIVE_TEXT_IN_DEMO": (
+        MAIN,
+        "file.write(indented(run)",
+        "file.write(json.dumps(run, ensure_ascii=False, indent=2)",
+    ),
+    "K65_RECURSIVE_TEXT_IN_EXPORT": (
+        CLI,
+        "file.write(indented(document)",
+        "file.write(json.dumps(document, ensure_ascii=False, indent=2)",
+    ),
 }
 
 
