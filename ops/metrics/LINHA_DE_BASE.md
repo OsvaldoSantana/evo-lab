@@ -8,10 +8,12 @@ Janela UTC: 2026-12-25T12:57:45Z a 2026-12-26T03:15:59Z (0.60 dia). Eventos efet
 
 | PR | Integrado | Início→merge | Liberação→merge | SHAs entregues | SHAs com HOLD | Aprovado sem retorno | Entrega→revisão | READY→merge |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PR-2 | sim | 10h53 | N/D | 3 | 2 | não | 21 min, 40 min, 13 min | 12 min |
+| PR-2 | sim | 10h53 | N/D (liberacao_apos_inicio) | 3 | 2 | não | 21 min, 40 min, 13 min | 12 min |
 | PR-28 | sim | 2h03 | 2h22 | 2 | 1 | não | 18 min, 29 min | 2 min |
-| PR-29 | aberto | N/D | N/D | 2 | 1 | N/D | 6 min | N/D |
+| PR-29 | aberto | N/D (sem_merge) | N/D (sem_merge) | 2 | 1 | N/D (sem_merge) | 6 min, N/D (sem_revisao) | N/D (sem_merge) |
 | PR-30 | sim | 22 min | 28 min | 1 | 0 | sim | 11 min | 3 min |
+
+N/D: `sem_merge` = não integrado; `liberacao_apos_inicio` = released posterior ao started; `sem_revisao` = sem revisão independente.
 
 ## Indicadores
 

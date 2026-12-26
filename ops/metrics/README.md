@@ -30,11 +30,11 @@ git show c7e9bb1:ops/metrics/eventos.jsonl > ../eventos_publicados.jsonl
 python ops/metrics/evo_metrics.py check ops/metrics/eventos.jsonl --base ../eventos_publicados.jsonl
 ```
 
-A comparação só acontece quando `--base` é passado.
-
-`check` não autentica fontes e não reconhece nomes de pessoas nem de máquinas. Há revisão humana antes de publicar.
+`check` não autentica fontes, não reconhece nomes de pessoas nem de máquinas e só detecta reescrita com `--base`. Há revisão humana antes de publicar.
 
 ## Campos do evento
+
+Cada linha é um objeto JSON, sem chave repetida.
 
 | Campo | Obrigatório | Significado |
 | --- | --- | --- |
@@ -73,21 +73,21 @@ Um evento errado fica onde está. Acrescente no fim um evento completo, com `id`
 
 - **Aprovado sem retorno** (só PR integrado): a primeira revisão independente (revisor, QA externa ou juiz) deu PASS ou READY e não há HOLD nem FAIL de nenhum papel. Veredito do gestor não conta como revisão. Sem revisão independente ou sem merge: N/D.
 - **Entrega→revisão**: uma espera por SHA entregue, até a primeira revisão independente daquele SHA. SHA sem revisão não entra.
-- **READY→merge**: usa o READY do mesmo head integrado.
+- **READY→merge**: último READY do mesmo head antes do merge, de qualquer papel. **Não é medida de revisão independente.**
 - **Bloqueio aberto**: `blocked` sem `unblocked` de mesmo `motivo`. Aparece como aberto, com duração censurada no fim da janela.
 - **Throughput**: pacotes aceitos ao fim da janela dividido pelos dias da janela. Janela menor que 1 dia: mostra a contagem e "taxa N/D".
-- **Lead time (PD-001 §12)**: do `released` do pacote (Ready) ao primeiro aceite PASS, em horas corridas. Sem aceite: "N/D (nenhum pacote aceito)". Aceito sem `released` do pacote: N/D, dizendo qual falta. Início→merge e liberação→merge do PR são substitutos e não são lead time.
-- Ligação ausente gera N/D com o motivo, nunca zero.
+- **Lead time (PD-001 §12)**: do primeiro `released` do pacote (Ready) ao primeiro aceite PASS, em horas corridas. Liberar de novo antes do aceite não reinicia a contagem. Sem aceite: "N/D (nenhum pacote aceito)". Aceito sem `released` do pacote: N/D, dizendo qual falta. Início→merge e liberação→merge do PR são substitutos e não são lead time.
+- Ligação ausente gera N/D com o motivo, nunca zero. Na tabela por PR o motivo é um código curto, com legenda. SHA entregue sem revisão independente aparece como `N/D (sem_revisao)`.
+- **Um fato por linha** vale entre os eventos efetivos, depois das correções. O relatório lista cada correção e os campos que mudaram. Uma correção substitui o evento inteiro, inclusive tipo e item: confira essa lista na revisão.
+
+## Linha de comando
+
+`check eventos.jsonl [--base publicado.jsonl]` e `report eventos.jsonl --out LINHA_DE_BASE.md`. `report` exige `--out`; `--out` só cria arquivo novo ou substitui um relatório anterior; `--base` é outro arquivo, não vazio.
+
+**Nunca redirecione saída do shell (`>`, `>>`) para o `eventos.jsonl`**: o shell altera o arquivo antes de o programa poder impedir.
 
 ## Sobre `source`
 
 `source` cita commits, PRs e issues deste repositório e também **registros privados do projeto** (pareceres, decisões, prompts e memória do projeto). O leitor público não consegue conferir os registros privados; trate esses fatos como declarados.
 
 Na entrega inicial, os 18 eventos com precisão `api` ou `commit` foram comparados com o GitHub em 26/12/2026 (horários, SHAs e resultados dos comentários citados), sem divergência. Os demais não foram conferidos.
-
-## Limites conhecidos do coletor
-
-- A tabela "Por PR" mostra `N/D` sem o motivo; o motivo aparece só em parte dos indicadores.
-- Em "READY→merge", um `READY` do `gestor` sobre o head integrado também conta.
-- Com mais de um `released` do pacote antes do aceite, o lead time parte do último.
-- A barreira recusa horário `hh:mm:ss` em texto livre, porque o confunde com IPv6.

@@ -2,7 +2,7 @@
 
 Uso:
   python evo_metrics.py check  eventos.jsonl [--base eventos_publicados.jsonl]
-  python evo_metrics.py report eventos.jsonl [--out LINHA_DE_BASE.md]
+  python evo_metrics.py report eventos.jsonl --out LINHA_DE_BASE.md
 Só metadados da operação da equipe. Consumo e custo não passam por este arquivo.
 `check` não autentica fontes nem substitui a revisão humana antes de publicar.
 """
@@ -12,12 +12,23 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import sys
+import tempfile
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+HEADER = "# EVO | Visão operacional (gerada por evo_metrics.py; não editar à mão)"
+NA = {
+    "sem_merge": "não integrado",
+    "sem_inicio": "sem evento started",
+    "sem_liberacao": "sem evento released",
+    "liberacao_apos_inicio": "released posterior ao started",
+    "sem_entrega": "sem entrega",
+    "sem_revisao": "sem revisão independente",
+}
 TYPES = {
     "released",
     "started",
@@ -57,11 +68,11 @@ OPTIONAL = {
     "inputs",
     "contexto",
 }
-TS = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+TS = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", re.ASCII)
 SHA7 = re.compile(r"[0-9a-f]{7}")  # 7 caracteres: não dispara o detector de segredos
 PATTERNS = {
-    "id": re.compile(r"E\d+"),
-    "item": re.compile(r"PR-\d+|PKG-[A-Z]\d{2}|OPS-[A-Z0-9]+"),
+    "id": re.compile(r"E\d+", re.ASCII),
+    "item": re.compile(r"PR-[1-9]\d*|PKG-[A-Z]\d{2}|OPS-[A-Z0-9]+", re.ASCII),
     "model": re.compile(r"(claude|gpt)-[a-z0-9.-]{1,40}"),
     "motivo": re.compile(r"[a-z0-9_]{1,80}"),
     "source": re.compile(r"[\w #.,:;()/+-]{1,160}"),
@@ -69,6 +80,8 @@ PATTERNS = {
     "head": SHA7,
     "inputs": SHA7,
 }
+# hh:mm:ss não é IPv6 (que exige "::" ou oito grupos).
+CLOCK = re.compile(r"(?<![\w:])([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?![\w:])", re.ASCII)
 # Barreira preventiva no texto livre. Não reconhece nomes de pessoas nem de máquinas.
 FORBIDDEN = re.compile(
     r"session_|cse_|claude\.ai|://|\b\d{1,3}(\.\d{1,3}){3}\b"
@@ -84,11 +97,21 @@ def when(text: str) -> datetime:
     return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
+def unique_keys(pairs: list) -> dict:
+    if len({k for k, _ in pairs}) != len(pairs):
+        raise ValueError("chave JSON repetida")
+    return dict(pairs)
+
+
+def read(path: Path) -> str:
+    return path.read_bytes().decode("utf-8")  # sem tradução de fim de linha
+
+
 def load(path: Path) -> list[dict]:
     rows = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(read(path).split("\n"), 1):
         if line.strip():
-            row = json.loads(line)
+            row = json.loads(line, object_pairs_hook=unique_keys)
             if not isinstance(row, dict):
                 raise ValueError(f"linha {number}: não é objeto")
             rows.append(row)
@@ -136,7 +159,7 @@ def schema_errors(e: dict) -> list[str]:
             except ValueError:
                 bad.append(f"{key} inválido")
     for key in ("source", "motivo", "model", "corrects"):
-        if key in e and (FORBIDDEN.search(e[key]) or "@" in e[key]):
+        if key in e and (FORBIDDEN.search(CLOCK.sub("hora", e[key])) or "@" in e[key]):
             bad.append(f"{key} contém dado proibido")
     if bad:
         return bad
@@ -149,8 +172,11 @@ def schema_errors(e: dict) -> list[str]:
         and "sha" not in e
     ):
         bad.append("sha obrigatório")
-    if kind == "merged" and "head" not in e:
-        bad.append("head obrigatório")
+    if kind == "merged":
+        if "head" not in e:
+            bad.append("head obrigatório")
+        if not e["item"].startswith("PR-"):
+            bad.append("merge é de PR")
     if kind == "gate_run":
         if not {"gate", "exit_code", "contexto"} <= e.keys():
             bad.append("gate_run exige gate, exit_code e contexto")
@@ -167,7 +193,7 @@ def check_schema(events: list[dict]) -> list[str]:
 
 def check_duplicates(events: list[dict]) -> list[str]:
     """Só para eventos com schema válido."""
-    errors, ids, keys, corrected = [], set(), set(), set()
+    errors, ids, corrected = [], set(), set()
     for e in events:
         ident, target = e["id"], e.get("corrects")
         if ident in ids:
@@ -178,12 +204,15 @@ def check_duplicates(events: list[dict]) -> list[str]:
             if target in corrected:
                 errors.append(f"{ident}: {target} já corrigido; corrija a última revisão")
             corrected.add(target)
-        fields = ("type", "item", "sha", "head", "role", "gate", "contexto", "motivo")
-        key = (when(e["ts"]), *(e.get(k) for k in fields))
-        if key in keys and target is None:
-            errors.append(f"{ident}: evento repetido")
-        keys.add(key)
         ids.add(ident)
+    # A unicidade do fato vale para o que entra nas métricas, depois das correções.
+    fields = ("type", "item", "sha", "head", "role", "gate", "contexto", "motivo")
+    keys = set()
+    for e in effective(events):
+        key = (when(e["ts"]), *(e.get(k) for k in fields))
+        if key in keys:
+            errors.append(f"{e['id']}: evento repetido")
+        keys.add(key)
     return errors
 
 
@@ -255,7 +284,9 @@ def validate(events: list[dict]) -> list[str]:
 
 
 def check_append_only(old: str, new: str) -> list[str]:
-    kept = new.startswith(old) and (not old or old.endswith("\n"))
+    if not old.endswith("\n"):
+        return ["base vazia ou sem quebra de linha final"]
+    kept = new.startswith(old)
     return [] if kept else ["o arquivo novo não preserva o antigo (só se acrescenta)"]
 
 
@@ -298,13 +329,12 @@ def pr_metrics(rows: list[dict]) -> dict:
     for e in rows:
         if e["type"] == "delivered":
             delivered.setdefault(e["sha"], e)
-    waits = []
+    waits = []  # um por SHA entregue; None quando falta revisão independente
     for sha, delivery in delivered.items():
         answer = next(
             (v for v in reviews if v["sha"] == sha and when(v["ts"]) >= when(delivery["ts"])), None
         )
-        if answer:
-            waits.append(minutes(delivery, answer))
+        waits.append(minutes(delivery, answer) if answer else None)
     ready = [
         v for v in verdicts if merged and v["result"] == "READY" and v["sha"] == merged["head"]
     ]
@@ -317,14 +347,27 @@ def pr_metrics(rows: list[dict]) -> dict:
     from_release = None
     if merged and released and started and when(released["ts"]) <= when(started["ts"]):
         from_release = minutes(released, merged)
+    no_merge = None if merged else "sem_merge"
+    missing = {
+        "lead_start_merge": no_merge or (None if started else "sem_inicio"),
+        "lead_release_merge": no_merge
+        or (None if released else "sem_liberacao")
+        or (None if started else "sem_inicio")
+        or ("liberacao_apos_inicio" if from_release is None else None),
+        "first_pass": no_merge or (None if reviews else "sem_revisao"),
+        "review_waits": None if delivered else "sem_entrega",
+        "ready_to_merge": no_merge,
+    }
     return {
+        "missing": missing,
         "merged": bool(merged),
         "lead_start_merge": lead,
         "lead_release_merge": from_release,
         "deliveries": len(delivered),
         "holds": len({v["sha"] for v in verdicts if v["result"] in ("HOLD", "FAIL")}),
         "first_pass": clean,
-        "review_waits": waits,
+        "review_waits": [w for w in waits if w is not None],
+        "waits_by_sha": waits,
         "ready_to_merge": minutes(ready[-1], merged) if ready else None,
     }
 
@@ -342,7 +385,7 @@ def metrics(events: list[dict]) -> dict:
         released = None
         for e in rows:
             if e["type"] == "released":
-                released = e
+                released = released or e  # liberar de novo não reinicia a contagem
             elif e["type"] == "acceptance":
                 status[item] = e["result"]
                 if e["result"] == "PASS" and item not in ever:
@@ -405,7 +448,7 @@ def render(events: list[dict]) -> str:
     prs = m["prs"]
     start, end, days = m["window"]
     out = [
-        "# EVO | Visão operacional (gerada por evo_metrics.py; não editar à mão)",
+        HEADER,
         "",
         f"Janela UTC: {start} a {end} ({days:.2f} dia). Eventos efetivos: {m['events']}.",
         "",
@@ -417,14 +460,31 @@ def render(events: list[dict]) -> str:
         "Aprovado sem retorno | Entrega→revisão | READY→merge |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
+    used = set()
     for name in sorted(prs, key=lambda n: int(n[3:])):
         v = prs[name]
-        first = "N/D" if v["first_pass"] is None else ("sim" if v["first_pass"] else "não")
+        cells = {
+            "lead_start_merge": fmt(v["lead_start_merge"]),
+            "lead_release_merge": fmt(v["lead_release_merge"]),
+            "first_pass": "sim" if v["first_pass"] else "não",
+            "review_waits": ", ".join(
+                "N/D (sem_revisao)" if w is None else fmt(w) for w in v["waits_by_sha"]
+            ),
+            "ready_to_merge": fmt(v["ready_to_merge"]),
+        }
+        if None in v["waits_by_sha"]:
+            used.add("sem_revisao")
+        for column, reason in v["missing"].items():
+            if reason:
+                cells[column] = f"N/D ({reason})"
+                used.add(reason)
         out.append(
-            f"| {name} | {'sim' if v['merged'] else 'aberto'} | {fmt(v['lead_start_merge'])} | "
-            f"{fmt(v['lead_release_merge'])} | {v['deliveries']} | {v['holds']} | {first} | "
-            f"{', '.join(map(fmt, v['review_waits'])) or 'N/D'} | {fmt(v['ready_to_merge'])} |"
+            f"| {name} | {'sim' if v['merged'] else 'aberto'} | {cells['lead_start_merge']} | "
+            f"{cells['lead_release_merge']} | {v['deliveries']} | {v['holds']} | "
+            f"{cells['first_pass']} | {cells['review_waits']} | {cells['ready_to_merge']} |"
         )
+    if used:
+        out += ["", "N/D: " + "; ".join(f"`{k}` = {NA[k]}" for k in NA if k in used) + "."]
     merged = [v for v in prs.values() if v["merged"]]
     if not m["accepted"] and not m["ready_to_accept"] and not m["without_ready"]:
         lead = "N/D (nenhum pacote aceito)"
@@ -466,32 +526,60 @@ def render(events: list[dict]) -> str:
             out.append(f"- {item}, `{motivo}`: {state}")
     if not m["blocks"]:
         out.append("- Nenhum registrado.")
+    original = {e["id"]: e for e in events}
+    changes = []
+    for e in events:
+        if "corrects" in e:
+            old = original[e["corrects"]]
+            fields = sorted(
+                k for k in (old.keys() | e.keys()) - {"id", "corrects"} if old.get(k) != e.get(k)
+            )
+            changes.append(f"- {e['id']} substitui {old['id']}: {', '.join(fields) or 'nada'}")
+    if changes:  # correção muda métricas sem mudar bytes antigos: fica visível
+        out += ["", "## Correções", "", *changes]
     return "\n".join(out) + "\n"
 
 
+def write_report(path: Path, text: str) -> None:
+    """Só cria arquivo novo ou substitui um relatório anterior. Gravação atômica."""
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError("--out deve ser um arquivo comum")
+    if path.exists() and not path.read_bytes().startswith(HEADER.encode()):
+        raise ValueError("--out existe e não é um relatório anterior; nada foi escrito")
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=".relatorio-")
+    temporary = Path(name)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(text)
+        temporary.chmod(0o644)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument("command", choices=("check", "report"))
     parser.add_argument("events", type=Path)
     parser.add_argument("--base", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    if bool(args.out) != (args.command == "report"):
+        parser.error("report exige --out, e --out só vale com report")
     try:
         events = load(args.events)
         errors = validate(events)
         if args.base:
-            errors += check_append_only(
-                args.base.read_bytes().decode("utf-8"), args.events.read_bytes().decode("utf-8")
-            )
+            if args.base.samefile(args.events):
+                raise ValueError("--base é o próprio arquivo de eventos")
+            errors += check_append_only(read(args.base), read(args.events))
         if errors:
             print("\n".join(errors), file=sys.stderr)
             return 2
         if args.command == "check":
             print(f"OK: {len(events)} eventos")
-        elif args.out:
-            args.out.write_text(render(events), encoding="utf-8")
         else:
-            print(render(events), end="")
+            write_report(args.out, render(events))
     except (OSError, ValueError, RecursionError) as error:
         print(f"EVO-OPS: {error}", file=sys.stderr)
         return 2
