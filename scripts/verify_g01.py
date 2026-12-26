@@ -48,9 +48,10 @@ MAIN = "src/evo/__main__.py"
 FINISH = 'controller.finish(args.run_id, claim["epoch"], count)'
 CLAIM = 'if (run.status, run.epoch, run.position) != ("running", epoch, position):'
 JSONTREE, SCHEDULER = "src/evo/jsontree.py", "src/evo/scheduler.py"
+REPORT = "src/evo/report.py"
 TESTS = ["tests/test_control.py", "tests/test_export.py"]
 TESTS += ["tests/test_checkpoint.py", "tests/test_checkpoint_processes.py"]
-TESTS += ["tests/test_cli_refusals.py"]
+TESTS += ["tests/test_cli_refusals.py", "tests/test_report.py"]
 TESTS += ["tests/test_nesting.py", "tests/test_demo_operator.py", "tests/test_utf16.py"]
 # Last: without a limit, its self-containing values never stop, so others must fail first.
 TESTS += ["tests/test_jsontree.py"]
@@ -297,6 +298,28 @@ MUTATIONS = {
             self._write_control(run, "cancelled", epoch, position)""",
     ),
     "K71_DEMO_IGNORES_REFUSAL": (MAIN, "if not ended:", "if False:"),
+    # Derived report evo-report/1 (contract section 11).
+    "K72_TIMEOUT_NOT_EXACT": (
+        REPORT,
+        '_canonical(event["action"], MAX_ACTION_DEPTH) == _TIMEOUT',
+        '"TIMEOUT" in _canonical(event["action"], MAX_ACTION_DEPTH)',
+    ),
+    "K73_TIMEOUT_AS_INVALID": (REPORT, "for event in events) - timeouts", "for event in events)"),
+    "K74_SCORE_WITHOUT_100": (
+        REPORT,
+        'ratio(100 * delivered, len(final["tasks"]))',
+        'ratio(delivered, len(final["tasks"]))',
+    ),
+    "K75_EFFICIENCY_WITHOUT_100": (
+        REPORT,
+        "ratio(100 * delivered, len(events))",
+        "ratio(delivered, len(events))",
+    ),
+    "K76_ZERO_DENOMINATOR": (REPORT, 'if denominator else "N/A"', 'if True else "N/A"'),
+    "K77_ORDER_UNCOUNTED": (REPORT, 'b["seq"] < a["seq"] for', "False for"),
+    "K78_DUPLICATES_UNCOUNTED": (REPORT, "len(events) - len({", "0 * len({"),
+    "K79_LINKS_UNCOUNTED": (REPORT, "broken_links + (", "0 * broken_links + ("),
+    "K80_INVARIANTS_UNCOUNTED": (REPORT, "invariant_failures = 1", "invariant_failures = 0"),
 }
 
 
