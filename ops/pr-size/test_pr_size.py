@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +26,13 @@ def commit(repo, files):
 def guard(repo, *args):
     done = subprocess.run([sys.executable, GUARD, *args], cwd=repo, capture_output=True, text=True)
     return done.returncode, json.loads(done.stdout)
+
+
+@pytest.fixture(autouse=True)
+def without_git_variables(monkeypatch):
+    """GIT_DIR and the like would send this file's commits to another repository."""
+    for key in [key for key in os.environ if key.startswith("GIT_")]:
+        monkeypatch.delenv(key)
 
 
 @pytest.fixture
@@ -169,3 +177,31 @@ def test_only_branches_use_exception(repo, ref, head):
     rebase_rule(repo, json.dumps(ALLOW | {"branch": ref}))
     git(repo, "update-ref", ref, "HEAD")
     assert lines_of(repo, "main", head, "--exception", "exc.json") == ("BLOQUEADO", 450)
+
+
+@pytest.mark.parametrize("every_variable", [False, True], ids=["git_dir", "every_variable"])
+def test_this_file_leaves_the_pointed_repository_alone(tmp_path, every_variable):
+    other = tmp_path / "disposable"
+    other.mkdir()
+    git(other, "init", "-b", "main")
+    commit(other, {})
+    pointed = {"GIT_DIR": str(other / ".git")}
+    if every_variable:
+        pointed |= {
+            "GIT_WORK_TREE": str(other),
+            "GIT_INDEX_FILE": str(other / ".git/index"),
+            "GIT_OBJECT_DIRECTORY": str(other / ".git/objects"),
+            "GIT_COMMON_DIR": str(other / ".git"),
+        }
+
+    def snapshot():
+        return {str(p): None if p.is_dir() else p.read_bytes() for p in other.rglob("*")}
+
+    before = snapshot()
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", __file__]
+    command += [f"--basetemp={tmp_path / 'inner'}", "-k", "not leaves_the_pointed_repository"]
+    done = subprocess.run(command, env=os.environ | pointed, capture_output=True, text=True)
+    after = snapshot()
+    changed = sorted(n for n in before.keys() | after.keys() if before.get(n, 0) != after.get(n, 0))
+    assert not changed, changed
+    assert done.returncode == 0, done.stdout[-3000:]

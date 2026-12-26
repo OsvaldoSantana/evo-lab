@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,6 +23,10 @@ def load_gate():
 
 class CleanTree(unittest.TestCase):
     def setUp(self) -> None:
+        # GIT_DIR and the like would send these commits to another repository.
+        self.enterContext(mock.patch.dict(os.environ))
+        for key in [key for key in os.environ if key.startswith("GIT_")]:
+            del os.environ[key]
         self.gate = load_gate()
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
