@@ -87,3 +87,85 @@ def test_shallow_clone_is_indeterminate(repo, tmp_path_factory):
     clone = tmp_path_factory.mktemp("shallow")
     git(repo, "clone", "--depth", "1", repo.as_uri(), str(clone))
     assert guard(clone, "HEAD")[0] == 2
+
+
+def lines_of(repo, *args):
+    out = guard(repo, *args)[1]
+    return out["situacao"], out["revisaveis"]
+
+
+@pytest.mark.parametrize("local", ["relative", "replace", "git_dir"])
+def test_local_state_does_not_change_count(repo, monkeypatch, local):
+    commit(repo, {"big.py": 401, "src/a.py": 1})
+    if local == "relative":
+        git(repo, "config", "diff.relative", "true")
+    elif local == "replace":
+        git(repo, "replace", "HEAD", "main")
+    else:
+        monkeypatch.setenv("GIT_DIR", str(repo / "absent"))
+    assert lines_of(repo / "src", "main") == ("BLOQUEADO", 402)
+
+
+@pytest.mark.parametrize("where", [".git/info/attributes", ".gitattributes", "xdg/git/attributes"])
+def test_attributes_do_not_hide_binary(repo, monkeypatch, where):
+    commit(repo, {"blob.bin": b"\0\1"})
+    target = repo / where
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("*.bin diff\n")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(repo / "xdg"))
+    assert guard(repo, "main")[0] == 2
+
+
+def test_tag_named_like_branch_is_ambiguous(repo):
+    commit(repo, {"a.py": 401})
+    git(repo, "tag", "feature", "main")
+    assert guard(repo, "main", "feature")[0] == 2
+
+
+def test_submodule_is_indeterminate(repo):
+    git(repo, "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},sub")
+    git(repo, "commit", "-m", "c")
+    assert guard(repo, "main")[0] == 2
+
+
+@pytest.mark.parametrize("kind", ["sha256", "partial"])
+def test_unsupported_repository(repo, tmp_path_factory, kind):
+    other = tmp_path_factory.mktemp(kind)
+    if kind == "sha256":
+        git(other, "init", "--object-format=sha256", "-b", "main")
+        commit(other, {"a.py": 1})
+    else:
+        git(repo, "config", "uploadpack.allowFilter", "true")
+        git(repo, "clone", "--filter=blob:none", repo.as_uri(), str(other))
+    assert guard(other, "HEAD")[0] == 2
+
+
+def test_symlink_counts_one_line(repo):
+    (repo / "link").symlink_to("exc.json")
+    commit(repo, {})
+    assert lines_of(repo, "main") == ("ALVO", 1)
+
+
+def rebase_rule(repo, text):
+    git(repo, "checkout", "main")
+    commit(repo, {"exc.json": text.encode()})
+    git(repo, "checkout", "-B", "feature")
+    commit(repo, {"src/a.py": 450})
+
+
+@pytest.mark.parametrize(
+    "extra", [', "max_lines": 900}', ', "branch": "feature"}', ', "extra": 1}', None]
+)
+def test_ambiguous_exception_is_indeterminate(repo, extra):
+    text = json.dumps(ALLOW)
+    rebase_rule(repo, text[:-1] + extra if extra else text.replace("500", "0"))
+    assert guard(repo, "main", "--exception", "exc.json")[0] == 2
+
+
+@pytest.mark.parametrize(
+    "ref,head", [("refs/tags/x", "x"), ("refs/remotes/up/feature", "up/feature")]
+)
+def test_only_branches_use_exception(repo, ref, head):
+    rebase_rule(repo, json.dumps(ALLOW | {"branch": ref}))
+    git(repo, "update-ref", ref, "HEAD")
+    assert lines_of(repo, "main", head, "--exception", "exc.json") == ("BLOQUEADO", 450)
