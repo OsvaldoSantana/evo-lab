@@ -1,5 +1,5 @@
 base: 9af46a21380e47ff0d68bc3238ebbfb29c3dff3d
-candidate: 47c47e97c1493b8f463eb8be0515157cd30f561c
+candidate: 74830bf1e39af5ce01a1f42b6c9cd72f1c8e49b8
 ok   T11 demo default: stdout, output, runs and events, ledger-check
 ok   T11 demo stop-after 0: stdout, output, runs and events, ledger-check
 ok   T11 demo stop-after 6: stdout, output, runs and events, ledger-check

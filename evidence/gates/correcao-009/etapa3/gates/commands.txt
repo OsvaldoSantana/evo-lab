@@ -1,0 +1,5 @@
+sync | 2026-12-26T02:30:15Z | exit 0 | uv sync --locked
+release | 2026-12-26T02:30:15Z | exit 0 | uv run --locked python scripts/verify.py --profile release --output evidence/gates/correcao-009/run-final/release
+g01 | 2026-12-26T02:31:55Z | exit 0 | uv run --locked python scripts/verify_g01.py --output evidence/gates/correcao-009/run-final/control
+schemas | 2026-12-26T02:36:12Z | exit 0 | uv run -q --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
+scan | 2026-12-26T02:36:16Z | exit 0 | uv run --locked python scripts/scan_g01.py --output <tmp>/scan
