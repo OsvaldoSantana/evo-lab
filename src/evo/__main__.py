@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import sys
 from pathlib import Path
 
 from evo import control_cli
@@ -47,29 +48,38 @@ def main() -> int:
                 raise ValueError("database and export must be different files")
             ledger_verified = False
             if args.database:
-                # Recorded as a controlled run, so that closed rounds get checkpoints.
-                with Controller(args.database, create=True) as controller:
-                    claim = controller.start(args.run_id, scenario, plans, args.seed, args.rounds)
-                    for event in run["events"]:
-                        confirmed, _ = controller.advance(args.run_id, claim["epoch"])
-                        if _canonical(confirmed) != _canonical(event):
-                            raise ValueError("event mismatch before persistence")
-                    if run["stop_reason"] == "cancelled":
-                        controller.cancel(args.run_id)
-                with Ledger(args.database) as ledger:
-                    stored = ledger.load(args.run_id)
-                    expected = {
-                        "scenario": scenario,
-                        "events": run["events"],
-                        "state": run["final_state"],
-                    }
-                    # Canonical text, because 1 == True == 1.0 in Python.
-                    if _canonical(stored) != _canonical(expected):
-                        raise ValueError("persisted run does not match the replay")
-                with Controller(args.database) as controller:
-                    if controller.status(args.run_id)["status"] != run["stop_reason"]:
-                        raise ValueError("persisted run does not match the replay")
-                    ledger_verified = True
+                # `run` and `replay` accepted these inputs; the controller copies the same
+                # actions a few frames deeper, which must not refuse them half recorded.
+                limit = sys.getrecursionlimit()
+                sys.setrecursionlimit(limit + 32)
+                try:
+                    # Recorded as a controlled run, so that closed rounds get checkpoints.
+                    with Controller(args.database, create=True) as controller:
+                        claim = controller.start(
+                            args.run_id, scenario, plans, args.seed, args.rounds
+                        )
+                        for event in run["events"]:
+                            confirmed, _ = controller.advance(args.run_id, claim["epoch"])
+                            if _canonical(confirmed) != _canonical(event):
+                                raise ValueError("event mismatch before persistence")
+                        if run["stop_reason"] == "cancelled":
+                            controller.cancel(args.run_id)
+                    with Ledger(args.database) as ledger:
+                        stored = ledger.load(args.run_id)
+                        expected = {
+                            "scenario": scenario,
+                            "events": run["events"],
+                            "state": run["final_state"],
+                        }
+                        # Canonical text, because 1 == True == 1.0 in Python.
+                        if _canonical(stored) != _canonical(expected):
+                            raise ValueError("persisted run does not match the replay")
+                    with Controller(args.database) as controller:
+                        if controller.status(args.run_id)["status"] != run["stop_reason"]:
+                            raise ValueError("persisted run does not match the replay")
+                        ledger_verified = True
+                finally:
+                    sys.setrecursionlimit(limit)
             if args.output:
                 with args.output.open("x", encoding="utf-8") as file:
                     file.write(json.dumps(run, ensure_ascii=False, indent=2) + "\n")

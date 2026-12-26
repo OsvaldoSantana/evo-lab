@@ -214,6 +214,34 @@ class Demo(ProcessCase):
             with self.assertRaisesRegex(sqlite3.IntegrityError, "controlled run"):
                 ledger.append("p0", following["events"][6], following["final_state"])
 
+    def test_the_database_does_not_lower_the_accepted_nesting(self) -> None:
+        """The controller copies the same actions deeper in the stack than the run did."""
+        plans = self.dir / "plans.json"
+
+        def demo(depth: int, *options: object) -> subprocess.CompletedProcess:
+            nested = "[" * depth + "]" * depth
+            plans.write_text(f'{{"A01":[{{"type":"WAIT","v":{nested}}}]}}', encoding="utf-8")
+            return self.evo("demo", "--plans", plans, *options)
+
+        accepted, refused = 50, 1200
+        while refused - accepted > 1:  # the limit depends on the interpreter: find it
+            depth = (accepted + refused) // 2
+            if demo(depth).returncode == 0:
+                accepted = depth
+            else:
+                refused = depth
+
+        database = self.dir / "deepest.db"
+        result = demo(accepted, "--database", database)
+        self.assertEqual(result.returncode, 0, result.stderr[-300:])
+        self.assertEqual(len(query(database, "SELECT seq FROM events")), 48)
+        checked = self.dir / "beyond.db"
+        result = demo(refused, "--database", checked)
+        self.assertEqual(
+            (result.returncode, result.stderr), (2, "EVO: input JSON is nested too deeply\n")
+        )
+        self.assertFalse(checked.exists())
+
     def test_a_database_that_lost_the_table_takes_no_new_demo(self) -> None:
         self.assertEqual(self.evo("demo", "--database", self.db).returncode, 0)
         execute(self.db, "DROP TABLE checkpoints")

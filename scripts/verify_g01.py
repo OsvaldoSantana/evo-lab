@@ -217,6 +217,7 @@ MUTATIONS = {
         'if controller.status(args.run_id)["status"] != run["stop_reason"]:',
         "if False:",
     ),
+    "K51_DEMO_WITHOUT_HEADROOM": (MAIN, "sys.setrecursionlimit(limit + 32)", "pass"),
 }
 
 
