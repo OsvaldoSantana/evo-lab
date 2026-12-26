@@ -48,7 +48,7 @@ def test_thresholds(repo, lines, status, code):
 @pytest.mark.parametrize("lines,status", [(500, "EXCECAO"), (501, "BLOQUEADO")])
 def test_exception_from_merge_base(repo, lines, status):
     commit(repo, {"src/a.py": lines})
-    assert guard(repo, "main", "--exception", "exc.json")[1]["situacao"] == status
+    assert guard(repo / "src", "main", "--exception", "exc.json")[1]["situacao"] == status
     git(repo, "checkout", "-b", "other")
     assert guard(repo, "main", "--exception", "exc.json")[1]["situacao"] == "BLOQUEADO"
 
