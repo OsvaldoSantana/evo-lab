@@ -36,6 +36,33 @@ def pair(field: str, value: str) -> str:
     return f'  "{field}": "{value}",'
 
 
+EXAMPLES = "contracts/examples/"
+# One example per kind, and the fields whose first occurrence is checked in it.
+HASHED = (
+    ("valid/run/complete.json", ("previous_hash", "state_hash", "final_hash")),
+    ("valid/control-export/complete.json", ("manifest_hash", "previous_hash", "state_hash")),
+    ("valid/event/accepted.json", ("previous_hash", "state_hash")),
+    ("invalid_engine/run/event-removed.json", ("previous_hash", "state_hash", "final_hash")),
+)
+
+
+def document(name: str) -> str:
+    return (ROOT / EXAMPLES / name).read_text(encoding="utf-8")
+
+
+def first(content: str, field: str) -> tuple[str, str]:
+    """The first line that writes the field, and the value on it."""
+    line = next(row for row in content.splitlines() if f'"{field}": "' in row)
+    return line, line.split(f'"{field}": "')[1].split('"')[0]
+
+
+def replaced(content: str, field: str, value: str) -> tuple[str, str]:
+    """The document with another value in that first line; returns it and the line."""
+    line, old = first(content, field)
+    changed = line.replace(old, value)
+    return content.replace(line, changed, 1), changed
+
+
 class Rules(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -217,6 +244,102 @@ class Rules(unittest.TestCase):
         line = f'wheel = {{ hash = "sha256:{planted()}" }}'
         self.assertExplained("uv.lock", line, planted())
         self.assertUnexplained("src/settings.toml", line, planted())
+
+    def test_every_hash_of_every_example_is_reproduced(self) -> None:
+        checked = 0
+        for file in sorted((ROOT / EXAMPLES).rglob("*.json")):
+            content = file.read_text(encoding="utf-8")
+            path = file.relative_to(ROOT).as_posix()
+            for line in content.splitlines():
+                for field in scan.EXAMPLE_FIELDS:
+                    if f'"{field}": "' in line:
+                        value = line.split(f'"{field}": "')[1].split('"')[0]
+                        with self.subTest(path=path, field=field):
+                            self.assertExplained(path, line, value, content)
+                        checked += 1
+        self.assertGreater(checked, 100)
+
+    def test_a_planted_hash_in_an_example_stays_unexplained(self) -> None:
+        for name, fields in HASHED:
+            for field in fields:
+                path, content = EXAMPLES + name, document(name)
+                line, real = first(content, field)
+                changed, planted_line = replaced(content, field, planted())
+                with self.subTest(name=name, field=field):
+                    self.assertExplained(path, line, real, content)
+                    self.assertUnexplained(path, planted_line, planted(), changed)
+
+    def test_a_hash_of_another_example_stays_unexplained(self) -> None:
+        # p0-seed42 and complete start from different scenarios, so no hash is shared.
+        other = document("valid/run/p0-seed42.json")
+        for field in ("previous_hash", "state_hash", "final_hash"):
+            foreign = first(other, field)[1]
+            changed, line = replaced(document("valid/run/complete.json"), field, foreign)
+            with self.subTest(field=field):
+                self.assertUnexplained(EXAMPLES + "valid/run/complete.json", line, foreign, changed)
+
+    def test_an_example_hash_needs_its_field_and_place(self) -> None:
+        content = document("valid/run/complete.json")
+        line, real = first(content, "state_hash")
+        self.assertExplained(EXAMPLES + "valid/run/complete.json", line, real, content)
+        for path in (
+            EXAMPLES + "valid/action/complete.json",
+            EXAMPLES + "complete.json",
+            "src/settings.json",
+            "docs/" + EXAMPLES + "valid/run/complete.json",
+        ):
+            with self.subTest(path=path):
+                self.assertUnexplained(path, line, real, content)
+        for field in ("my_state_hash", "final_hash", "manifest_hash"):
+            changed = content.replace(line, line.replace("state_hash", field), 1)
+            renamed = line.replace("state_hash", field)
+            with self.subTest(field=field):
+                path = EXAMPLES + "valid/run/complete.json"
+                self.assertUnexplained(path, renamed, real, changed)
+
+    def test_planted_constants_only_in_invalid_examples(self) -> None:
+        run = document("valid/run/complete.json")
+        event = document("valid/event/accepted.json")
+        cases = (
+            ("run", run, "final_hash", "0" * 64),
+            ("event", event, "state_hash", first(event, "state_hash")[1].upper()),
+        )
+        for kind, content, field, value in cases:
+            changed, line = replaced(content, field, value)
+            with self.subTest(kind=kind, field=field):
+                invalid = f"{EXAMPLES}invalid_schema/{kind}/x.json"
+                self.assertExplained(invalid, line, value, changed)
+                self.assertUnexplained(f"{EXAMPLES}valid/{kind}/x.json", line, value, changed)
+                self.assertUnexplained("src/settings.json", line, value, changed)
+        for value in (planted().upper(), "f" * 64):
+            changed, line = replaced(event, "state_hash", value)
+            with self.subTest(value=value[:4]):
+                self.assertUnexplained(
+                    EXAMPLES + "invalid_schema/event/x.json", line, value, changed
+                )
+
+    def test_a_planted_credential_in_an_example_stays_unexplained(self) -> None:
+        aws = "AKIA" + "Q" * 16
+        github = "ghp_" + "a1" * 18
+        for name, fields in HASHED:
+            for field, token in ((fields[0], aws), (fields[-1], github)):
+                changed, line = replaced(document(name), field, token)
+                for folder in ("valid", "invalid_schema", "invalid_engine"):
+                    path = EXAMPLES + folder + "/" + name.split("/", 1)[1]
+                    with self.subTest(path=path, field=field):
+                        self.assertUnexplained(path, line, token, changed)
+        header = "BEGIN " + "RSA PRIVATE KEY"
+        line = f"-----{header}-----"
+        self.assertUnexplained(EXAMPLES + "valid/run/x.json", line, header)
+
+    def test_the_repro_output_hash_is_recomputed(self) -> None:
+        path = scan.REPRO_OUTPUT
+        content = (ROOT / path).read_text(encoding="utf-8")
+        line, real = first(content, "final_hash")
+        self.assertExplained(path, line, real, content)
+        self.assertUnexplained(path, pair("final_hash", planted()), planted())
+        self.assertUnexplained(path, pair("state_hash", real), real)
+        self.assertUnexplained("evidence/x/repro.txt", line, real, content)
 
     def test_a_blob_must_satisfy_a_rule_at_every_path(self) -> None:
         paths = next(paths for paths, _ in self.blobs.values() if SHARED in paths)

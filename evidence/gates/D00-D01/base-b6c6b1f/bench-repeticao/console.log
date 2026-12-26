@@ -1,0 +1,44 @@
+2026-12-25T22:59:25Z
+1.22 3.06 2.82 1/148 20949
+round 0/15
+round 1/15
+round 2/15
+round 3/15
+round 4/15
+round 5/15
+round 6/15
+round 7/15
+round 8/15
+round 9/15
+round 10/15
+round 11/15
+round 12/15
+round 13/15
+round 14/15
+round 15/15
+run_scripted   short base      3.162 ms  candidate      2.525 ms   -20.1%
+run_scripted   long  base     91.816 ms  candidate    104.939 ms   +14.3%
+replay         short base      4.668 ms  candidate      3.420 ms   -26.7%
+replay         long  base    124.955 ms  candidate    101.614 ms   -18.7%
+ledger_append  short base      5.627 ms  candidate      5.695 ms    +1.2%
+ledger_append  long  base    142.061 ms  candidate    126.297 ms   -11.1%
+ledger_load    short base      5.243 ms  candidate      4.789 ms    -8.7%
+ledger_load    long  base    140.432 ms  candidate    145.613 ms    +3.7%
+advance        at    1      2.419 ms
+advance        at  100     23.127 ms
+advance        at  700    136.093 ms
+pause          at    1      2.788 ms
+pause          at  100     44.481 ms
+pause          at  700    253.921 ms
+resume         at    1      2.548 ms
+resume         at  100     42.089 ms
+resume         at  700    260.269 ms
+export         at    1      1.717 ms
+export         at  100     37.202 ms
+export         at  700    241.061 ms
+check_export   at    1      1.141 ms
+check_export   at  100     17.857 ms
+check_export   at  700    148.456 ms
+bench exit=0
+2026-12-25T23:04:41Z
+1.03 1.73 2.30 1/147 21508

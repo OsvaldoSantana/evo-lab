@@ -1,0 +1,110 @@
+{
+  "scenario": {
+    "width": 1,
+    "height": 1,
+    "capacity": 1,
+    "actors": {
+      "A01": [
+        0,
+        0
+      ]
+    },
+    "items": {
+      "X1": {
+        "category": "X",
+        "position": [
+          0,
+          0
+        ]
+      }
+    },
+    "tasks": {
+      "T01": {
+        "destination": [
+          0,
+          0
+        ],
+        "recipe": {
+          "X": 1
+        }
+      }
+    }
+  },
+  "seed": 42,
+  "max_rounds": 12,
+  "stop_after": null,
+  "events": [
+    {
+      "seq": 1,
+      "round": 1,
+      "actor_id": "A01",
+      "action": {
+        "type": "INSPECT",
+        "item_id": "X1"
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "INSPECT"
+      },
+      "previous_hash": "923cf6b5a1c003e3d34dae1c55d5fde9031c482242058050937f488dcdbfd6f9",
+      "state_hash": "7fff161ba85c6b2b84b1dc30e8f9fe82cd2d30926df2279cc1d90bb5d4bc7f42"
+    },
+    {
+      "seq": 2,
+      "round": 2,
+      "actor_id": "A01",
+      "action": {
+        "type": "DELIVER",
+        "task_id": "T01",
+        "item_ids": [
+          "X1"
+        ]
+      },
+      "result": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "DELIVER"
+      },
+      "previous_hash": "7fff161ba85c6b2b84b1dc30e8f9fe82cd2d30926df2279cc1d90bb5d4bc7f42",
+      "state_hash": "0f95dd67f61f489658a9e31ce51fc01d0e3f5d7f997e23eb19b6a3195a645d9a"
+    }
+  ],
+  "final_state": {
+    "width": 1,
+    "height": 1,
+    "capacity": 1,
+    "actors": {
+      "A01": [
+        0,
+        0
+      ]
+    },
+    "items": {
+      "X1": {
+        "category": "X",
+        "position": null,
+        "holder": null,
+        "inspected": true,
+        "delivered": true
+      }
+    },
+    "tasks": {
+      "T01": {
+        "destination": [
+          0,
+          0
+        ],
+        "recipe": {
+          "X": 1
+        },
+        "delivered_ids": [
+          "X1"
+        ]
+      }
+    },
+    "score": 1
+  },
+  "final_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "stop_reason": "complete"
+}

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evo:schema:v1:action",
+  "title": "Ação proposta",
+  "$comment": "Conjunto fechado de src/evo/domain.py::_ACTION_KEYS. Diferença para o motor: JSON Schema aceita 1.0 como integer; o motor exige int e responde INVALID_SCHEMA. Existência de itens, tarefas e atores e as regras do jogo são do motor.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "WAIT"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "type": {
+          "const": "MOVE"
+        },
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "item_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "INSPECT"
+        },
+        "item_id": {
+          "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "item_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "PICK"
+        },
+        "item_id": {
+          "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "item_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "DROP"
+        },
+        "item_id": {
+          "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "item_id",
+        "recipient_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "HANDOFF"
+        },
+        "item_id": {
+          "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+        },
+        "recipient_id": {
+          "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "task_id",
+        "item_ids"
+      ],
+      "properties": {
+        "type": {
+          "const": "DELIVER"
+        },
+        "task_id": {
+          "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+        },
+        "item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:evo:schema:v1:common#/$defs/identifier"
+          }
+        }
+      }
+    }
+  ]
+}

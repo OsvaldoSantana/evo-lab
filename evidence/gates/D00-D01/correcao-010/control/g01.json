@@ -1,0 +1,81 @@
+{
+  "gate": "G01 operator control (complementary)",
+  "commit": "f80a88b041ecc8f3d123db34285e1a0be7d66840",
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "checks": {
+    "clean_tree": {
+      "passed": true,
+      "dirty": [],
+      "seconds": 0.0
+    },
+    "protected": {
+      "passed": true,
+      "base": "17a2fa43292562ecb925967e9691609735f27844",
+      "changed": [],
+      "seconds": 0.0
+    },
+    "tests": {
+      "passed": true,
+      "summary": "59 passed, 484 subtests passed in 19.98s",
+      "seconds": 20.3
+    },
+    "replays": {
+      "passed": true,
+      "runs": [
+        {
+          "seed": 42,
+          "max_rounds": 12,
+          "pauses": 9,
+          "events": 19,
+          "stop_reason": "complete",
+          "continuous_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d",
+          "controlled_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d",
+          "identical_document": true,
+          "ledger_check_exit": 0,
+          "check_export_exit": 0
+        },
+        {
+          "seed": 7,
+          "max_rounds": 12,
+          "pauses": 9,
+          "events": 20,
+          "stop_reason": "complete",
+          "continuous_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d",
+          "controlled_hash": "f154d45b1f2227060f91651b0d8596d6e54bb0e0d4a76ac7e2f6084a1f3dd25d",
+          "identical_document": true,
+          "ledger_check_exit": 0,
+          "check_export_exit": 0
+        },
+        {
+          "seed": -3,
+          "max_rounds": 3,
+          "pauses": 5,
+          "events": 12,
+          "stop_reason": "limit",
+          "continuous_hash": "d5fa32d92a4b266229173928f88941da0c3fd63f00c1517d61544653ed5d92b9",
+          "controlled_hash": "d5fa32d92a4b266229173928f88941da0c3fd63f00c1517d61544653ed5d92b9",
+          "identical_document": true,
+          "ledger_check_exit": 0,
+          "check_export_exit": 0
+        }
+      ],
+      "seconds": 4.8
+    },
+    "stress": {
+      "passed": true,
+      "cases": 14,
+      "random_kills": 10,
+      "seconds": 4.1
+    },
+    "mutations": {
+      "passed": true,
+      "baseline_copy": "PASS",
+      "detected": "30/30",
+      "others": [],
+      "scope": "selected controller defects, not a mutation score",
+      "seconds": 110.5
+    }
+  },
+  "passed": true,
+  "not_covered": "real decider timeout, Windows (see verify_windows.py), power loss, death inside COMMIT, WAL, mutation score (see measure_mutation.py)"
+}

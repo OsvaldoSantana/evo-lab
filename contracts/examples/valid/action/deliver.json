@@ -1,0 +1,9 @@
+{
+  "type": "DELIVER",
+  "task_id": "T01",
+  "item_ids": [
+    "X1",
+    "X2",
+    "Y1"
+  ]
+}

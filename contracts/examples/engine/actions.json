@@ -1,0 +1,785 @@
+{
+  "states": {
+    "initial": {
+      "width": 3,
+      "height": 2,
+      "capacity": 2,
+      "actors": {
+        "A01": [
+          0,
+          0
+        ],
+        "A02": [
+          0,
+          0
+        ],
+        "A03": [
+          0,
+          0
+        ],
+        "A04": [
+          0,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": [
+            0,
+            0
+          ],
+          "holder": null,
+          "inspected": false,
+          "delivered": false
+        },
+        "X2": {
+          "category": "X",
+          "position": [
+            0,
+            0
+          ],
+          "holder": null,
+          "inspected": false,
+          "delivered": false
+        },
+        "Y1": {
+          "category": "Y",
+          "position": [
+            0,
+            0
+          ],
+          "holder": null,
+          "inspected": false,
+          "delivered": false
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            1,
+            0
+          ],
+          "recipe": {
+            "X": 2,
+            "Y": 1
+          },
+          "delivered_ids": []
+        }
+      },
+      "score": 0
+    },
+    "a01_holds_x1": {
+      "width": 3,
+      "height": 2,
+      "capacity": 2,
+      "actors": {
+        "A01": [
+          0,
+          0
+        ],
+        "A02": [
+          0,
+          0
+        ],
+        "A03": [
+          0,
+          0
+        ],
+        "A04": [
+          0,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": null,
+          "holder": "A01",
+          "inspected": true,
+          "delivered": false
+        },
+        "X2": {
+          "category": "X",
+          "position": [
+            0,
+            0
+          ],
+          "holder": null,
+          "inspected": false,
+          "delivered": false
+        },
+        "Y1": {
+          "category": "Y",
+          "position": [
+            0,
+            0
+          ],
+          "holder": null,
+          "inspected": false,
+          "delivered": false
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            1,
+            0
+          ],
+          "recipe": {
+            "X": 2,
+            "Y": 1
+          },
+          "delivered_ids": []
+        }
+      },
+      "score": 0
+    },
+    "a01_full": {
+      "width": 3,
+      "height": 2,
+      "capacity": 2,
+      "actors": {
+        "A01": [
+          0,
+          0
+        ],
+        "A02": [
+          0,
+          0
+        ],
+        "A03": [
+          0,
+          0
+        ],
+        "A04": [
+          0,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": null,
+          "holder": "A01",
+          "inspected": true,
+          "delivered": false
+        },
+        "X2": {
+          "category": "X",
+          "position": null,
+          "holder": "A01",
+          "inspected": false,
+          "delivered": false
+        },
+        "Y1": {
+          "category": "Y",
+          "position": [
+            0,
+            0
+          ],
+          "holder": null,
+          "inspected": false,
+          "delivered": false
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            1,
+            0
+          ],
+          "recipe": {
+            "X": 2,
+            "Y": 1
+          },
+          "delivered_ids": []
+        }
+      },
+      "score": 0
+    },
+    "a02_full": {
+      "width": 3,
+      "height": 2,
+      "capacity": 2,
+      "actors": {
+        "A01": [
+          0,
+          0
+        ],
+        "A02": [
+          0,
+          0
+        ],
+        "A03": [
+          0,
+          0
+        ],
+        "A04": [
+          0,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": null,
+          "holder": "A02",
+          "inspected": false,
+          "delivered": false
+        },
+        "X2": {
+          "category": "X",
+          "position": null,
+          "holder": "A02",
+          "inspected": false,
+          "delivered": false
+        },
+        "Y1": {
+          "category": "Y",
+          "position": null,
+          "holder": "A01",
+          "inspected": false,
+          "delivered": false
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            1,
+            0
+          ],
+          "recipe": {
+            "X": 2,
+            "Y": 1
+          },
+          "delivered_ids": []
+        }
+      },
+      "score": 0
+    },
+    "ready_to_deliver": {
+      "width": 3,
+      "height": 2,
+      "capacity": 2,
+      "actors": {
+        "A01": [
+          1,
+          0
+        ],
+        "A02": [
+          1,
+          0
+        ],
+        "A03": [
+          1,
+          0
+        ],
+        "A04": [
+          1,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": [
+            1,
+            0
+          ],
+          "holder": null,
+          "inspected": true,
+          "delivered": false
+        },
+        "X2": {
+          "category": "X",
+          "position": [
+            1,
+            0
+          ],
+          "holder": null,
+          "inspected": true,
+          "delivered": false
+        },
+        "Y1": {
+          "category": "Y",
+          "position": [
+            1,
+            0
+          ],
+          "holder": null,
+          "inspected": true,
+          "delivered": false
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            1,
+            0
+          ],
+          "recipe": {
+            "X": 2,
+            "Y": 1
+          },
+          "delivered_ids": []
+        }
+      },
+      "score": 0
+    },
+    "delivered": {
+      "width": 3,
+      "height": 2,
+      "capacity": 2,
+      "actors": {
+        "A01": [
+          1,
+          0
+        ],
+        "A02": [
+          1,
+          0
+        ],
+        "A03": [
+          1,
+          0
+        ],
+        "A04": [
+          1,
+          0
+        ]
+      },
+      "items": {
+        "X1": {
+          "category": "X",
+          "position": null,
+          "holder": null,
+          "inspected": true,
+          "delivered": true
+        },
+        "X2": {
+          "category": "X",
+          "position": null,
+          "holder": null,
+          "inspected": true,
+          "delivered": true
+        },
+        "Y1": {
+          "category": "Y",
+          "position": null,
+          "holder": null,
+          "inspected": true,
+          "delivered": true
+        }
+      },
+      "tasks": {
+        "T01": {
+          "destination": [
+            1,
+            0
+          ],
+          "recipe": {
+            "X": 2,
+            "Y": 1
+          },
+          "delivered_ids": [
+            "X1",
+            "X2",
+            "Y1"
+          ]
+        }
+      },
+      "score": 1
+    }
+  },
+  "cases": [
+    {
+      "id": "wait-ok",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "WAIT"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "WAIT"
+      }
+    },
+    {
+      "id": "move-ok",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "MOVE",
+        "x": 1,
+        "y": 0
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "MOVE"
+      }
+    },
+    {
+      "id": "inspect-ok",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "INSPECT",
+        "item_id": "X1"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "INSPECT"
+      }
+    },
+    {
+      "id": "pick-ok",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "PICK",
+        "item_id": "X1"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "PICK"
+      }
+    },
+    {
+      "id": "drop-ok",
+      "state": "a01_holds_x1",
+      "actor_id": "A01",
+      "action": {
+        "type": "DROP",
+        "item_id": "X1"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "DROP"
+      }
+    },
+    {
+      "id": "handoff-ok",
+      "state": "a01_holds_x1",
+      "actor_id": "A01",
+      "action": {
+        "type": "HANDOFF",
+        "item_id": "X1",
+        "recipient_id": "A02"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "HANDOFF"
+      }
+    },
+    {
+      "id": "deliver-ok",
+      "state": "ready_to_deliver",
+      "actor_id": "A04",
+      "action": {
+        "type": "DELIVER",
+        "task_id": "T01",
+        "item_ids": [
+          "X1",
+          "X2",
+          "Y1"
+        ]
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": true,
+        "reason": "OK",
+        "type": "DELIVER"
+      }
+    },
+    {
+      "id": "unknown-actor",
+      "state": "initial",
+      "actor_id": "A99",
+      "action": {
+        "type": "WAIT"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "UNKNOWN_ACTOR",
+        "type": "WAIT"
+      }
+    },
+    {
+      "id": "invalid-schema-string",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "MOVE",
+        "x": "1",
+        "y": 0
+      },
+      "action_schema": "rejects",
+      "expected": {
+        "accepted": false,
+        "reason": "INVALID_SCHEMA",
+        "type": "MOVE"
+      }
+    },
+    {
+      "id": "invalid-schema-float-coordinate",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "MOVE",
+        "x": 1.0,
+        "y": 0
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "INVALID_SCHEMA",
+        "type": "MOVE"
+      }
+    },
+    {
+      "id": "invalid-schema-unknown-type",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "DANCE"
+      },
+      "action_schema": "rejects",
+      "expected": {
+        "accepted": false,
+        "reason": "INVALID_SCHEMA",
+        "type": "UNKNOWN"
+      }
+    },
+    {
+      "id": "out-of-bounds",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "MOVE",
+        "x": -1,
+        "y": 0
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "OUT_OF_BOUNDS",
+        "type": "MOVE"
+      }
+    },
+    {
+      "id": "not-adjacent",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "MOVE",
+        "x": 1,
+        "y": 1
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "NOT_ADJACENT",
+        "type": "MOVE"
+      }
+    },
+    {
+      "id": "unknown-item",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "PICK",
+        "item_id": "Z9"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "UNKNOWN_ITEM",
+        "type": "PICK"
+      }
+    },
+    {
+      "id": "already-delivered-item",
+      "state": "delivered",
+      "actor_id": "A01",
+      "action": {
+        "type": "PICK",
+        "item_id": "X1"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "ALREADY_DELIVERED",
+        "type": "PICK"
+      }
+    },
+    {
+      "id": "already-delivered-task",
+      "state": "delivered",
+      "actor_id": "A04",
+      "action": {
+        "type": "DELIVER",
+        "task_id": "T01",
+        "item_ids": [
+          "X1",
+          "X2",
+          "Y1"
+        ]
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "ALREADY_DELIVERED",
+        "type": "DELIVER"
+      }
+    },
+    {
+      "id": "not-available",
+      "state": "a01_holds_x1",
+      "actor_id": "A02",
+      "action": {
+        "type": "PICK",
+        "item_id": "X1"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "NOT_AVAILABLE",
+        "type": "PICK"
+      }
+    },
+    {
+      "id": "capacity-pick",
+      "state": "a01_full",
+      "actor_id": "A01",
+      "action": {
+        "type": "PICK",
+        "item_id": "Y1"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "CAPACITY",
+        "type": "PICK"
+      }
+    },
+    {
+      "id": "capacity-handoff",
+      "state": "a02_full",
+      "actor_id": "A01",
+      "action": {
+        "type": "HANDOFF",
+        "item_id": "Y1",
+        "recipient_id": "A02"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "CAPACITY",
+        "type": "HANDOFF"
+      }
+    },
+    {
+      "id": "not-held",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "DROP",
+        "item_id": "X1"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "NOT_HELD",
+        "type": "DROP"
+      }
+    },
+    {
+      "id": "unknown-recipient",
+      "state": "a01_holds_x1",
+      "actor_id": "A01",
+      "action": {
+        "type": "HANDOFF",
+        "item_id": "X1",
+        "recipient_id": "A99"
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "UNKNOWN_RECIPIENT",
+        "type": "HANDOFF"
+      }
+    },
+    {
+      "id": "unknown-task",
+      "state": "ready_to_deliver",
+      "actor_id": "A04",
+      "action": {
+        "type": "DELIVER",
+        "task_id": "T99",
+        "item_ids": [
+          "X1",
+          "X2",
+          "Y1"
+        ]
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "UNKNOWN_TASK",
+        "type": "DELIVER"
+      }
+    },
+    {
+      "id": "wrong-destination",
+      "state": "initial",
+      "actor_id": "A01",
+      "action": {
+        "type": "DELIVER",
+        "task_id": "T01",
+        "item_ids": [
+          "X1",
+          "X2",
+          "Y1"
+        ]
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "WRONG_DESTINATION",
+        "type": "DELIVER"
+      }
+    },
+    {
+      "id": "wrong-recipe",
+      "state": "ready_to_deliver",
+      "actor_id": "A04",
+      "action": {
+        "type": "DELIVER",
+        "task_id": "T01",
+        "item_ids": [
+          "X1"
+        ]
+      },
+      "action_schema": "accepts",
+      "expected": {
+        "accepted": false,
+        "reason": "WRONG_RECIPE",
+        "type": "DELIVER"
+      }
+    }
+  ]
+}

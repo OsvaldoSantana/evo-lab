@@ -1,0 +1,2 @@
+FAIL valid/run/complete.json: engine rejected it
+schemas: FAIL (1 failures; cli documents: 3, engine cases: 24, invalid_engine: 12, invalid_schema: 31, sweep events: 1066, valid: 24)

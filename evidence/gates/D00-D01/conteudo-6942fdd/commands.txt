@@ -1,0 +1,5 @@
+release | 2026-12-25T23:09:17Z | exit 0 | uv run -q --locked python scripts/verify.py --profile release --output <tmp>/out-c/release
+g01 | 2026-12-25T23:12:10Z | exit 0 | uv run -q --locked python scripts/verify_g01.py --output <tmp>/out-c/control
+schemas | 2026-12-25T23:12:16Z | exit 0 | uv run -q --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
+schemas-corrompido | 2026-12-25T23:12:21Z | exit 1 | uv run -q --locked --with jsonschema==4.26.0 python scripts/check_schemas.py --examples <tmp>/corrupt
+diffstat | 2026-12-25T23:12:21Z | exit 0 | git diff --stat b6c6b1f4e94a6488c3576bb38112eb989062c6c5 HEAD

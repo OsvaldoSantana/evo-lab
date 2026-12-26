@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:evo:schema:v1:result",
+  "title": "Resultado de uma oportunidade (aceite ou erro)",
+  "$comment": "Saída de domain.step. P0.md aceita qualquer código estável não vazio; este schema fixa o conjunto que o motor emite hoje. Erros operacionais (CLI, ledger, replay) não são JSON: mensagem em stderr e código de saída 2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "accepted",
+    "reason",
+    "type"
+  ],
+  "properties": {
+    "accepted": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "OK",
+        "ALREADY_DELIVERED",
+        "CAPACITY",
+        "INVALID_SCHEMA",
+        "NOT_ADJACENT",
+        "NOT_AVAILABLE",
+        "NOT_HELD",
+        "OUT_OF_BOUNDS",
+        "UNKNOWN_ACTOR",
+        "UNKNOWN_ITEM",
+        "UNKNOWN_RECIPIENT",
+        "UNKNOWN_TASK",
+        "WRONG_DESTINATION",
+        "WRONG_RECIPE"
+      ]
+    },
+    "type": {
+      "enum": [
+        "WAIT",
+        "MOVE",
+        "INSPECT",
+        "PICK",
+        "DROP",
+        "HANDOFF",
+        "DELIVER",
+        "UNKNOWN"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "reason": {
+            "const": "OK"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accepted": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "accepted": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "WAIT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "OK",
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "MOVE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "OK",
+              "OUT_OF_BOUNDS",
+              "NOT_ADJACENT",
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "INSPECT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "OK",
+              "UNKNOWN_ITEM",
+              "ALREADY_DELIVERED",
+              "NOT_AVAILABLE",
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "PICK"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "OK",
+              "UNKNOWN_ITEM",
+              "ALREADY_DELIVERED",
+              "NOT_AVAILABLE",
+              "CAPACITY",
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "DROP"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "OK",
+              "UNKNOWN_ITEM",
+              "ALREADY_DELIVERED",
+              "NOT_HELD",
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "HANDOFF"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "OK",
+              "UNKNOWN_ITEM",
+              "ALREADY_DELIVERED",
+              "NOT_HELD",
+              "UNKNOWN_RECIPIENT",
+              "NOT_AVAILABLE",
+              "CAPACITY",
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "DELIVER"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "OK",
+              "UNKNOWN_TASK",
+              "ALREADY_DELIVERED",
+              "WRONG_DESTINATION",
+              "UNKNOWN_ITEM",
+              "NOT_AVAILABLE",
+              "WRONG_RECIPE",
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "UNKNOWN"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "UNKNOWN_ACTOR",
+              "INVALID_SCHEMA"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
