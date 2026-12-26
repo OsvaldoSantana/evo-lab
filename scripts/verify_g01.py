@@ -44,7 +44,10 @@ PROTECTED = [
 ]
 CONTROL, LEDGER = "src/evo/control.py", "src/evo/ledger.py"
 MANIFEST, CLI = "src/evo/manifest.py", "src/evo/control_cli.py"
+MAIN = "src/evo/__main__.py"
 TESTS = ["tests/test_control.py", "tests/test_export.py"]
+TESTS += ["tests/test_checkpoint.py", "tests/test_checkpoint_processes.py"]
+TESTS += ["tests/test_cli_refusals.py"]
 MUTATIONS = {
     "K01_IGNORE_PAUSE": (CONTROL, 'if run.status != "running" or run.epoch', "if run.epoch"),
     "K02_IGNORE_EPOCH": (CONTROL, "or run.epoch != epoch or", "or"),
@@ -132,6 +135,87 @@ MUTATIONS = {
         CLI,
         "controller.export_bound if args.with_manifest else",
         "controller.export if args.with_manifest else",
+    ),
+    # Round checkpoint (contract section 9) and the recording done by `demo`.
+    "K31_CHECKPOINT_NOT_WRITTEN": (
+        CONTROL,
+        "                self._write_checkpoint(run, event, state)\n",
+        "                pass\n",
+    ),
+    "K32_BOUNDARY_SHIFTED": (
+        CONTROL,
+        'seq % len(state["actors"]) == 0',
+        'seq % len(state["actors"]) == 1',
+    ),
+    "K33_CHECKPOINT_NOT_ATOMIC": (
+        CONTROL,
+        "self._append_checked(run_id, run.ledger, event, state)\n",
+        "self._append_checked(run_id, run.ledger, event, state)\n"
+        '            self._conn.execute("COMMIT")\n'
+        '            self._conn.execute("BEGIN")\n',
+    ),
+    "K34_ROW_COUNT_UNCHECKED": (
+        CONTROL,
+        "if [event_id for (event_id,) in found] != closed:",
+        "if False:",
+    ),
+    "K35_STATE_HASH_UNCHECKED": (CONTROL, "or digest != recorded.encode()", "or False"),
+    "K36_STATE_TEXT_UNCHECKED": (
+        CONTROL,
+        "or hashlib.sha256(state).hexdigest() != recorded",
+        "or False",
+    ),
+    "K37_COLUMN_TYPE_UNCHECKED": (CONTROL, 'columns[0::2] != ["text", "text", "text"]', "False"),
+    "K38_RNG_UNCHECKED": (CONTROL, "or rng_state != expected.encode()", "or False"),
+    "K39_DEFINITION_UNCHECKED": (
+        CONTROL,
+        'if found != ("table", _CHECKPOINTS.encode()):',
+        "if False:",
+    ),
+    "K40_MISSING_TABLE_TOLERATED": (
+        CONTROL,
+        "            if required:\n"
+        '                raise ValueError("Checkpoint table is missing")\n',
+        "",
+    ),
+    "K41_START_RECREATES_TABLE": (CONTROL, "if marked is not None:", "if False:"),
+    "K42_HASH_WITHOUT_MARKER": (
+        CONTROL,
+        '"contract": contract,\n',
+        '"contract": CONTRACT,\n',
+    ),
+    "K43_ROW_TOLERATED_IN_PREVIOUS_RECORD": (
+        CONTROL,
+        '        actors = run.ledger["state"]["actors"]\n',
+        "        if not required:\n            return\n"
+        '        actors = run.ledger["state"]["actors"]\n',
+    ),
+    "K44_MEMO_WITHOUT_SEED": (
+        CONTROL,
+        "key = (seed, tuple(sorted(actors)))",
+        "key = tuple(sorted(actors))",
+    ),
+    "K45_MEMO_WITHOUT_ACTORS": (CONTROL, "key = (seed, tuple(sorted(actors)))", "key = seed"),
+    "K46_DEMO_WITHOUT_CANCEL": (MAIN, "controller.cancel(args.run_id)", "pass"),
+    "K47_DEMO_EVENT_PLAIN_EQUALITY": (
+        MAIN,
+        "if _canonical(confirmed) != _canonical(event):",
+        "if confirmed != event:",
+    ),
+    "K48_DEMO_STORED_PLAIN_EQUALITY": (
+        MAIN,
+        "if _canonical(stored) != _canonical(expected):",
+        "if stored != expected:",
+    ),
+    "K49_LEDGER_CHECK_PLAIN_EQUALITY": (
+        MAIN,
+        "if _canonical(stored) != _canonical(saved):",
+        "if stored != saved:",
+    ),
+    "K50_DEMO_CHECKPOINTS_UNREAD": (
+        MAIN,
+        'if controller.status(args.run_id)["status"] != run["stop_reason"]:',
+        "if False:",
     ),
 }
 
