@@ -133,6 +133,11 @@ class CheckpointCase(unittest.TestCase):
         self.dir = guarded_folder(self)
         self.db = self.dir / "lab.db"
 
+    def restored(self, pristine: bytes) -> Controller:
+        """Put the file back and open it anew: no page cache survives the copy."""
+        self.db.write_bytes(pristine)
+        return self.open()
+
     def open(self, path: Path | None = None, **kwargs) -> Controller:
         controller = Controller(path or self.db, **kwargs)
         self.addCleanup(controller.close)
@@ -342,8 +347,7 @@ class TamperedCheckpoints(CheckpointCase):
         for name, (statements, message) in alterations().items():
             for warm in (False, True):
                 with self.subTest(name, warm=warm):
-                    self.db.write_bytes(pristine)
-                    controller = self.open()
+                    controller = self.restored(pristine)
                     if warm:
                         controller.status("r")
                     execute(self.db, *statements)
@@ -433,11 +437,12 @@ class TableAndRecordFormat(CheckpointCase):
         }
         for name, (contract, resealed, message) in cases.items():
             with self.subTest(name):
-                self.db.write_bytes(pristine)
+                controller = self.restored(pristine)
                 mark(self.db, "r", contract, resealed=resealed)
                 self.assertEveryOperationRefuses(message, controller)
+                controller.close()
         with self.subTest("previous record upgraded"):
-            self.db.write_bytes(pristine)
+            controller = self.restored(pristine)
             execute(self.db, "DELETE FROM checkpoints")
             mark(self.db, "r", LEGACY)
             controller.status("r")
@@ -507,9 +512,10 @@ class PreviousRecords(CheckpointCase):
         }
         for name, (statement, message) in cases.items():
             with self.subTest(name):
-                self.db.write_bytes(pristine)
+                controller = self.restored(pristine)
                 execute(self.db, statement)
                 self.assertEveryOperationRefuses(message, controller)
+                controller.close()
 
 
 class ExpectedGeneratorState(CheckpointCase):

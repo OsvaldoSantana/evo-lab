@@ -8,7 +8,7 @@ import sqlite3
 from pathlib import Path
 
 from evo import control_cli
-from evo.domain import step
+from evo.control import Controller
 from evo.ledger import Ledger, _canonical
 from evo.scheduler import replay, run_scripted
 
@@ -47,13 +47,15 @@ def main() -> int:
                 raise ValueError("database and export must be different files")
             ledger_verified = False
             if args.database:
-                with Ledger(args.database) as ledger:
-                    current = ledger.create(args.run_id, scenario)
+                # Recorded as a controlled run, so that closed rounds get checkpoints.
+                with Controller(args.database, create=True) as controller:
+                    claim = controller.start(args.run_id, scenario, plans, args.seed, args.rounds)
                     for event in run["events"]:
-                        current, result = step(current, event["actor_id"], event["action"])
-                        if result != event["result"]:
+                        confirmed, _ = controller.advance(args.run_id, claim["epoch"])
+                        if _canonical(confirmed) != _canonical(event):
                             raise ValueError("event mismatch before persistence")
-                        ledger.append(args.run_id, event, current)
+                    if run["stop_reason"] == "cancelled":
+                        controller.cancel(args.run_id)
                 with Ledger(args.database) as ledger:
                     stored = ledger.load(args.run_id)
                     expected = {
@@ -63,6 +65,9 @@ def main() -> int:
                     }
                     # Canonical text, because 1 == True == 1.0 in Python.
                     if _canonical(stored) != _canonical(expected):
+                        raise ValueError("persisted run does not match the replay")
+                with Controller(args.database) as controller:
+                    if controller.status(args.run_id)["status"] != run["stop_reason"]:
                         raise ValueError("persisted run does not match the replay")
                     ledger_verified = True
             if args.output:

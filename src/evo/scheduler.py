@@ -47,12 +47,17 @@ def _settings(seed: int, max_rounds: int, stop_after: int | None) -> None:
         raise ValueError("invalid stop_after")
 
 
+def _round_order(rng: Random, actors: dict) -> list[str]:
+    """Draw one round's turns; the only use the schedule makes of its generator."""
+    order = sorted(actors)
+    rng.shuffle(order)
+    return order
+
+
 def _schedule(actors: dict, seed: int, max_rounds: int) -> Iterator[tuple[int, str]]:
     rng = Random(seed)
     for round_no in range(1, max_rounds + 1):
-        order = sorted(actors)
-        rng.shuffle(order)
-        for actor in order:
+        for actor in _round_order(rng, actors):
             yield round_no, actor
 
 
