@@ -379,6 +379,28 @@ MUTATIONS = {
         "if database is None and not expected_error:",
         "if not expected_error:",
     ),
+    "K100_ERROR_OF_THE_PATH_REFUSED": (INCIDENTS, "return not _is_loop(error)", "return False"),
+    "K101_LOOP_AS_FAILURE": (INCIDENTS, "return not _is_loop(error)", "return True"),
+    "K102_LOOP_OF_WINDOWS_AS_FAILURE": (
+        INCIDENTS,
+        'or getattr(exc, "winerror", None) == _WINDOWS_LOOP',
+        "",
+    ),
+    "K103_CAUSE_OF_THE_ERROR_IGNORED": (INCIDENTS, "else exc.__cause__\n", "else None\n"),
+    "K104_EXISTING_OUTPUT_AS_FAILURE": (INCIDENTS, "not isinstance(exc, FileExistsError)", "True"),
+    "K105_RESERVED_NAME_IN_CAPITALS": (INCIDENTS, "name.lower()", "name"),
+    "K106_RESERVED_NAME_OF_A_LINK": (
+        INCIDENTS,
+        "(os.fspath(path), os.path.realpath(path))",
+        "(os.fspath(path),)",
+    ),
+    "K107_DEMO_CREATES_ANOTHER_DATABASE": (
+        MAIN,
+        "incidents.require_present(args.database)",
+        "pass",
+    ),
+    "K108_OUTPUT_OF_DEMO_UNRECORDED": (MAIN, "with incidents.io_step(), args", "with args"),
+    "K109_OUTPUT_OF_CONTROL_UNRECORDED": (CLI, "with io_step(), args", "with args"),
 }
 
 
