@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -49,14 +50,18 @@ def main() -> int:
     command = args.action if args.command == "control" else args.command
     database = None if command == "ledger-check" else getattr(args, "database", None)
     try:
+        incidents.check_names(database, getattr(args, "output", None))
         if args.command == "demo":
             scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
             plans = json.loads(Path(args.plans).read_text(encoding="utf-8"))
             run = run_scripted(scenario, plans, args.seed, args.rounds, args.stop_after)
             replay(run)
-            if args.output and args.output.exists():
+            with incidents.io_step():
+                exists = args.output is not None and args.output.exists()
+            if exists:
                 raise ValueError("refusing to overwrite an existing run export")
-            if args.database and args.output and args.database.resolve() == args.output.resolve():
+            paths = [os.path.realpath(path) for path in (args.database, args.output) if path]
+            if len(paths) == 2 and paths[0] == paths[1]:
                 raise ValueError("database and export must be different files")
             ledger_verified = False
             if args.database:
@@ -74,6 +79,7 @@ def main() -> int:
                         ended, status = controller.finish(args.run_id, claim["epoch"], count)
                         if not ended:
                             raise ValueError(_interrupted(args.run_id, status, count))
+                incidents.require_present(args.database)
                 with Ledger(args.database) as ledger:
                     stored = ledger.load(args.run_id)
                     expected = {
@@ -89,9 +95,9 @@ def main() -> int:
                         raise ValueError("persisted run does not match the replay")
                     ledger_verified = True
             if args.output:
-                with args.output.open("x", encoding="utf-8") as file:
+                with incidents.io_step(), args.output.open("x", encoding="utf-8") as file:
                     file.write(indented(run) + "\n")
-            print(
+            incidents.emit(
                 json.dumps(
                     {
                         "score": run["final_state"]["score"],
