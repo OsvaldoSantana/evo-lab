@@ -1,0 +1,46 @@
+# Controle negativo (H1): testes novos sem a correção. Linhas de asserção e resumo de cada execução.
+
+## Antes de qualquer correção, base f4ae052 (pytest tests/test_git_env.py ops/pr-size -k 'leaves_the_pointed or reads_its_own'), exit 1
+E       AssertionError: assert '1a9b3a2a0bc4...584531931bf1a' == 'f4ae052c6206...9872e5cff93fa'
+E         - f4ae052c620667514f08d010c3d9872e5cff93fa
+E         + 1a9b3a2a0bc42d53321881a85e1584531931bf1a
+E       AssertionError: ['<tmp>/test_this_file_leaves_the_poin0/disposable/.git/HEAD', '<tmp>/te.../logs/refs/heads/main', '<tmp>/test_this_file_leaves
+E       assert not ['<tmp>/test_this_file_leaves_the_poin0/disposable/.git/HEAD', '<tmp>/te.../logs/refs/heads/main', '<tmp>/test_this_file_leaves_the_
+E       AssertionError: ['<tmp>/test_this_file_leaves_the_poin1/disposable/.git/HEAD', '<tmp>/te...-root/pytest-2/test_this_file_leaves_the_poin1/disposable/.git/objects/05/c
+E       assert not ['<tmp>/test_this_file_leaves_the_poin1/disposable/.git/HEAD', '<tmp>/te...-root/pytest-2/test_this_file_leaves_the_poin1/disposable/.git/objects/05/c48713
+FAILED tests/test_git_env.py::test_scan_reads_its_own_repository - AssertionE...
+FAILED ops/pr-size/test_pr_size.py::test_this_file_leaves_the_pointed_repository_alone[git_dir]
+FAILED ops/pr-size/test_pr_size.py::test_this_file_leaves_the_pointed_repository_alone[every_variable]
+3 failed, 31 deselected in 3.02s
+
+## Correção aplicada, exceto em test_gate_scripts.py (pytest tests/test_git_env.py -k tests_leave), exit 1
+E       AssertionError: ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/5f', '.git/objects/5f/73b5d3131ac799150757ab81d2d9e082133778', ...]
+E       assert not ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/5f', '.git/objects/5f/73b5d3131ac799150757ab81d2d9e082133778', ...]
+E       AssertionError: ['.git/config']
+E       assert not ['.git/config']
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[git_dir]
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[every_variable]
+2 failed, 1 deselected in 1.55s
+
+## Correção aplicada, exceto em test_secret_rules.py (pytest tests/test_git_env.py -k tests_leave), exit 1
+E       AssertionError: ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/04', '.git/objects/04/14f5d750a54d3c3ecac24d309b35202a810178', ...]
+E       assert not ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/04', '.git/objects/04/14f5d750a54d3c3ecac24d309b35202a810178', ...]
+E       AssertionError: ['.git/config']
+E       assert not ['.git/config']
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[git_dir]
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[every_variable]
+2 failed, 1 deselected in 2.34s
+
+## Correção aplicada, exceto em test_pr_size.py (pytest ops/pr-size -k this_file_leaves), exit 1
+E       AssertionError: ['<tmp>/test_this_file_leaves_the_poin0/disposable/.git/HEAD', '<tmp>/te.../logs/refs/heads/main', '<tmp>/test_this_file_leaves
+E       assert not ['<tmp>/test_this_file_leaves_the_poin0/disposable/.git/HEAD', '<tmp>/te.../logs/refs/heads/main', '<tmp>/test_this_file_leaves_the_
+E       AssertionError: ['<tmp>/test_this_file_leaves_the_poin1/disposable/.git/HEAD', '<tmp>/te...-root/pytest-6/test_this_file_leaves_the_poin1/disposable/.git/objects/02/6
+E       assert not ['<tmp>/test_this_file_leaves_the_poin1/disposable/.git/HEAD', '<tmp>/te...-root/pytest-6/test_this_file_leaves_the_poin1/disposable/.git/objects/02/6d0830
+FAILED ops/pr-size/test_pr_size.py::test_this_file_leaves_the_pointed_repository_alone[git_dir]
+FAILED ops/pr-size/test_pr_size.py::test_this_file_leaves_the_pointed_repository_alone[every_variable]
+2 failed, 29 deselected in 3.43s
+
+## scan_g01.py da base, com GIT_DIR num descartável com um arquivo: exit 0, PASS lendo o outro
+commit no relatório: o do descartável; árvore 1 arquivo, histórico 1 arquivo, 0 achados
+
+## scan_g01.py da base, com GIT_DIR num descartável vazio: exit 1, secrets FAIL (ReadError)

@@ -1,0 +1,47 @@
+# Aceite e casos H2 a H5, clone limpo em fca5fb7, sem variáveis GIT_* salvo as escritas no comando.
+sync | exit 0 | 0.1s | uv sync --locked
+release | exit 0 | 176.8s | uv run --locked python scripts/verify.py --profile release --output <tmp>/acc-out/release
+g01 | exit 0 | 1012.7s | uv run --locked python scripts/verify_g01.py --output <tmp>/acc-out/g01
+schemas | exit 0 | 4.1s | uv run --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
+scan | exit 0 | 26.2s | uv run --locked python scripts/scan_g01.py --output <tmp>/acc-out/scan
+metrics | exit 0 | 0.5s | uv run --locked python -m pytest -q -p no:cacheprovider ops/metrics
+prsize | exit 0 | 9.2s | uv run --locked python -m pytest -q -p no:cacheprovider ops/pr-size
+suite | exit 0 | 104.8s | uv run --locked python -m pytest -q -p no:cacheprovider
+h2 | exit 0 | 9.3s | env GIT_DIR=<tmp>/acc-bait/.git GIT_WORK_TREE=<tmp>/acc-bait GIT_INDEX_FILE=<tmp>/acc-bait/.git/index GIT_OBJECT_DIRECTORY=<tmp>/acc-bait/.git/objects GIT_COMMON_DIR=<tmp>/acc-bait/.git uv run --locked python -m pytest -q -p no:cacheprovider tests/test_gate_scripts.py tests/test_secret_rules.py ops/pr-size/test_pr_size.py
+h2 | disposable unchanged (41 entries)
+h3-suite | exit 0 | 103.6s | env GIT_DIR=<tmp>/acc-bait/.git uv run --locked python -m pytest -q -p no:cacheprovider
+h3-suite | disposable unchanged (41 entries)
+h3-ops | exit 0 | 9.2s | env GIT_DIR=<tmp>/acc-bait/.git uv run --locked python -m pytest -q -p no:cacheprovider ops/metrics ops/pr-size
+h3-ops | disposable unchanged (41 entries)
+h5-scan | exit 0 | 25.2s | env GIT_DIR=<tmp>/acc-bait/.git uv run --locked python scripts/scan_g01.py --output <tmp>/acc-out/scan-gitdir
+h5-scan | disposable unchanged (41 entries)
+
+suite: 253 passed, 7931 subtests passed in 104.36s (0:01:44)
+h2: 54 passed, 244 subtests passed in 9.07s
+h3-suite: 253 passed, 7931 subtests passed in 103.16s (0:01:43)
+h3-ops: 58 passed, 74 subtests passed in 8.94s
+metrics: 27 passed, 74 subtests passed in 0.15s
+prsize: 31 passed in 8.92s
+schemas: schemas: PASS (0 failures; cli documents: 3, engine cases: 24, invalid_engine: 12, invalid_schema: 31, sweep events: 1066, valid: 24)
+release/tests (cobertura, 1000 sequências): 253 passed, 31931 subtests passed in 166.48s (0:02:46)
+
+g01:
+clean_tree: PASS
+protected: PASS
+tests: PASS
+replays: PASS
+stress: PASS
+mutations: PASS
+G01 control: PASS
+
+scan sem variável:
+dependencies: PASS
+secrets: PASS
+tree 422 files 4608 findings
+history 550 files 3112 findings
+scan com GIT_DIR:
+dependencies: PASS
+secrets: PASS
+tree 422 files 4608 findings
+history 550 files 3112 findings
+bloco secrets dos dois scans.json: idêntico
