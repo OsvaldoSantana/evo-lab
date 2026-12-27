@@ -1,3 +1,5 @@
+**Contrato à frente do código (019-B1, 27/12/2026 UTC):** faltam no código, até a entrega do B3 da missão 019-B, o `rules_hash` e a forma nova de `runtime_dependencies` (`contracts/CONTROL_G01.md` §11.2) e o código de saída 2 quando stdout ou stderr falha só no encerramento, com buffer, em que hoje sai 120 (§12.4). G01 segue em HOLD.
+
 # Status — fechamento documental de D00 e D01 (EVO-PROMPT-011), 26/12/2026
 O PR #28 foi integrado à `main` em `ba3c6bf`, depois de revisão independente e julgamento para merge técnico (**integrar não homologa**). **D00 em HOLD** (#3): falta a decisão do titular sobre o computador pessoal e a revisão desta entrega. **D01 em HOLD** (#4), por depender de D00. **G01 em HOLD** (#10). Esta missão é só documental: versões, licenças e ambientes em `docs/development/`; o identificador de modelo fica a registrar pelo gestor. Nenhum comportamento do produto mudou. Relatório: evidence/gates/D00-D01/correcao-011/handoff.md. Não iniciar EVO-02.
 
