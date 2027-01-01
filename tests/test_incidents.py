@@ -377,7 +377,10 @@ class Running(IncidentCase):
 
     def test_h10_lock_deadline(self) -> None:
         self.begin()
-        short = mock.patch.dict(Controller.__init__.__kwdefaults__, lock_timeout=0.1)
+        real = Controller.__init__
+        short = mock.patch.object(
+            Controller, "__init__", lambda *a, **k: real(*a, **{"lock_timeout": 0.1} | k)
+        )
         for command, mode, error in (
             ("pause", "IMMEDIATE", "TimeoutError"),
             ("cancel", "IMMEDIATE", "TimeoutError"),
@@ -394,7 +397,10 @@ class Running(IncidentCase):
     def test_h10_deadline_of_the_final_check_of_demo(self) -> None:
         other = sqlite3.connect(self.db, isolation_level=None)
         self.addCleanup(other.close)
-        short = mock.patch.dict(Ledger.__init__.__kwdefaults__, timeout=0.1)
+        real = Ledger.__init__
+        short = mock.patch.object(
+            Ledger, "__init__", lambda *a, **k: real(*a, **{"timeout": 0.1} | k)
+        )
         hold = mock.patch.object(
             incidents, "require_present", lambda _: other.execute("BEGIN EXCLUSIVE")
         )
