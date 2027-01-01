@@ -231,12 +231,12 @@ O arquivo é `<BANCO>.incidents.jsonl`: o caminho do banco como o comando o rece
 ### 12.2 O que é falha de E/S
 | Situação | Tratamento |
 | --- | --- |
-| Código primário `IOERR`, `FULL`, `READONLY` (inclusive `SQLITE_READONLY_DBMOVED`: banco movido ou apagado durante o comando), `BUSY`, `LOCKED` ou `PERM` | falha de E/S |
+| Código primário `IOERR`, `FULL`, `READONLY` (inclusive `SQLITE_READONLY_DBMOVED`: banco movido ou apagado durante o comando), `BUSY`, `LOCKED`, `PERM` ou `CORRUPT` (no Linux, o SQLite devolve `CORRUPT` também quando o sistema não consegue ler o arquivo) | falha de E/S |
 | Banco ausente do caminho na conferência final do `demo` (§9.3) | falha de E/S |
 | Prazo de lock esgotado (§3), inclusive o de 5 s da conferência final do `demo` (§9.3) | falha de E/S |
 | `CANTOPEN` | falha de E/S, salvo se, no momento da falha, o próprio caminho do banco for uma pasta (`start` e `demo`) ou não for arquivo regular (demais comandos): aí é recusa. Só `ENOENT` e `ENOTDIR` provam que o caminho não existe: qualquer outro erro ao consultá-lo (`EACCES`, `EIO` e semelhantes) é falha de E/S, salvo o laço, abaixo |
 | Erro ao gravar o arquivo de saída, inclusive pasta de saída ausente (`ENOENT`), ou ao escrever em stdout, inclusive com o leitor fechado | falha de E/S |
-| Código primário `CORRUPT`, `NOTADB`, `CONSTRAINT` ou `ERROR` | recusa: inconsistência continua visível no próprio banco, e toda operação a recusa (§5) |
+| Código primário `NOTADB`, `CONSTRAINT` ou `ERROR` | recusa: inconsistência continua visível no próprio banco, e toda operação a recusa (§5) |
 | Entrada inválida ou ilegível, inclusive arquivo de cenário ou de planos ausente; recusa de regra; saída já existente (`EEXIST`); interrupção do operador nos comandos `control` | recusa |
 | Laço de atalhos em qualquer parte do caminho do banco, em todos os comandos, inclusive `start` e `demo`, em que o SQLite devolve `CANTOPEN` | recusa, sem traceback |
 | Qualquer outro código primário do SQLite | falha de E/S |
@@ -267,6 +267,7 @@ A consulta do caminho decide pelo `errno`, e o erro dela nunca escapa como exce�
 | Ctrl-C não vira recusa: o comando termina pela interrupção, com traceback e sem registro (130 no shell, em Linux). O que foi confirmado permanece (§9.3) | `demo` |
 | Outro nome para o arquivo de incidentes, como um hardlink, não é reconhecido pela regra do nome reservado | todos os da §12.3 |
 | Banco que some entre a consulta do caminho e a abertura: pode surgir um banco vazio no lugar, e o resultado é recusa sem registro | conferência final do `demo`; comandos `control`, exceto `start` |
+| Banco com conteúdo corrompido também deixa registro, com `code` `SQLITE_CORRUPT`: o registro não distingue conteúdo inválido de leitura impossível | todos os da §12.3 |
 | Processo morto, queda de energia e mídia não deixam registro: ele depende de o comando receber o erro | todos os da §12.3 |
 | Duas falhas simultâneas no mesmo banco deixam duas linhas inteiras, talvez com uma vazia entre elas, em sistema de arquivos local no Linux. Em Windows e em rede não há garantia declarada | todos os da §12.3 |
 | Falha depois do trabalho feito também dá código 2: em `start`, `resume`, `pause`, `cancel` e `demo` a mudança pode estar confirmada; em `export`, `report` e `demo --output` o arquivo pode estar completo | os citados |
