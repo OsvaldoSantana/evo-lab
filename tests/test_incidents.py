@@ -62,7 +62,7 @@ class IncidentCase(ControlCase):
     def assertRecorded(
         self, result: tuple, database: Path, command: str, error: str, code: str | None
     ) -> None:
-        self.assertEqual(result[0], 2, result)
+        self.assertEqual((result[0], result[2].count("\n")), (2, 2), result)
         line, message = result[2].splitlines()
         expected = {
             "event": "io_failure",
