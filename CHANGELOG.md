@@ -1,6 +1,13 @@
 # Changelog
 Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
 
+## G01 — registro durável de falha de E/S (EVO-PROMPT-019-B, B1 e B2) — 01/01/2027
+- Falha de E/S em `control start, resume, pause, cancel, status, export, report` e em `demo --database` deixa uma linha JSON em `<BANCO>.incidents.jsonl` e em stderr (`contracts/CONTROL_G01.md` revisão 10, §12). É diagnóstico: nenhuma operação o lê. Banco com `SQLITE_CORRUPT` também deixa registro.
+- Nome de banco ou de saída terminado em `.incidents.jsonl` é recusado; laço de atalhos vira recusa sem traceback; a conferência final do `demo` não cria outro banco no lugar do que sumiu.
+- `src/evo/incidents.py` entra em `CRITICAL` do medidor de mutação; a medição completa não rodou. Matriz: MD-22, sem mudança de status.
+- O contrato está à frente do código em três pontos, listados no `STATUS.md`.
+- Situação: execução só do autor; QA, julgamento e Windows pendentes. Evidência: `evidence/gates/correcao-019b/`.
+
 ## G01 — verificação independente do relatório (EVO-PROMPT-019-A2) — 26/12/2026
 - Novo comando `control check-report ARQUIVO [--expect-manifest HASH]`, sem banco: confere o export pelas regras do `check-export`, recalcula `events` e `metrics` e compara em JSON canônico; de `verified_with`, só a forma (ADR-007, `contracts/CONTROL_G01.md` revisão 9, §11.1).
 - `src/evo/report.py` entra em `CRITICAL` do medidor de mutação; a medição completa não rodou.

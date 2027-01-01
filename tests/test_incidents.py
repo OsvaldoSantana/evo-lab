@@ -21,10 +21,12 @@ from unittest import mock
 from evo import incidents
 from evo.__main__ import main
 from evo.control import Controller
-from test_control import ControlCase
+from evo.ledger import Ledger
+from test_control import ControlCase, rows
 
 EXISTING = ("status", "pause", "resume", "cancel", "export", "report")  # never create a database
 CREATING = ("start", "demo")
+REAL_ADVANCE, REAL_STAT, REAL_OPEN = Controller.advance, os.stat, Path.open
 
 
 def coded(name: str) -> sqlite3.OperationalError:
@@ -86,6 +88,23 @@ class IncidentCase(ControlCase):
         self.assertEqual((result[0], result[2].count("\n")), (2, 1), result)
         self.assertTrue(result[2].startswith(f"EVO: {message}"), result[2])
         self.assertEqual(list(self.dir.rglob("*.incidents.jsonl")), [])
+
+    def stat_fails(self, path: Path, error: OSError):
+        def stat(target, *args, **kwargs):
+            if not isinstance(target, int) and os.fspath(target) == str(path):
+                raise error
+            return REAL_STAT(target, *args, **kwargs)
+
+        return mock.patch.object(os, "stat", stat)
+
+    def link(self, name: str, target: Path) -> tuple[Path, bool]:
+        """A symbolic link, or False where the system does not let us create one."""
+        path = self.dir / name
+        try:
+            path.symlink_to(target)
+        except OSError:
+            return path, False
+        return path, True
 
 
 class Classification(IncidentCase):
@@ -190,6 +209,66 @@ class DatabasePath(IncidentCase):
                 self.assertOnlyInStderr(result, "SQLITE_CANTOPEN")
         self.assertEqual(list(self.dir.iterdir()), [])
 
+    def test_h15_error_while_looking_at_the_path(self) -> None:
+        absent = self.dir / "absent.db"
+        for number, name in ((errno.EACCES, "EACCES"), (errno.EIO, "EIO")):
+            with self.subTest(error=name), self.stat_fails(absent, OSError(number, name)):
+                result = self.evo("control", "status", absent, "r")
+                self.assertRecorded(result, absent, "status", "OperationalError", "SQLITE_CANTOPEN")
+            demo = self.dir / f"{name}.db"
+            with self.subTest(demo=name), self.stat_fails(demo, OSError(number, name)):
+                result = self.evo(*self.arguments("demo", demo))
+                self.assertRecorded(result, demo, "demo", type(OSError(number, "")).__name__, name)
+        for log in self.dir.glob("*.incidents.jsonl"):
+            log.unlink()
+        loop = OSError(errno.EINVAL, "cannot be resolved")
+        loop.winerror = 1921
+        for command, path in (("status", absent), ("start", self.dir / "no" / "lab.db")):
+            with self.subTest(loop=command), self.stat_fails(path, loop):
+                self.assertRefused(self.evo("control", command, path, "r"))
+
+    def test_h16_loop_of_links(self) -> None:
+        for name in ("loop.db", "loop"):
+            looped, real = self.link(name, self.dir / name)
+            path = looped if name.endswith(".db") else looped / "lab.db"
+            for command in (*EXISTING, *CREATING):
+                with self.subTest(command=command, loop=name):
+                    if real:
+                        result = self.evo(*self.arguments(command, path))
+                    else:  # a folder that cannot be opened either, reported as a loop
+                        path = self.dir / "no" / "lab.db"
+                        with self.stat_fails(path, OSError(errno.ELOOP, "loop")):
+                            result = self.evo(*self.arguments(command, path))
+                    self.assertRefused(result)
+
+    def test_h20_reserved_name(self) -> None:
+        self.completed()
+        plain, reserved = self.dir / "plain.db", self.dir / "x.incidents.jsonl"
+        (self.dir / "sub").mkdir()
+        names = [reserved, self.dir / "X.INCIDENTS.JSONL", self.dir / "sub" / ".." / reserved.name]
+        targets = {}
+        for name, target in (("innocent.db", reserved), ("y.incidents.jsonl", plain)):
+            path, real = self.link(name, target)
+            names.append(path)
+            if not real:
+                targets[str(path)] = str(target)
+        resolve = os.path.realpath
+
+        def realpath(path, **kwargs):
+            return targets.get(os.fspath(path)) or resolve(path, **kwargs)
+
+        before = sorted(self.dir.iterdir())
+        message = "EVO: names ending in .incidents.jsonl are reserved\n"
+        with mock.patch.object(os.path, "realpath", realpath):
+            for name in names:
+                cases = [self.arguments(command, name) for command in (*EXISTING, *CREATING)]
+                cases += [self.arguments(c, self.db, name) for c in ("export", "report")]
+                cases += [self.arguments("demo", plain, name), ["demo", "--output", name]]
+                for case in cases:
+                    with self.subTest(case=[str(part) for part in case]):
+                        self.assertEqual(self.evo(*case), (2, "", message))
+        self.assertEqual(sorted(self.dir.iterdir()), before)
+
 
 class Record(IncidentCase):
     def failing(self, command: str = "status") -> tuple:
@@ -250,6 +329,223 @@ class Record(IncidentCase):
         self.assertIn("\\udcff", line)
         self.assertEqual(json.loads(line)["run_id"], run_id)
         self.assertEqual(self.log(self.db).read_bytes(), line.encode() + b"\n")
+
+    def test_h17_absent_stderr_leaves_stdout_clean(self) -> None:
+        self.begin()
+        out = io.StringIO()
+        argv = ["evo", "control", "status", str(self.db), "r"]
+        failure = mock.patch.object(Controller, "status", side_effect=coded("SQLITE_IOERR"))
+        with failure, mock.patch.object(sys, "argv", argv), mock.patch.object(sys, "stderr", None):
+            with redirect_stdout(out):
+                with self.assertRaises(SystemExit) as stopped:
+                    main()
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(json.loads(self.log(self.db).read_text())["code"], "SQLITE_IOERR")
+
+
+class Running(IncidentCase):
+    def interfere(self, at: int, action):
+        """`action(controller)` right before opportunity `at`, with the database open."""
+        turns = iter(range(1, 100))
+
+        def advance(controller, *args):
+            if next(turns) == at:
+                action(controller)
+            return REAL_ADVANCE(controller, *args)
+
+        return mock.patch.object(Controller, "advance", advance)
+
+    def test_h4_full_database_in_the_middle_of_an_opportunity(self) -> None:
+        def fill(controller) -> None:
+            controller._conn.execute("PRAGMA max_page_count = 1")  # no page beyond the present
+
+        for command in CREATING:
+            with self.subTest(command=command):
+                database = self.dir / f"{command}.db"
+                with self.interfere(6, fill):
+                    result = self.evo(*self.arguments(command, database))
+                self.assertRecorded(result, database, command, "OperationalError", "SQLITE_FULL")
+                with closing(sqlite3.connect(database)) as db:
+                    self.assertEqual(db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
+                status = json.loads(self.evo("control", "status", database, "r")[1])
+                self.assertEqual(status["status"], "running")
+                self.assertEqual(status["position"], len(rows(database)[1]))
+                if command == "start":
+                    last = json.loads(result[1].splitlines()[-1])
+                    self.assertEqual(status["position"], last["confirmed"])
+
+    def test_h10_lock_deadline(self) -> None:
+        self.begin()
+        real = Controller.__init__
+        short = mock.patch.object(
+            Controller, "__init__", lambda *a, **k: real(*a, **{"lock_timeout": 0.1} | k)
+        )
+        for command, mode, error in (
+            ("pause", "IMMEDIATE", "TimeoutError"),
+            ("cancel", "IMMEDIATE", "TimeoutError"),
+            ("status", "EXCLUSIVE", "OperationalError"),
+        ):
+            with self.subTest(command=command):
+                with closing(sqlite3.connect(self.db, isolation_level=None)) as other:
+                    other.execute(f"BEGIN {mode}")
+                    with short:
+                        result = self.evo("control", command, self.db, "r")
+                self.assertRecorded(result, self.db, command, error, "SQLITE_BUSY")
+                self.assertEqual(self.open().status("r")["status"], "running")
+
+    def test_h10_deadline_of_the_final_check_of_demo(self) -> None:
+        other = sqlite3.connect(self.db, isolation_level=None)
+        self.addCleanup(other.close)
+        real = Ledger.__init__
+        short = mock.patch.object(
+            Ledger, "__init__", lambda *a, **k: real(*a, **{"timeout": 0.1} | k)
+        )
+        hold = mock.patch.object(
+            incidents, "require_present", lambda _: other.execute("BEGIN EXCLUSIVE")
+        )
+        with short, hold:
+            result = self.evo(*self.arguments("demo", self.db, self.dir / "out.json"))
+        other.rollback()
+        self.assertRecorded(result, self.db, "demo", "OperationalError", "SQLITE_BUSY")
+        self.assertFalse((self.dir / "out.json").exists())
+        self.assertEqual(self.open().status("r")["status"], "complete")
+
+    def test_h12_database_moved_during_the_run(self) -> None:
+        for command in ("start", "resume"):
+            with self.subTest(command=command):
+                self.db = self.dir / f"{command}.db"
+                if command == "resume":
+                    self.paused_at(2)
+
+                def move(_) -> None:
+                    try:
+                        self.db.rename(self.dir / f"{command}-moved.db")
+                    except PermissionError:  # Windows keeps an open file in place
+                        raise coded("SQLITE_READONLY_DBMOVED") from None
+
+                with self.interfere(3, move):
+                    result = self.evo(*self.arguments(command, self.db))
+                self.assertRecorded(
+                    result, self.db, command, "OperationalError", "SQLITE_READONLY_DBMOVED"
+                )
+
+    def test_h19_database_gone_before_the_final_check_of_demo(self) -> None:
+        real = incidents.require_present
+
+        def moved(database: Path) -> None:
+            database.rename(self.dir / "moved.db")
+            real(database)
+
+        with mock.patch.object(incidents, "require_present", moved):
+            result = self.evo(*self.arguments("demo", self.db))
+        self.assertRecorded(result, self.db, "demo", "FileNotFoundError", "ENOENT")
+        self.assertFalse(self.db.exists())
+
+
+class Output(IncidentCase):
+    def test_h9_output_that_cannot_be_written(self) -> None:
+        self.completed()
+
+        def cut(path, mode="r", *args, **kwargs):
+            file = REAL_OPEN(path, mode, *args, **kwargs)
+            if mode == "x":
+                write = file.write
+
+                def half(text):
+                    write(text[: len(text) // 2])
+                    raise OSError(errno.ENOSPC, "full")
+
+                file.write = half
+            return file
+
+        for command, check in (
+            (["export"], ["replay"]),
+            (["export", "--with-manifest"], ["control", "check-export"]),
+            (["report"], ["control", "check-report"]),
+            (["demo"], ["replay"]),
+        ):
+            with self.subTest(command=command):
+                database = self.dir / "demo.db" if command == ["demo"] else self.db
+                before = rows(database) if database == self.db else None
+                missing = self.dir / "no" / "out.json"
+                args = self.arguments(command[0], database, missing) + command[1:]
+                self.assertRecorded(
+                    self.evo(*args), database, command[0], "FileNotFoundError", "ENOENT"
+                )
+                if command == ["demo"]:
+                    database = self.dir / "demo2.db"
+                output = self.dir / f"{'-'.join(command)}.json"
+                args = self.arguments(command[0], database, output) + command[1:]
+                with mock.patch.object(Path, "open", cut):
+                    result = self.evo(*args)
+                self.assertRecorded(result, database, command[0], "OSError", "ENOSPC")
+                self.assertGreater(output.stat().st_size, 0)
+                self.assertEqual(self.evo(*check, output)[0], 2)
+                if before is not None:
+                    self.assertEqual(rows(database), before)
+
+    def test_stdout_whose_reader_is_gone(self) -> None:
+        class Closed(io.StringIO):
+            def write(self, text):
+                raise BrokenPipeError(errno.EPIPE, "Broken pipe")
+
+        for command in CREATING:
+            with self.subTest(command=command):
+                database = self.dir / f"{command}.db"
+                argv = ["evo", *map(str, self.arguments(command, database))]
+                err = io.StringIO()
+                with mock.patch.object(sys, "argv", argv), redirect_stderr(err):
+                    with redirect_stdout(Closed()), self.assertRaises(SystemExit) as stopped:
+                        main()
+                result = (stopped.exception.code, "", err.getvalue())
+                self.assertRecorded(result, database, command, "BrokenPipeError", "EPIPE")
+                # What was confirmed stays: one event of `start`, the whole run of `demo`.
+                status = json.loads(self.evo("control", "status", database, "r")[1])
+                expected = ("running", 1) if command == "start" else ("complete", 19)
+                self.assertEqual((status["status"], status["position"]), expected)
+
+    def test_h20_loop_in_the_folder_of_the_output(self) -> None:
+        looped, real = self.link("loop", self.dir / "loop")
+        output = looped / "out.json"  # without links, a folder that is not there
+        result = self.evo(*self.arguments("demo", self.db, output))
+        entry = json.loads(result[2].splitlines()[0])
+        self.assertEqual((result[0], entry["recorded"]), (2, True))
+        if real:
+            self.assertEqual(entry["code"], "ELOOP")
+        self.assertEqual(self.evo("demo", "--output", output)[0], 2)
+
+    def test_error_while_looking_at_the_output_of_demo(self) -> None:
+        output = self.dir / "out.json"
+        with self.stat_fails(output, OSError(errno.EIO, "injected")):
+            result = self.evo(*self.arguments("demo", self.db, output))
+        self.assertRecorded(result, self.db, "demo", "OSError", "EIO")
+        self.assertFalse(self.db.exists())
+
+    def test_h11_ordinary_refusals_keep_their_message(self) -> None:
+        self.completed()
+        taken = self.dir / "taken.json"
+        taken.write_text("mine", encoding="utf-8")
+        absent = self.dir / "absent.json"
+        exists = f"[Errno {errno.EEXIST}] File exists: {str(taken)!r}"
+        for args, message in (
+            (["control", "pause", self.db, "r"], "Run is complete; cannot become paused"),
+            (["control", "status", self.db, "x"], "Unknown run ID"),
+            (["control", "start", self.db, "r"], "Duplicate run ID or invalid run record"),
+            (["control", "export", self.db, "r", taken], exists),
+            (["control", "report", self.db, "r", taken], exists),
+            (
+                self.arguments("demo", self.dir / "new.db", taken),
+                "refusing to overwrite an existing run export",
+            ),
+            (
+                ["control", "start", self.db, "y", "--plans", absent],
+                f"[Errno {errno.ENOENT}] No such file or directory: {str(absent)!r}",
+            ),
+        ):
+            with self.subTest(args=[str(arg) for arg in args]):
+                self.assertRefused(self.evo(*args), message + "\n")
+        self.assertEqual(taken.read_text(encoding="utf-8"), "mine")
 
 
 if __name__ == "__main__":

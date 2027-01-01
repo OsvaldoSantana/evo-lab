@@ -21,6 +21,7 @@ _REFUSED = {
     sqlite3.SQLITE_ERROR,
 }
 _KIND, _FOLDER, _REGULAR = 0o170000, 0o040000, 0o100000  # of st_mode
+_WINDOWS_LOOP = 1921  # ERROR_CANT_RESOLVE_FILENAME
 
 
 @contextmanager
@@ -39,6 +40,18 @@ def emit(text: str) -> None:
         print(text, flush=True)
 
 
+def check_names(*paths: Path | None) -> None:
+    """Refuse a database or output that could be taken for a record of incidents."""
+    for path in (path for path in paths if path is not None):
+        for name in (os.fspath(path), os.path.realpath(path)):
+            if name.lower().endswith(SUFFIX):
+                raise ValueError(f"names ending in {SUFFIX} are reserved")
+
+
+def _is_loop(exc: OSError) -> bool:
+    return exc.errno == errno.ELOOP or getattr(exc, "winerror", None) == _WINDOWS_LOOP
+
+
 def _kind(path: Path) -> int | None:
     """File type, or None if nothing is there; any other error is raised."""
     try:
@@ -47,6 +60,19 @@ def _kind(path: Path) -> int | None:
         if exc.errno in (errno.ENOENT, errno.ENOTDIR):
             return None
         raise
+
+
+def require_present(database: Path) -> None:
+    """Before a reopening that would create another database in its place."""
+    with io_step():
+        try:
+            missing = _kind(database) is None
+        except OSError as exc:
+            if not _is_loop(exc):
+                raise
+            missing = False  # opening it is refused
+        if missing:
+            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), os.fspath(database))
 
 
 def _is_failure(exc: BaseException, database: Path, creates: bool) -> bool:
@@ -58,8 +84,8 @@ def _is_failure(exc: BaseException, database: Path, creates: bool) -> bool:
         return code & 0xFF not in _REFUSED
     try:
         kind = _kind(database)
-    except OSError:
-        return True
+    except OSError as error:
+        return not _is_loop(error)
     return kind != _FOLDER if creates else kind == _REGULAR
 
 
