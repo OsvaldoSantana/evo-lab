@@ -379,6 +379,11 @@ MUTATIONS = {
         "if database is None and not expected_error:",
         "if not expected_error:",
     ),
+    "K110_CORRUPT_AS_REFUSAL": (
+        INCIDENTS,
+        "_REFUSED = {",
+        "_REFUSED = {\n    sqlite3.SQLITE_CORRUPT,",
+    ),
 }
 
 

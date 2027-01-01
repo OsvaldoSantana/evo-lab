@@ -6,7 +6,7 @@ the hostile cases of the mission; those not here come with the code they prove.
 
 from __future__ import annotations
 
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import closing, redirect_stderr, redirect_stdout
 import errno
 import io
 import json
@@ -93,7 +93,7 @@ class Classification(IncidentCase):
         self.begin()
         failures = (
             "SQLITE_IOERR_WRITE SQLITE_FULL SQLITE_READONLY SQLITE_READONLY_DBMOVED SQLITE_BUSY"
-            " SQLITE_LOCKED SQLITE_PERM SQLITE_CANTOPEN SQLITE_PROTOCOL"
+            " SQLITE_LOCKED SQLITE_PERM SQLITE_CANTOPEN SQLITE_CORRUPT SQLITE_PROTOCOL"
         )
         for name in failures.split():
             with self.subTest(code=name):
@@ -101,7 +101,7 @@ class Classification(IncidentCase):
                     result = self.evo("control", "status", self.db, "r")
                 self.assertRecorded(result, self.db, "status", "OperationalError", name)
         self.log(self.db).unlink()
-        for name in "SQLITE_CORRUPT SQLITE_NOTADB SQLITE_CONSTRAINT_CHECK SQLITE_ERROR".split():
+        for name in "SQLITE_NOTADB SQLITE_CONSTRAINT_CHECK SQLITE_ERROR".split():
             with self.subTest(code=name):
                 with mock.patch.object(Controller, "status", side_effect=coded(name)):
                     self.assertRefused(self.evo("control", "status", self.db, "r"), "injected")
@@ -140,17 +140,48 @@ class DatabasePath(IncidentCase):
                 self.assertRefused(self.evo(*self.arguments(command, folder)))
         self.assertEqual(sorted(self.dir.rglob("*")), before)
 
-    def test_h2_not_a_database_or_a_damaged_page(self) -> None:
-        self.begin()
-        damaged = self.dir / "damaged.db"
-        content = self.db.read_bytes()
-        damaged.write_bytes(content[:4096] + b"\xa5" * (len(content) - 4096))
+    def test_h2_not_a_database(self) -> None:
         other = self.dir / "other.db"
         other.write_bytes(b"not a database " * 1000)
         for command in (*EXISTING, *CREATING):
-            for path in (damaged, other):
-                with self.subTest(command=command, path=path.name):
-                    self.assertRefused(self.evo(*self.arguments(command, path)))
+            with self.subTest(command=command):
+                self.assertRefused(self.evo(*self.arguments(command, other)))
+
+    def test_h2_damaged_page(self) -> None:
+        self.begin()
+        with closing(sqlite3.connect(self.db)) as db:
+            (size,) = db.execute("PRAGMA page_size").fetchone()
+            # Every command reads the table of runs; page 1 and the header stay whole.
+            (page,) = db.execute("SELECT rootpage FROM sqlite_master WHERE name='runs'").fetchone()
+        content = bytearray(self.db.read_bytes())
+        content[size * (page - 1) : size * page] = b"\xa5" * size
+        for command in (*EXISTING, *CREATING):
+            with self.subTest(command=command):
+                damaged = self.dir / f"{command}.db"
+                damaged.write_bytes(content)
+                result = self.evo(*self.arguments(command, damaged))
+                self.assertRecorded(result, damaged, command, "DatabaseError", "SQLITE_CORRUPT")
+
+    def test_h2_stored_text_that_is_not_utf8(self) -> None:
+        self.begin()
+        with closing(sqlite3.connect(self.db)) as db:
+            db.execute("UPDATE runs SET state_hash = CAST(x'ff' AS TEXT)")
+            db.commit()
+        with self.assertRaises(sqlite3.OperationalError) as raised, self.open() as controller:
+            controller.status("r")
+        self.assertFalse(hasattr(raised.exception, "sqlite_errorcode"))
+        for command in EXISTING:  # an error without a code is never recorded
+            with self.subTest(command=command):
+                self.assertRefused(self.evo(*self.arguments(command, self.db)))
+
+    def test_h22_unreadable_content_after_opening(self) -> None:
+        self.begin()
+        with mock.patch.object(Controller, "_load_control", side_effect=coded("SQLITE_CORRUPT")):
+            for command in (*EXISTING, *CREATING):
+                with self.subTest(command=command):
+                    path = self.db if command in EXISTING else self.dir / f"{command}.db"
+                    result = self.evo(*self.arguments(command, path))
+                    self.assertRecorded(result, path, command, "OperationalError", "SQLITE_CORRUPT")
 
     def test_h3_folder_of_the_database_is_absent(self) -> None:
         for command in CREATING:

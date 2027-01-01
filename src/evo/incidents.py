@@ -16,7 +16,6 @@ from typing import Iterator
 SUFFIX = ".incidents.jsonl"
 # Primary codes that are refusals; CANTOPEN depends on the path and any other is a failure.
 _REFUSED = {
-    sqlite3.SQLITE_CORRUPT,
     sqlite3.SQLITE_NOTADB,
     sqlite3.SQLITE_CONSTRAINT,
     sqlite3.SQLITE_ERROR,
