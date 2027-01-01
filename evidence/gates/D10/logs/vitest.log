@@ -1,0 +1,13 @@
+
+> evo-observatory-ui@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <scratch>/clean/ui
+
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  22:30:30
+   Duration  188ms (transform 72%, import 14%, tests 10%, worker 3%)
+

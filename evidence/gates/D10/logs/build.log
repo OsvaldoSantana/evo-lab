@@ -1,0 +1,13 @@
+
+> evo-observatory-ui@0.1.0 build
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 18 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/app.css    2.07 kB │ gzip:  0.88 kB
+dist/app.js   231.50 kB │ gzip: 72.91 kB
+
+✓ built in 94ms
