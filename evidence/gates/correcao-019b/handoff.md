@@ -61,6 +61,11 @@ Todos em `tests/test_incidents.py`. Comando: `uv run --locked python -m pytest -
 - **`CORRUPT` de volta às recusas (H22):** é o K110. Falham 17 verificações, com `AssertionError: (2, 1) != (2, 2)`: a linha do registro não sai.
 - **Um mutante escapou na montagem do B2** (`winerror` 1921, K102): nos comandos de controle o `Path.resolve()` recusa antes do classificador. O H15 passou a exercitar também `start`, e o K102 é detectado.
 
+## JZ-11 (adendo 8)
+Dois testes do H10 alteravam `__init__.__kwdefaults__`, que sob o mutmut é `None`: o teste quebrava e a coleta do medidor abortava. Agora eles substituem o próprio `__init__`. Só `tests/test_incidents.py` mudou (SHA-256 `a833500b…`); `src/`, `contracts/` e `scripts/` são idênticos a `7a73373`, e o B1 não mudou.
+
+**O medidor não foi rodado.** Na `main` ele ainda aborta por outra causa, que a 019-C corrige; a prova com o medidor real fica na 019-C. Aqui a correção só foi verificada com a suíte normal.
+
 ## Contrato à frente do código
 Vale o v7. Até o B3 faltam:
 
@@ -99,11 +104,11 @@ Vale o v7. Até o B3 faltam:
 | `src/evo/incidents.py` | 89 | 30 |
 | `src/evo/__main__.py` | 12 | 14 |
 | `src/evo/control_cli.py` | 5 | 0 |
-| `tests/test_incidents.py` | 256 | 292 |
+| `tests/test_incidents.py` | 256 | 298 |
 | `tests/test_control.py` (`errno`) | 2 | 0 |
 | `scripts/verify_g01.py` | 34 | 22 |
 | `scripts/measure_mutation.py` | 1 | 0 |
-| **Total** | **399** | **358** |
+| **Total** | **399** | **364** |
 
 ## SHAs
 | Ponto | SHA |
