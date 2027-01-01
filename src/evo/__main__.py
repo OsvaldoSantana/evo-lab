@@ -7,7 +7,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from evo import control_cli
+from evo import control_cli, incidents
 from evo.control import Controller
 from evo.jsontree import indented
 from evo.ledger import Ledger, _canonical
@@ -46,6 +46,8 @@ def main() -> int:
     ledger_check.add_argument("run", type=Path)
     control_cli.add_commands(commands)
     args = cli.parse_args()
+    command = args.action if args.command == "control" else args.command
+    database = None if command == "ledger-check" else getattr(args, "database", None)
     try:
         if args.command == "demo":
             scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
@@ -141,8 +143,12 @@ def main() -> int:
             )
     except RecursionError:  # only input files nest deeply enough to reach this
         cli.exit(2, "EVO: input JSON is nested too deeply\n")
-    except (ValueError, OSError, TypeError, sqlite3.Error) as exc:
-        cli.exit(2, f"EVO: {exc}\n")
+    except Exception as exc:
+        expected_error = isinstance(exc, (ValueError, OSError, TypeError, sqlite3.Error))
+        if database is None and not expected_error:
+            raise
+        line = incidents.record(exc, database, args.run_id, command) if database else None
+        cli.exit(2, "".join(f"{text}\n" for text in (line, f"EVO: {exc}") if text))
     return 0
 
 

@@ -743,7 +743,7 @@ class Boundaries(unittest.TestCase):
 
     def test_imports_stay_local(self) -> None:
         allowed = set(
-            "__future__ argparse collections contextlib copy dataclasses evo hashlib itertools"
+            "__future__ argparse collections contextlib copy dataclasses errno evo hashlib itertools"
             " json os pathlib random sqlite3 sys time typing".split()
         )
         for file in sorted((ROOT / "src/evo").glob("*.py")):
