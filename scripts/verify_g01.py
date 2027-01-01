@@ -401,6 +401,11 @@ MUTATIONS = {
     ),
     "K108_OUTPUT_OF_DEMO_UNRECORDED": (MAIN, "with incidents.io_step(), args", "with args"),
     "K109_OUTPUT_OF_CONTROL_UNRECORDED": (CLI, "with io_step(), args", "with args"),
+    "K110_CORRUPT_AS_REFUSAL": (
+        INCIDENTS,
+        "_REFUSED = {",
+        "_REFUSED = {\n    sqlite3.SQLITE_CORRUPT,",
+    ),
 }
 
 
