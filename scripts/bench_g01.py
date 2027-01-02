@@ -25,6 +25,8 @@ import tarfile
 import tempfile
 import time
 
+from verify_g01 import without_git_variables
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "17a2fa43292562ecb925967e9691609735f27844"
 ALERT = 20.0
@@ -239,9 +241,8 @@ def hardware() -> dict:
 
 
 def extract(commit: str, target: Path) -> None:
-    archive = subprocess.run(
-        ["git", "archive", commit, "src"], cwd=ROOT, capture_output=True, check=True
-    ).stdout
+    command, env = ["git", "archive", commit, "src"], without_git_variables()
+    archive = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(target, filter="data")
 
@@ -256,7 +257,8 @@ def main() -> int:
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     git = ["git", "rev-parse", "HEAD"]
-    commit = subprocess.run(git, cwd=ROOT, text=True, capture_output=True, check=True)
+    env = without_git_variables()
+    commit = subprocess.run(git, cwd=ROOT, env=env, text=True, capture_output=True, check=True)
 
     with tempfile.TemporaryDirectory(prefix="evo-bench-") as temp:
         folder = Path(temp)

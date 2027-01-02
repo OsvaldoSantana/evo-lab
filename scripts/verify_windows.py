@@ -30,7 +30,7 @@ import threading
 import time
 from xml.etree import ElementTree
 
-from verify_g01 import SEED_42_HASH, clean_tree
+from verify_g01 import SEED_42_HASH, clean_tree, without_git_variables
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_SECONDS = 10.0  # an antivirus or a dying process may hold a file for a while
@@ -62,7 +62,10 @@ def environment() -> dict:
 
 def output_of(*command: str) -> str:
     try:
-        result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True, timeout=60)
+        env = without_git_variables()
+        result = subprocess.run(
+            command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=60
+        )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"unavailable: {exc}"
     return result.stdout.strip() if result.returncode == 0 else f"exit {result.returncode}"

@@ -38,6 +38,8 @@ import sys
 import tempfile
 import time
 
+from verify_g01 import without_git_variables
+
 ROOT = Path(__file__).resolve().parents[1]
 # Frozen before the first result; never changed to fit one.
 CRITICAL = [
@@ -55,6 +57,9 @@ THRESHOLD = 85.0
 MUTMUT = "3.10.0"
 # mutmut injects an import into the measured copy, which this test forbids.
 DESELECTED = "tests/test_control.py::Boundaries::test_imports_stay_local"
+# The copy has no evidence/ and is no Git repository; neither test judges src/.
+REPRO = "tests/test_secret_rules.py::Rules::test_the_repro_output_hash_is_recomputed"
+IGNORED = "tests/test_git_env.py"
 
 SETTINGS = f"""[mutmut]
 source_paths=src/
@@ -62,19 +67,31 @@ only_mutate=
 {chr(10).join("    " + path for path in CRITICAL + SEPARATE)}
 also_copy=
     fixtures/
+    contracts/
     scripts/
     .gitignore
 pytest_add_cli_args=
     -p
     no:cacheprovider
     --deselect={DESELECTED}
+    --deselect={REPRO}
+    --ignore={IGNORED}
 pytest_add_cli_args_test_selection=
     tests/
 use_git_change_detection=false
 """
 
 # Files that can change a result; a resumed run must find them unchanged.
-MEASURED = ("src/", "tests/", "scripts/", "fixtures/", "pyproject.toml", "uv.lock", ".gitignore")
+MEASURED = (
+    "src/",
+    "tests/",
+    "scripts/",
+    "fixtures/",
+    "contracts/",
+    "pyproject.toml",
+    "uv.lock",
+    ".gitignore",
+)
 MARKER = "evo-mutation-work.json"
 INCOMPLETE = 3
 
@@ -156,8 +173,9 @@ def score(records: list[dict]) -> dict:
 
 
 def git(*args: str) -> str:
+    command, env = ["git", *args], without_git_variables()
     return subprocess.run(
-        ["git", *args], cwd=ROOT, text=True, capture_output=True, check=True
+        command, cwd=ROOT, env=env, text=True, capture_output=True, check=True
     ).stdout
 
 
@@ -308,7 +326,7 @@ def main() -> int:
         "segments": state["segments"],
         "critical_scope": CRITICAL,
         "reported_apart": SEPARATE,
-        "deselected_in_measurement_only": DESELECTED,
+        "deselected_in_measurement_only": [DESELECTED, REPRO, IGNORED],
         "settings": SETTINGS,
     }
     # One mutant per line: the whole run stays auditable without a huge diff.

@@ -409,8 +409,14 @@ MUTATIONS = {
 }
 
 
+def without_git_variables() -> dict[str, str]:
+    """GIT_DIR and the like would make Git answer for another repository."""
+    return {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+
+
 def call(command: list, cwd: Path = ROOT, timeout: int = 240) -> subprocess.CompletedProcess:
-    env = {**os.environ, "PYTHONPATH": str(cwd / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+    env = without_git_variables() | {"PYTHONPATH": str(cwd / "src")}
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     return subprocess.run(
         [str(part) for part in command],
         cwd=cwd,
@@ -610,9 +616,12 @@ def clean_tree(_: Path, root: Path = ROOT) -> dict:
     """
     changed = call(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root)
     others = call(["git", "ls-files", "-z", "--others", "--exclude-from=.gitignore"], cwd=root)
+    flagged = call(["git", "ls-files", "-z", "-v"], cwd=root)
     untracked = [p for p in others.stdout.split("\0") if p and not p.startswith("evidence/")]
     dirty = changed.stdout.splitlines() + [f"?? {path}" for path in untracked]
-    ran = changed.returncode == 0 and others.returncode == 0
+    # assume-unchanged and skip-worktree hide an edit from git status.
+    dirty += [entry for entry in flagged.stdout.split("\0") if entry and not entry.startswith("H ")]
+    ran = changed.returncode == others.returncode == flagged.returncode == 0
     return {"passed": ran and not dirty, "dirty": dirty}
 
 
