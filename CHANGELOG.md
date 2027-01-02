@@ -8,6 +8,11 @@ Uma entrada por pacote entregue. O SHA é o do último commit de código ou cont
 - O contrato está à frente do código em três pontos, listados no `STATUS.md`.
 - Situação: execução só do autor; QA, julgamento e Windows pendentes. Evidência: `evidence/gates/correcao-019b/`.
 
+## G01 — testes e varredura ignoram `GIT_DIR` (EVO-PROMPT-019-C) — 26/12/2026 — `fca5fb7` (código)
+- Com `GIT_DIR` no ambiente, três arquivos de teste gravavam no repositório apontado e `scan_g01.py` varria esse repositório. Os testes retiram as variáveis `GIT_*` e `scan_g01.git` roda sem elas. O produto não muda.
+- Adendos 1 e 2: os gates, o benchmark e o medidor de mutação também chamam o Git sem `GIT_*`; o medidor volta a coletar (copia `contracts/`); `clean_tree` e o medidor recusam arquivo marcado `assume-unchanged` ou `skip-worktree`. Código em `752be6f`; a pontuação de mutação completa não rodou.
+- Situação: execução só do autor; revisão, julgamento e Windows pendentes. Evidência: `evidence/gates/G01/git-env-019c/`.
+
 ## G01 — verificação independente do relatório (EVO-PROMPT-019-A2) — 26/12/2026
 - Novo comando `control check-report ARQUIVO [--expect-manifest HASH]`, sem banco: confere o export pelas regras do `check-export`, recalcula `events` e `metrics` e compara em JSON canônico; de `verified_with`, só a forma (ADR-007, `contracts/CONTROL_G01.md` revisão 9, §11.1).
 - `src/evo/report.py` entra em `CRITICAL` do medidor de mutação; a medição completa não rodou.

@@ -1,0 +1,74 @@
+# Controles negativos em 752be6f: cada correção revertida sozinha num clone descartável.
+
+## H1: sem a correção em tests/test_gate_scripts.py (pytest tests/test_git_env.py -k tests_leave), exit 1
+E       AssertionError: ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/1e', '.git/objects/1e/300d5b26d2bf7
+E       assert not ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/1e', '.git/objects/1e/300d5b26d2bf7ea087
+E       AssertionError: ['.git/config']
+E       assert not ['.git/config']
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[git_dir]
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[every_variable]
+2 failed, 10 deselected in 2.44s
+
+## H1: sem a correção em tests/test_secret_rules.py (pytest tests/test_git_env.py -k tests_leave), exit 1
+E       AssertionError: ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/04', '.git/objects/04/14f5d750a54d3
+E       assert not ['.git/config', '.git/index', '.git/logs/HEAD', '.git/logs/refs/heads/main', '.git/objects/04', '.git/objects/04/14f5d750a54d3c3eca
+E       AssertionError: ['.git/config']
+E       assert not ['.git/config']
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[git_dir]
+FAILED tests/test_git_env.py::test_tests_leave_the_pointed_repository_alone[every_variable]
+2 failed, 10 deselected in 3.24s
+
+## H1: sem a correção em ops/pr-size/test_pr_size.py (pytest ops/pr-size -k this_file_leaves), exit 1
+E       AssertionError: ['<tmp>/test_this_file_leaves_the_poin0/disposable/.git/HEAD', '<tmp>/...logs/
+E       assert not ['<tmp>/test_this_file_leaves_the_poin0/disposable/.git/HEAD', '<tmp>/...logs/refs/
+E       AssertionError: ['<tmp>/test_this_file_leaves_the_poin1/disposable/.git/HEAD', '<tmp>/...root/
+E       assert not ['<tmp>/test_this_file_leaves_the_poin1/disposable/.git/HEAD', '<tmp>/...root/pytes
+FAILED ops/pr-size/test_pr_size.py::test_this_file_leaves_the_pointed_repository_alone[git_dir]
+FAILED ops/pr-size/test_pr_size.py::test_this_file_leaves_the_pointed_repository_alone[every_variable]
+2 failed, 29 deselected in 4.35s
+
+## item 4: sem a correção em scripts/scan_g01.py (pytest tests/test_git_env.py -k scan_reads), exit 1
+E       AssertionError: assert '5b20188c86d6...843fb6446aa4a' == '752be6fab91c...1dc84df0d126a'
+E       AssertionError: assert '5b20188c86d6...843fb6446aa4a' == '752be6fab91c...1dc84df0d126a'
+FAILED tests/test_git_env.py::test_scan_reads_its_own_repository[git_dir] - A...
+FAILED tests/test_git_env.py::test_scan_reads_its_own_repository[every_variable]
+2 failed, 10 deselected in 0.10s
+
+## QC-02/A3: sem a correção em scripts/verify_g01.py (pytest tests/test_git_env.py -k gate_judges), exit 1
+E       AssertionError: {'passed': True, 'dirty': []}
+E       assert not True
+FAILED tests/test_git_env.py::test_gate_judges_its_own_tree - AssertionError:...
+1 failed, 11 deselected in 0.39s
+
+## QC-02/A3: sem a correção em scripts/verify_windows.py (pytest tests/test_git_env.py -k verify_windows), exit 1
+E           AssertionError: assert '752be6fab91c...1dc84df0d126a' == 'd8f6984dbd8f...ba0b425bcea98'
+FAILED tests/test_git_env.py::test_script_reads_its_own_commit[verify_windows]
+1 failed, 11 deselected in 0.34s
+
+## QC-02/A3: sem a correção em scripts/measure_mutation.py (pytest tests/test_git_env.py -k reads_its_own_commit and measure), exit 1
+E           AssertionError: assert '752be6fab91c...1dc84df0d126a' == '039e4b41accc...f32fa2a44113b'
+FAILED tests/test_git_env.py::test_script_reads_its_own_commit[measure_mutation]
+1 failed, 11 deselected in 0.30s
+
+## QC-02/A3: sem a correção em scripts/bench_g01.py (pytest tests/test_git_env.py -k bench_g01), exit 1
+E           AssertionError: assert False
+FAILED tests/test_git_env.py::test_script_reads_its_own_commit[bench_g01] - A...
+1 failed, 11 deselected in 0.35s
+
+## item 6: sem a correção em scripts/verify_g01.py (pytest tests/test_git_env.py -k git_status_hides and clean_tree), exit 1
+E       AssertionError: {'passed': True, 'dirty': []}
+E       assert not True
+E       AssertionError: {'passed': True, 'dirty': []}
+E       assert not True
+FAILED tests/test_git_env.py::test_clean_tree_sees_what_git_status_hides[--assume-unchanged]
+FAILED tests/test_git_env.py::test_clean_tree_sees_what_git_status_hides[--skip-worktree]
+2 failed, 10 deselected in 0.60s
+
+## QC-07: sem a correção em scripts/measure_mutation.py (pytest tests/test_git_env.py -k meter_refuses), exit 1
+E       AssertionError: None
+E       assert (None is not None)
+E       AssertionError: None
+E       assert (None is not None)
+FAILED tests/test_git_env.py::test_meter_refuses_what_git_status_hides[--assume-unchanged]
+FAILED tests/test_git_env.py::test_meter_refuses_what_git_status_hides[--skip-worktree]
+2 failed, 10 deselected in 0.68s

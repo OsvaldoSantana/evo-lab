@@ -91,8 +91,12 @@ DIGEST_FIELDS = {
 
 
 def git(*args: str, data: bytes | None = None, repo: Path = ROOT) -> bytes:
+    """Git on `repo`: an inherited GIT_DIR or the like would name another repository."""
+    import os
+
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     return subprocess.run(
-        ["git", *args], cwd=repo, input=data, capture_output=True, check=True
+        ["git", *args], cwd=repo, env=env, input=data, capture_output=True, check=True
     ).stdout
 
 

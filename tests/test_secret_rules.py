@@ -10,11 +10,13 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from evo.scheduler import run_scripted
 
@@ -66,6 +68,10 @@ def replaced(content: str, field: str, value: str) -> tuple[str, str]:
 class Rules(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        # GIT_DIR and the like would send this commit to another repository.
+        cls.enterClassContext(mock.patch.dict(os.environ))
+        for key in [key for key in os.environ if key.startswith("GIT_")]:
+            del os.environ[key]
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.folder = Path(temp.name) / "scanned"
