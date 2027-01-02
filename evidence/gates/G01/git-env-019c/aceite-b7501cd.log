@@ -1,0 +1,19 @@
+# Aceite de b7501cd (antes do adendo 2; não vale para o SHA final). Registro de tempo.
+sync | exit 0 | 0.4s | uv sync --locked
+release | exit 0 | 223.6s | uv run --locked python scripts/verify.py --profile release --output <tmp>/add-out/release
+g01 | exit 0 | 1249.6s | uv run --locked python scripts/verify_g01.py --output <tmp>/add-out/g01
+schemas | exit 0 | 5.4s | uv run --locked --with jsonschema==4.26.0 python scripts/check_schemas.py
+scan | exit 0 | 37.6s | uv run --locked python scripts/scan_g01.py --output <tmp>/add-out/scan
+metrics | exit 0 | 0.4s | uv run --locked python -m pytest -q -p no:cacheprovider ops/metrics
+prsize | exit 0 | 9.8s | uv run --locked python -m pytest -q -p no:cacheprovider ops/pr-size
+suite | exit 0 | 119.7s | uv run --locked python -m pytest -q -p no:cacheprovider
+h2 | exit 0 | 10.2s | env GIT_DIR=<tmp>/add-bait/.git GIT_WORK_TREE=<tmp>/add-bait GIT_INDEX_FILE=<tmp>/add-bait/.git/index GIT_OBJECT_DIRECTORY=<tmp>/add-bait/.git/objects GIT_COMMON_DIR=<tmp>/add-bait/.git uv run --locked python -m pytest -q -p no:cacheprovider tests/test_gate_scripts.py tests/test_secret_rules.py ops/pr-size/test_pr_size.py
+h2 | disposable unchanged (41 entries)
+h3-suite | exit 0 | 108.1s | env GIT_DIR=<tmp>/add-bait/.git uv run --locked python -m pytest -q -p no:cacheprovider
+h3-suite | disposable unchanged (41 entries)
+h3-ops | exit 0 | 9.0s | env GIT_DIR=<tmp>/add-bait/.git uv run --locked python -m pytest -q -p no:cacheprovider ops/metrics ops/pr-size
+h3-ops | disposable unchanged (41 entries)
+h5-scan | exit 0 | 29.6s | env GIT_DIR=<tmp>/add-bait/.git uv run --locked python scripts/scan_g01.py --output <tmp>/add-out/scan-gitdir
+h5-scan | disposable unchanged (41 entries)
+release/tests step: 210.709 s
+medição interrompida de propósito em 1084 de 4115 mutantes executados: o adendo 2 mudou o medidor

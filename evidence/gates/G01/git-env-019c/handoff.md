@@ -1,4 +1,52 @@
 # EVO-PROMPT-019-C — handoff
+02/01/2027. Branch `claude/g01-git-env`, PR em rascunho. Execução do autor: **nada aqui é aprovação**. QA e juiz depois.
+
+**O estado atual é o da seção "Adendos 1 e 2".** O que vem depois dela é o registro da primeira entrega (`7571e28`), que recebeu HOLD do juiz.
+
+## Adendos 1 e 2
+Autorização: o gestor liberou o adendo 1 (ampliar o escopo a `measure_mutation.py`, `verify_g01.py`, `verify_windows.py` e `bench_g01.py`) e o adendo 2 (QC-07, só no medidor). O titular confirmou os dois antes da execução. `verify.py`, `PROTECTED`, `CRITICAL` (com `incidents.py`), `THRESHOLD`, mutmut 3.10.0, a pontuação, `src/` e `contracts/` não mudaram.
+
+| SHA | Conteúdo |
+| --- | --- |
+| `1fe2e9c` | merge normal da main `09359a7`; conflito só em `CHANGELOG.md`, mantidos os dois lados |
+| `b7501cd` | adendo 1 |
+| `752be6f` | adendo 2 (último commit de código) |
+
+Depois de `752be6f` há só `CHANGELOG.md` e este diretório. **O aceite do SHA final está no corpo do PR**, porque um arquivo não registra o SHA que o contém.
+
+| Trabalho | O que mudou |
+| --- | --- |
+| Medidor (QC-01/A1 e A2) | copia `contracts/`, que também entra em `MEASURED` |
+| PASS indevido (QC-02/A3) | Git sem `GIT_*` em `verify_g01.call`, `verify_windows.output_of`, `measure_mutation.git` e nas duas chamadas de `bench_g01.py` |
+| QC-06 | `tests/test_git_env.py` carrega os scripts com `importlib`; sem `noqa` novo |
+| R1 | o teste da varredura roda também com as cinco variáveis juntas |
+| Árvore que o Git esconde | `clean_tree` reprova `assume-unchanged` e `skip-worktree` |
+| QC-07 | o medidor recusa essas marcas antes de copiar |
+
+Controles negativos: `controle-negativo-752be6f.log` (H1, item 4, QC-02/A3 por script, item 6, QC-07), todos por asserção.
+
+**Exclusões só da medição de mutação**, porque a cópia não tem `evidence/` nem é repositório Git e nenhum desses julga `src/`:
+- `tests/test_control.py::Boundaries::test_imports_stay_local` (já existia);
+- `tests/test_secret_rules.py::Rules::test_the_repro_output_hash_is_recomputed`;
+- `tests/test_git_env.py` (arquivo inteiro).
+
+Nenhum teste saiu do release.
+
+**Tempo do passo de testes do `release` (cobertura, 1000 sequências), todas as execuções antes do SHA final:** base `f4ae052` 160,8 s; `fca5fb7` 167,9 s; `7571e28` 197,3 s e 157,5 s; `b7501cd` **210,7 s** (acima do teto de 210 s; a repetição foi adiada para rodar sozinha e o adendo 2 mudou o código antes). Suíte sem cobertura: 101,0; 104,8; 111,6; 119,7 s.
+
+**Linhas pelo guard** (`pr_size.py 09359a7`): 288 (`testes` 224, `scripts` 64), faixa `NORMAL`.
+
+**Limites novos**
+- `verify.py` continua lendo o commit e o estado do repositório apontado por `GIT_DIR`, e o `git status` dele regrava o índice de lá. Está em `PROTECTED`; rodar com `env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE`.
+- Os registros em `evidence/` que chamam Git não mudaram.
+- A leitura do commit em `bench_g01.main` não tem teste próprio; o teste cobre `extract`.
+- `clean_tree` também reprova clone com checkout esparso (`S`).
+- A medição de mutação do aceite prova que coleta e executa; não é pontuação.
+- Windows não executado.
+
+---
+
+## Primeira entrega (`7571e28`), registro
 26/12/2026. Branch `claude/g01-git-env`, base `f4ae052c620667514f08d010c3d9872e5cff93fa`, PR em rascunho. Execução do autor: **nada aqui é aprovação**. Revisão por sessão distinta, com juiz.
 
 A execução foi interrompida por limite de uso com o aceite em andamento. Os comandos terminaram e gravaram resultado; nenhum foi repetido.
