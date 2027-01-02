@@ -49,7 +49,9 @@ FINISH = 'controller.finish(args.run_id, claim["epoch"], count)'
 CLAIM = 'if (run.status, run.epoch, run.position) != ("running", epoch, position):'
 JSONTREE, SCHEDULER = "src/evo/jsontree.py", "src/evo/scheduler.py"
 REPORT = "src/evo/report.py"
+INCIDENTS = "src/evo/incidents.py"
 TESTS = ["tests/test_control.py", "tests/test_export.py"]
+TESTS += ["tests/test_incidents.py"]
 TESTS += ["tests/test_checkpoint.py", "tests/test_checkpoint_processes.py"]
 TESTS += ["tests/test_cli_refusals.py", "tests/test_report.py"]
 TESTS += ["tests/test_nesting.py", "tests/test_demo_operator.py", "tests/test_utf16.py"]
@@ -350,6 +352,60 @@ MUTATIONS = {
         "check_report(document)",
     ),
     "K89_REPORT_DEPTH": (REPORT, "SEALED_DEPTH + 1  #", "SEALED_DEPTH  #"),
+    # Record of an I/O failure (contract section 12).
+    "K90_FAILURE_NOT_WRITTEN": (
+        INCIDENTS,
+        'entry["recorded"] = file.write(line) == len(line)',
+        "pass",
+    ),
+    "K91_SHORT_WRITE_IGNORED": (INCIDENTS, "file.write(line) == len(line)", "file.write(line) > 0"),
+    "K92_FAILED_WRITE_AS_RECORDED": (INCIDENTS, 'entry["recorded"] = False', "pass"),
+    "K93_CUT_LINE_JOINED": (INCIDENTS, 'cut = b"\\n" if', 'cut = b"" if'),
+    "K94_RUN_ID_NOT_ASCII": (
+        INCIDENTS,
+        'json.dumps(entry).encode("ascii")',
+        'json.dumps(entry, ensure_ascii=False).encode("utf-8", "surrogatepass")',
+    ),
+    "K95_REFUSED_BY_EXTENDED_CODE": (
+        INCIDENTS,
+        "return code & 0xFF not in _REFUSED",
+        "return code not in _REFUSED",
+    ),
+    "K96_EXTENDED_CANTOPEN": (INCIDENTS, "if code & 0xFF != sqlite3", "if code != sqlite3"),
+    "K97_ABSENT_DATABASE_RECORDED": (INCIDENTS, "else kind == _REGULAR", "else True"),
+    "K98_FOLDER_AS_DATABASE_RECORDED": (INCIDENTS, "return kind != _FOLDER if", "return True if"),
+    "K99_DEFECT_AS_TRACEBACK": (
+        MAIN,
+        "if database is None and not expected_error:",
+        "if not expected_error:",
+    ),
+    "K100_ERROR_OF_THE_PATH_REFUSED": (INCIDENTS, "return not _is_loop(error)", "return False"),
+    "K101_LOOP_AS_FAILURE": (INCIDENTS, "return not _is_loop(error)", "return True"),
+    "K102_LOOP_OF_WINDOWS_AS_FAILURE": (
+        INCIDENTS,
+        'or getattr(exc, "winerror", None) == _WINDOWS_LOOP',
+        "",
+    ),
+    "K103_CAUSE_OF_THE_ERROR_IGNORED": (INCIDENTS, "else exc.__cause__\n", "else None\n"),
+    "K104_EXISTING_OUTPUT_AS_FAILURE": (INCIDENTS, "not isinstance(exc, FileExistsError)", "True"),
+    "K105_RESERVED_NAME_IN_CAPITALS": (INCIDENTS, "name.lower()", "name"),
+    "K106_RESERVED_NAME_OF_A_LINK": (
+        INCIDENTS,
+        "(os.fspath(path), os.path.realpath(path))",
+        "(os.fspath(path),)",
+    ),
+    "K107_DEMO_CREATES_ANOTHER_DATABASE": (
+        MAIN,
+        "incidents.require_present(args.database)",
+        "pass",
+    ),
+    "K108_OUTPUT_OF_DEMO_UNRECORDED": (MAIN, "with incidents.io_step(), args", "with args"),
+    "K109_OUTPUT_OF_CONTROL_UNRECORDED": (CLI, "with io_step(), args", "with args"),
+    "K110_CORRUPT_AS_REFUSAL": (
+        INCIDENTS,
+        "_REFUSED = {",
+        "_REFUSED = {\n    sqlite3.SQLITE_CORRUPT,",
+    ),
 }
 
 

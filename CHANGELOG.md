@@ -1,6 +1,13 @@
 # Changelog
 Uma entrada por pacote entregue. O SHA é o do último commit de código ou conteúdo do pacote. Entradas marcadas **(retroativa)** foram escritas em 25/12/2026 a partir do Git e dos relatórios em `evidence/`, não na data da entrega. "Entregue" não quer dizer aceito.
 
+## G01 — registro durável de falha de E/S (EVO-PROMPT-019-B, B1 e B2) — 01/01/2027
+- Falha de E/S em `control start, resume, pause, cancel, status, export, report` e em `demo --database` deixa uma linha JSON em `<BANCO>.incidents.jsonl` e em stderr (`contracts/CONTROL_G01.md` revisão 10, §12). É diagnóstico: nenhuma operação o lê. Banco com `SQLITE_CORRUPT` também deixa registro.
+- Nome de banco ou de saída terminado em `.incidents.jsonl` é recusado; laço de atalhos vira recusa sem traceback; a conferência final do `demo` não cria outro banco no lugar do que sumiu.
+- `src/evo/incidents.py` entra em `CRITICAL` do medidor de mutação; a medição completa não rodou. Matriz: MD-22, sem mudança de status.
+- O contrato está à frente do código em três pontos, listados no `STATUS.md`.
+- Situação: execução só do autor; QA, julgamento e Windows pendentes. Evidência: `evidence/gates/correcao-019b/`.
+
 ## G01 — testes e varredura ignoram `GIT_DIR` (EVO-PROMPT-019-C) — 26/12/2026 — `fca5fb7` (código)
 - Com `GIT_DIR` no ambiente, três arquivos de teste gravavam no repositório apontado e `scan_g01.py` varria esse repositório. Os testes retiram as variáveis `GIT_*` e `scan_g01.git` roda sem elas. O produto não muda.
 - Situação: execução só do autor; revisão, julgamento e Windows pendentes. Evidência: `evidence/gates/G01/git-env-019c/`.

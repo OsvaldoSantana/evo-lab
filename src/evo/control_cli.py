@@ -9,6 +9,7 @@ import sys
 from typing import Any
 
 from evo.control import Controller
+from evo.incidents import emit, io_step
 from evo.jsontree import indented
 from evo.manifest import check_export, parse_export
 from evo.report import build_report, check_report, verified_with
@@ -56,7 +57,7 @@ def add_commands(commands: Any) -> None:
 
 
 def _emit(value: dict) -> None:
-    print(json.dumps(value), flush=True)
+    emit(json.dumps(value))
 
 
 def _confirmed(event: dict) -> None:
@@ -112,7 +113,7 @@ def _execute(args: argparse.Namespace) -> None:
             else:
                 export = controller.export_bound if args.with_manifest else controller.export
                 document = export(run_id)
-            with args.output.open("x", encoding="utf-8") as file:
+            with io_step(), args.output.open("x", encoding="utf-8") as file:
                 file.write(indented(document) + "\n")
             _emit(controller.status(run_id))
         else:

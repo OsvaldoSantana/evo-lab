@@ -1,5 +1,5 @@
 # EVO — contrato complementar de controle do operador (G01) — `evo-control/1`
-Estado: **PROPOSTO, revisão 9**. A revisão 4 acrescentou o checkpoint por rodada (§9, `docs/adr/ADR-005-checkpoint-por-rodada.md`); a revisão 5 incorpora as emendas do H1 de 26/12/2026: criação da tabela sob lock, helper único do RNG, `demo --database` pelo controle e erros de estrutura. A revisão 6 responde ao parecer independente do 009-A: limite único de aninhamento (§10, `docs/adr/ADR-006-limite-de-aninhamento.md`), causa de um `demo` interrompido e prazo de lock dele (§9.3) e texto de banco em UTF-16 (§9.4). A revisão 7 responde ao achado QA015-01: o término programado do `demo` passa a ter o fencing do runner (§3, §9.3). As revisões 6 e 7 passaram por QA independente e juiz no PR #32. A revisão 8 acrescenta o relatório derivado `evo-report/1` (§11, `docs/adr/ADR-007-relatorio-derivado.md`), aprovado pelo juiz no PR #35. A revisão 9 acrescenta a verificação independente dele (`check-report`) e ainda não teve revisão independente. A revisão 2 incorporou as emendas do H1 (`evidence/gates/G01/h1-review.md`); a revisão 3 acrescenta o export vinculado (`docs/adr/ADR-002-export-vinculado.md`, achado IR-03) e ainda não teve revisão independente. Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
+Estado: **PROPOSTO, revisão 10**. A revisão 4 acrescentou o checkpoint por rodada (§9, `docs/adr/ADR-005-checkpoint-por-rodada.md`); a revisão 5 incorpora as emendas do H1 de 26/12/2026: criação da tabela sob lock, helper único do RNG, `demo --database` pelo controle e erros de estrutura. A revisão 6 responde ao parecer independente do 009-A: limite único de aninhamento (§10, `docs/adr/ADR-006-limite-de-aninhamento.md`), causa de um `demo` interrompido e prazo de lock dele (§9.3) e texto de banco em UTF-16 (§9.4). A revisão 7 responde ao achado QA015-01: o término programado do `demo` passa a ter o fencing do runner (§3, §9.3). As revisões 6 e 7 passaram por QA independente e juiz no PR #32. A revisão 8 acrescenta o relatório derivado `evo-report/1` (§11, `docs/adr/ADR-007-relatorio-derivado.md`), aprovado pelo juiz no PR #35. A revisão 9 acrescenta a verificação independente dele (`check-report`), no PR #36. A revisão 10 acrescenta o registro de falha de E/S (§12) e o hash das regras no relatório (§11.2), e ainda não teve revisão independente. A revisão 2 incorporou as emendas do H1 (`evidence/gates/G01/h1-review.md`); a revisão 3 acrescenta o export vinculado (`docs/adr/ADR-002-export-vinculado.md`, achado IR-03) e ainda não teve revisão independente. Homologação cabe ao integrador. Complementa `P0.md` e `RUNNER.md`, que continuam válidos e inalterados. Requisitos: MD-001 §05.2 e AT-05/06/10; PIT-001 INV-05/07/08/09. Escopo: execução scripted local, um arquivo SQLite, Python 3.12. Sem LLM.
 
 ## 1. Camadas e fonte de verdade
 - **Autoridade do progresso: o prefixo de eventos confirmado no ledger.** Posição = número de eventos; próxima oportunidade = `schedule[posição]`, recalculado de `seed`, atores e `max_rounds`.
@@ -28,7 +28,7 @@ Cada oportunidade é uma única transação de escrita (`BEGIN IMMEDIATE`), nest
 
 - `pause`, `resume` e `cancel` também são uma transação `BEGIN IMMEDIATE` cada. O SQLite serializa os escritores: **o commit do comando é a confirmação**, e ele só ocorre na fronteira entre oportunidades.
 - **Evento em andamento:** se sua transação começou antes do comando, termina (commit ou rollback) e a confirmação já o contabiliza. Se começaria depois, encontra `paused` e não grava nada. Após a confirmação, posição, estado e hash ficam congelados até `resume`. A `position` devolvida por `pause` é a autoridade: o runner pode ainda **imprimir** depois dela uma linha de evento já confirmado, sempre com `seq` ≤ `position`.
-- **Prazo de lock** (padrão 30 s), igual para operador e runner. A obtenção do `BEGIN IMMEDIATE` é sondada a cada 1 ms; abertura, leituras e `COMMIT` usam o mesmo prazo como `busy_timeout`, nunca zero, pois leitores e sondagens bloqueiam o `COMMIT` por instantes. Prazo esgotado em qualquer ponto = rollback e erro: **comando não confirmado**. No runner equivale à perda de processo (§4). Nunca se informa sucesso presumido.
+- **Prazo de lock** (padrão 30 s), igual para operador e runner. A obtenção do `BEGIN IMMEDIATE` é sondada a cada 1 ms; abertura, leituras e `COMMIT` usam o mesmo prazo como `busy_timeout`, nunca zero, pois leitores e sondagens bloqueiam o `COMMIT` por instantes. Prazo esgotado em qualquer ponto = rollback e erro: **comando não confirmado**. No runner equivale à perda de processo (§4) e não desfaz as oportunidades já confirmadas. Na CLI é falha de E/S e deixa registro (§12). Nunca se informa sucesso presumido.
 - `status` e `export` usam transação de leitura e não exigem o lock de escrita.
 - Entre transações o runner cede 5 ms, para o comando não ser preterido indefinidamente por um runner em laço. É relógio administrativo, sem efeito sobre o mundo. Não há promessa de tempo real.
 - **Fencing:** `resume` incrementa `epoch`. Um runner antigo que ainda exista para na próxima oportunidade, sem gravar. Ele também não encerra a execução: o término programado do `demo` (§9.3) segue a mesma regra. O comando `cancel` é do operador e vale para qualquer `epoch`.
@@ -43,7 +43,7 @@ Cada oportunidade é uma única transação de escrita (`BEGIN IMMEDIATE`), nest
 ## 5. Validação (falha fechada)
 Toda operação sobre execução existente valida, na sua própria transação: `run_id` string não vazia existente; registro de controle existente (execução v1 sem controle é recusada, sem adoção automática); `contract` conhecido; checkpoints conforme §9.4; tipos estritos (`bool` não é `int`); manifesto canônico, com chaves exatas e valores válidos; `control_hash` igual; prefixo íntegro pelo ledger P0; cada evento igual ao que `schedule` e plano determinam (rodada, ator e proposta), **comparando JSON canônico**, já que em Python `1 == True`; `position` igual ao tamanho do prefixo; `status` coerente com o estado (`complete` se e somente se concluído; `limit` se e somente se schedule esgotado sem conclusão). Erro: `ValueError`, sem escrita. Execução corrompida não pode ser pausada, retomada, cancelada nem exportada; o runner também não consegue avançá-la.
 
-Só `start` pode criar arquivo, tabela `controls` e trigger, mesmo que depois seja recusado (nesse caso sem criar execução). A tabela `checkpoints` nasce dentro da transação do `start` e só existe se ele for confirmado (§9.3). As demais operações exigem arquivo e tabela `controls` existentes e não executam DDL efetiva: não criam arquivo nem alteram um banco v1.
+Só `start` pode criar o banco, a tabela `controls` e o trigger, mesmo que depois seja recusado (nesse caso sem criar execução). Isso inclui `demo --database`, que grava por ele (§9.3). A tabela `checkpoints` nasce dentro da transação do `start` e só existe se ele for confirmado (§9.3). As demais operações exigem arquivo e tabela `controls` existentes e não executam DDL efetiva: não criam arquivo nem alteram um banco v1 (limite na §12.4). A única exceção é o arquivo de incidentes, criado só em falha de E/S (§12).
 
 Hashes detectam inconsistência e edição acidental; **não autenticam**: quem recalcular os hashes, ou restaurar uma versão anterior coerente do banco, não é detectado. Se a linha de `controls` for apagada, o controlador recusa a execução, mas ela volta a ser uma execução v1 comum e o trigger deixa de protegê-la.
 
@@ -83,12 +83,12 @@ Saída em stdout, um objeto JSON por linha:
 - **evento** (runner), só após o commit: `confirmed, round, actor_id, accepted, state_hash`, com `confirmed` = `seq`.
 - **fim do runner**: status mais `runner`: `stopped` (encontrou pausa ou terminal) ou `superseded` (o `epoch` atual difere do seu; prevalece sobre `stopped`).
 
-Códigos: 0 se o comando valeu ou o runner parou em estado válido, inclusive `superseded`; 2 em erro, com mensagem em stderr.
+Códigos: 0 se o comando valeu ou o runner parou em estado válido, inclusive `superseded`; 2 em erro, com mensagem em stderr. O código é 2 também quando a falha é do próprio stdout ou do stderr (cheio ou com o leitor fechado), com ou sem buffer. Isso vale para todos os comandos da CLI, inclusive `demo`, `replay` e `ledger-check`, e, com o stderr assim, também na recusa comum. O texto de ajuda e de uso do `argparse` fica fora desta regra. Só nos comandos da §12.3 a falha de E/S acrescenta em stderr, em linha própria, o registro da §12.
 
 `--step`: antes de cada oportunidade o runner emite `{"awaiting": seq}` e espera uma linha em stdin, **fora de transação**. O conteúdo é ignorado. EOF encerra com código 2, como perda de processo (§4).
 
 ## 8. Fora do escopo e não alegado
-AT-10: o `check-report` (§11) reproduz, em processo novo e a partir só do arquivo, manifesto, hashes, estado e métricas. Ficam para o G06 a **importação para um banco** e o pacote reproduzível; por isso AT-10 continua **parcial**. Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: ramificar ou retomar a partir de checkpoint (§9); vários runners como modo de uso, filesystems de rede, Windows (há um ensaio próprio, `scripts/verify_windows.py`, cujo resultado só vale por SHA executado), queda de energia/mídia, morte no meio do `COMMIT`, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
+AT-10: o `check-report` (§11) reproduz, em processo novo e a partir só do arquivo, manifesto, hashes, estado e métricas. Ficam para o G06 a **importação para um banco** e o pacote reproduzível; por isso AT-10 continua **parcial**. Timeout real de decisor (AT-05/G02): aqui só se ensaia proposta não reconhecida que consome a oportunidade sem efeito material. Também fora: ramificar ou retomar a partir de checkpoint (§9); vários runners como modo de uso, filesystems de rede, Windows (há um ensaio próprio, `scripts/verify_windows.py`, cujo resultado só vale por SHA executado), queda de energia/mídia (a §12 só registra o erro que o sistema devolve ao comando), morte no meio do `COMMIT`, autenticação do operador, trilha histórica de comandos (`epoch − 1` conta as retomadas), desempenho em históricos longos (custo quadrático herdado do ledger).
 
 ## 9. Checkpoint por rodada (revisão 4)
 MD-001 §05.2 passo 9 e §06. **Derivado, nunca fonte de verdade:** nenhuma operação o lê para calcular progresso, estado ou ordem. Não é visível a participantes e não entra em export algum.
@@ -116,7 +116,7 @@ A rodada `k` fecha no evento `seq = k × população`. A oportunidade que confir
 - Só `start` cria a tabela, **dentro da sua transação `BEGIN IMMEDIATE`**, antes de gravar a execução, nesta ordem: (a) a tabela existe: confere a definição (§9.1); (b) não existe e algum registro de `controls` tem `contract` diferente de `"evo-control/1"`: recusa com `Checkpoint table is missing`; (c) não existe e não há registro assim: cria. Se o `start` falhar por qualquer motivo, a criação é desfeita junto. Não se usa `executescript` nessa etapa, porque ele confirma a transação aberta.
 - Consequência aceita: um banco que perdeu a tabela não recebe execuções novas, mesmo com outro `run_id`. Nada é recriado nem reparado; o operador usa outro arquivo e preserva o danificado.
 - Registro `"evo-control/1"` (anterior) continua operável, sem checkpoint: não se preenche, não se converte, não se exige. Qualquer linha em `checkpoints` para ele é recusada. Outro valor é contrato desconhecido.
-- **`demo --database`** grava pelo mesmo caminho: `start` com a seed, os planos e o limite do comando, uma oportunidade por evento e, se `--stop-after` interromper a execução, o término programado descrito abaixo. A saída do comando e o arquivo de `--output` não mudam. A execução passa a ter registro de controle: aceita `control status` e `control export`, e recusa `Ledger.append` direto. O `demo` é um runner desta execução: usa o prazo de lock da §3 (30 s, não os 5 s do `Ledger`). Se for pausado, cancelado ou substituído por outro runner, termina com código 2, informa a causa e não exporta; os eventos confirmados permanecem. Interrompido no meio, deixa a execução em `running`, a recuperar conforme a §4. `resume` leva a execução até o fim do manifesto, porque `--stop-after` não é gravado. O `demo` não cede os 5 ms da §3 entre oportunidades, então a confirmação de um comando concorrente pode vir vários eventos depois; o maior tempo observado foi 0,82 s, sem promessa de prazo.
+- **`demo --database`** grava pelo mesmo caminho: `start` com a seed, os planos e o limite do comando, uma oportunidade por evento e, se `--stop-after` interromper a execução, o término programado descrito abaixo. A saída do comando e o arquivo de `--output` não mudam. A execução passa a ter registro de controle: aceita `control status` e `control export`, e recusa `Ledger.append` direto. O `demo` é um runner desta execução: grava com o prazo de lock da §3 (30 s). A conferência final verifica antes que o banco continua no caminho: se não continua, é falha de E/S (§12.2), e ela não cria outro no lugar (limite na §12.4). Depois lê o banco, primeiro pelo `Ledger`, cujo prazo é de 5 s; se ele se esgotar, o `demo` termina com código 2 e não exporta, mas a execução já está encerrada no banco. Se for pausado, cancelado ou substituído por outro runner, termina com código 2, informa a causa e não exporta; os eventos confirmados permanecem. Interrompido no meio, deixa a execução em `running`, a recuperar conforme a §4. `resume` leva a execução até o fim do manifesto, porque `--stop-after` não é gravado. O `demo` não cede os 5 ms da §3 entre oportunidades, então a confirmação de um comando concorrente pode vir vários eventos depois; o maior tempo observado foi 0,82 s, sem promessa de prazo.
 
   **Término programado.** É do runner, não do operador. Uma única transação `BEGIN IMMEDIATE` valida a execução (§5), exige `status = running`, o `epoch` deste runner e a posição em que ele parou, e grava `cancelled`. Se algo disso mudou, nada é gravado e o `demo` termina com código 2, a causa e sem export. Se o commit ocorreu primeiro, a execução é terminal e os comandos seguintes a encontram assim (§2).
 - `demo` sem `--database`, `run_scripted` e `replay` não gravam ledger, eventos nem checkpoint. O checkpoint é registro do ledger (MD-001 §05.1, M07; §06), e a rodada é recalculável do documento. `Ledger.create` e `Ledger.append` permanecem como biblioteca (`RUNNER.md`, D06), sem seed e sem checkpoint; nenhum comando grava por eles. Bancos P0 já existentes continuam legíveis.
@@ -127,7 +127,7 @@ Depois das demais verificações da §5, na mesma transação. Para registro com
 2. os `event_id` da execução são inteiros e exatamente os múltiplos da população menores ou iguais a `position`, senão `Checkpoints differ from the closed rounds`;
 3. em cada linha, `state_hash`, `canonical_state` e `environmental_rng_state` são texto, lido na codificação do arquivo (`PRAGMA encoding`: UTF-8, UTF-16le ou UTF-16be) e comparado em UTF-8, como a definição da tabela no item 1; bytes inválidos nessa codificação são divergência; `state_hash` é igual ao `state_hash` do evento `event_id` (já conferido pelo replay do prefixo); o SHA-256 dos bytes UTF-8 de `canonical_state` é esse mesmo valor; `environmental_rng_state` é byte a byte o texto recalculado da seed do manifesto. Senão `Checkpoint of event N differs from replay`.
 
-Para registro anterior: nenhuma linha da execução, senão `Checkpoints differ from the closed rounds`; se a tabela existir, a definição também é conferida. Falha é `ValueError`, sem escrita, inclusive para BLOB, tipo trocado e texto inválido na codificação do arquivo; prazo de lock e erro de disco continuam `TimeoutError` e `sqlite3.Error`, sem serem convertidos em corrupção. Como na §5, a execução não pode ser pausada, retomada, cancelada, avançada nem exportada. `ledger-check`, `replay` e `check-export` não leem `checkpoints`.
+Para registro anterior: nenhuma linha da execução, senão `Checkpoints differ from the closed rounds`; se a tabela existir, a definição também é conferida. Falha é `ValueError`, sem escrita, inclusive para BLOB, tipo trocado e texto inválido na codificação do arquivo; prazo de lock e erro de disco continuam `TimeoutError` e `sqlite3.Error`, sem serem convertidos em corrupção; na CLI deixam registro (§12). Como na §5, a execução não pode ser pausada, retomada, cancelada, avançada nem exportada. `ledger-check`, `replay` e `check-export` não leem `checkpoints`.
 
 Toda operação confere todas as linhas. O `Controller` pode guardar **só o texto esperado** do RNG, para uma única combinação de seed e atores ordenados por vez; outra combinação descarta a anterior. Nunca guarda dado lido do banco nem o resultado de uma conferência.
 
@@ -159,7 +159,7 @@ A conferência ocorre antes de gravar qualquer execução. Acima do limite: `Val
 
 Execuções gravadas por versões anteriores com `start` acima do que elas conseguiam executar, paradas em `running`, voltam a ser operáveis: `pause` e depois `resume` (§4). Não há migração.
 
-## 11. Relatório derivado — `evo-report/1` (revisões 8 e 9)
+## 11. Relatório derivado — `evo-report/1` (revisões 8 a 10)
 MD-001 §06 e §09. **Derivado, nunca fonte de verdade:** não é gravado no banco e não altera evento, hash, documento v1, envelope `evo-control-export/1`, saída de `status` nem esquema. Nomes do MD-001 §06 e sua equivalência: `docs/adr/ADR-007-relatorio-derivado.md`.
 
 ### 11.1 Comandos
@@ -167,7 +167,7 @@ MD-001 §06 e §09. **Derivado, nunca fonte de verdade:** não é gravado no ban
 
 - `check-report ARQUIVO [--expect-manifest HASH]`: lê só o arquivo; não abre nem cria banco. Exige UTF-8 sem chave repetida e as chaves exatas; verifica `export` pelas regras da §6.2; recalcula `run_id`, `events` e `metrics` a partir dele e compara em JSON canônico (`1`, `true` e `1.0` diferem). Sucesso: código 0 e o objeto da §6.2 com `format` `"evo-report/1"` e as `metrics` recalculadas. Falha: código 2, mensagem em stderr, sem traceback.
 
-**O que o sucesso prova:** o `export` passa pelo replay, e `run_id`, `events` e `metrics` são exatamente os que ele produz. **O que não prova:** `verified_with` é conferido só na **forma**, então outro ambiente bem escrito passa; hashes não autenticam e, sem um `--expect-manifest` guardado fora, um documento refeito por inteiro de forma coerente passa. O hash guardado fora cobre o manifesto (cenário, seed, limite e planos), não `verified_with`.
+**O que o sucesso prova:** o `export` passa pelo replay, e `run_id`, `events` e `metrics` são exatamente os que ele produz. **O que não prova:** `verified_with` é conferido só na **forma**, então outro ambiente bem escrito passa; hashes não autenticam e, sem um `--expect-manifest` guardado fora, um documento refeito por inteiro de forma coerente passa. O hash guardado fora cobre o manifesto (cenário, seed, limite e planos), não `verified_with` nem o ponto de parada: como na §6.2, um prefixo refeito como `cancelled` passa mesmo com o hash certo, com métricas diferentes das da execução original. Para provar o término, comparar também `stop_reason`, `events` e `final_hash` com o `status` final guardado fora do banco.
 
 ### 11.2 Conteúdo
 Chaves exatas: `format`, `run_id`, `export` (o envelope da §6.1, completo), `events`, `metrics`, `verified_with`.
@@ -193,4 +193,82 @@ Chaves exatas: `format`, `run_id`, `export` (o envelope da §6.1, completo), `ev
 
 **Integridade é zero por verificação:** a execução é validada (§5) e passa pelo replay antes de haver métrica, e um envelope com qualquer dessas falhas é recusado por `check-export` (§6.2) e, dentro de um relatório, por `check-report`.
 
-**`verified_with`**: `python` e `sqlite` (versões, só dígitos e pontos) e `runtime_dependencies` (lista; vazia neste produto). É o ambiente em que a execução foi **verificada ao gerar o relatório** e **não prova** o que a executou. Não há nome de máquina, caminho nem usuário.
+**`verified_with`**, com as chaves exatas `python` e `sqlite` (versões, só dígitos e pontos), `runtime_dependencies` (lista; vazia neste produto; forma abaixo) e `rules_hash`. É o ambiente em que a execução foi **verificada ao gerar o relatório** e **não prova** o que a executou. Não há nome de máquina, caminho nem usuário.
+
+**Cada item de `runtime_dependencies`** é texto ASCII, sem espaço nem quebra de linha, com um nome de pacote e, opcionalmente, especificadores de versão separados por vírgula (`numpy`, `numpy>=1.26,<3`). `check-report` recusa qualquer outra forma:
+- **nome** (PEP 508): letras, dígitos, `.`, `_` e `-`, começando e terminando em letra ou dígito;
+- **especificador:** um operador (`==`, `!=`, `<=`, `>=`, `<`, `>` ou `~=`) seguido de uma versão;
+- **versão** (parte da PEP 440): números separados por ponto e, depois, nesta ordem e todos opcionais, `aN`, `bN` ou `rcN`; `.postN`; `.devN`. Com `==` e `!=` vale também números seguidos de `.*`. Com `~=` são ao menos dois números.
+
+Assim não cabem `@`, URL, barra, extras (`[...]`) nem marcador (`;`). Também ficam fora, embora a PEP 440 os aceite, `===`, época (`1!2`) e versão local (`1+x`). A conferência é só da forma: não prova que o pacote existe ou foi usado. Um especificador como `>=1.26` é uma faixa, não a versão instalada: a primeira dependência de execução exigirá registrar a versão efetiva (MD-001 §06). Hoje a lista é vazia.
+
+**`rules_hash`** é o SHA-256, em 64 hexadecimais minúsculos, do texto de `src/evo/domain.py` em UTF-8 com quebras de linha LF; assim um checkout com CRLF dá o mesmo valor. É calculado ao gerar o relatório, nunca escrito no código. Identifica as regras com que o replay **verificou** a execução; **não prova** as que a executaram. Cobre só esse arquivo: ordem dos turnos, término e métricas ficam em outros módulos. `check-report` confere a forma, sem comparar com as regras de quem confere.
+
+Um `evo-report/1` gerado antes da revisão 10 não tem `rules_hash` e é recusado por `check-report`. Nenhum deles vale como evidência homologada; `report` gera outro a partir do banco. O identificador continua `evo-report/1` porque nenhuma versão dele foi homologada nem publicada como formato estável. Depois da homologação do G01, mudar as chaves exige identificador novo (§6).
+
+## 12. Registro de falha de E/S (revisão 10)
+MD-001 §10. Uma falha de E/S deixa um registro que sobrevive ao processo. **É diagnóstico, nunca fonte de verdade:** nenhuma operação o lê, e apagá-lo não muda execução alguma. Não é evento do ledger: o armazenamento que falhou pode não aceitar escrita, e a INV-07 proíbe gravação parcial.
+
+### 12.1 Arquivo e linha
+O arquivo é `<BANCO>.incidents.jsonl`: o caminho do banco como o comando o recebe, já normalizado (`./lab.db` chega como `lab.db`), com esse sufixo (`lab.db` → `lab.db.incidents.jsonl`). A falha acrescenta a ele uma linha JSON em ASCII, com escapes, e, depois, escreve a mesma linha em stderr. A mensagem `EVO: ...` continua, em linha própria, e o código é 2. Campos exatos:
+
+| Campo | Valor |
+| --- | --- |
+| `event` | `"io_failure"` |
+| `run_id` | o informado ao comando; a execução pode não existir |
+| `command` | `start`, `resume`, `pause`, `cancel`, `status`, `export`, `report` ou `demo` |
+| `error` | nome da classe da exceção |
+| `code` | o primeiro que existir: nome do código SQLite da exceção; o da exceção que a causou; nome do `errno`; `null` |
+| `recorded` | `true` se a linha foi gravada no arquivo; `false` se não foi, e então ela só existe em stderr |
+
+- `code` pode ser o código estendido (`SQLITE_IOERR_WRITE`). A classificação da §12.2 usa o primário (`SQLITE_IOERR`).
+- Prazo de lock esgotado tem `code` `SQLITE_BUSY`, chegue como `OperationalError` ou como `TimeoutError`.
+- Não há caminho, usuário, máquina, horário nem texto da exceção. O `run_id` é escolhido pelo operador e sai sem alteração, só com os escapes do JSON, inclusive quando não é UTF-8 (o byte `0xFF` sai como `\udcff`).
+- As linhas anteriores não mudam. Se a última estiver cortada, sem quebra de linha, a nova começa em outra linha. Quem lê o arquivo ignora linha vazia e linha que não é JSON.
+
+**A linha não afirma se a última transação foi confirmada.** Isso se vê em `control status`. A execução fica como o último commit a deixou; se estiver em `running`, a recuperação é a da §4.
+
+### 12.2 O que é falha de E/S
+| Situação | Tratamento |
+| --- | --- |
+| Código primário `IOERR`, `FULL`, `READONLY` (inclusive `SQLITE_READONLY_DBMOVED`: banco movido ou apagado durante o comando), `BUSY`, `LOCKED`, `PERM` ou `CORRUPT` (no Linux, o SQLite devolve `CORRUPT` também quando o sistema não consegue ler o arquivo) | falha de E/S |
+| Banco ausente do caminho na conferência final do `demo` (§9.3) | falha de E/S |
+| Prazo de lock esgotado (§3), inclusive o de 5 s da conferência final do `demo` (§9.3) | falha de E/S |
+| `CANTOPEN` | falha de E/S, salvo se, no momento da falha, o próprio caminho do banco for uma pasta (`start` e `demo`) ou não for arquivo regular (demais comandos): aí é recusa. Só `ENOENT` e `ENOTDIR` provam que o caminho não existe: qualquer outro erro ao consultá-lo (`EACCES`, `EIO` e semelhantes) é falha de E/S, salvo o laço, abaixo |
+| Erro ao gravar o arquivo de saída, inclusive pasta de saída ausente (`ENOENT`), ou ao escrever em stdout, inclusive com o leitor fechado | falha de E/S |
+| Código primário `NOTADB`, `CONSTRAINT` ou `ERROR` | recusa: inconsistência continua visível no próprio banco, e toda operação a recusa (§5) |
+| Entrada inválida ou ilegível, inclusive arquivo de cenário ou de planos ausente; recusa de regra; saída já existente (`EEXIST`); interrupção do operador nos comandos `control` | recusa |
+| Laço de atalhos em qualquer parte do caminho do banco, em todos os comandos, inclusive `start` e `demo`, em que o SQLite devolve `CANTOPEN` | recusa, sem traceback |
+| Qualquer outro código primário do SQLite | falha de E/S |
+| Exceção sem código que não é `OSError` | defeito de programa: código 2, sem registro e sem traceback |
+
+A consulta do caminho decide pelo `errno`, e o erro dela nunca escapa como exceção. Ela só decide `CANTOPEN`, o laço e o banco ausente na conferência do `demo`. Recusa tem código 2 e a mensagem de sempre, e **não cria nem altera o arquivo de incidentes**. `start` e `demo --database` recusados podem criar o banco (§5).
+
+**Nome reservado.** É recusado caminho de banco ou de saída cujo nome, como dado ou depois de resolvido, termine em `.incidents.jsonl`, sem diferenciar maiúsculas, exista o arquivo ou não. A recusa vem antes de abrir o banco e nada é criado. Um banco que já tenha esse nome precisa ser renomeado para ser operado.
+
+### 12.3 Em que comandos vale
+| Regra | `start` | `resume`, `pause`, `cancel`, `status` | `export`, `report` | `demo --database` |
+| --- | --- | --- | --- | --- |
+| Registra falha do banco e do stdout | sim | sim | sim | sim |
+| Registra falha do arquivo de saída | não há | não há | sim | com `--output` |
+| Recusa nome reservado | no banco | no banco | no banco e na saída | no banco e na saída |
+| Pode criar o banco | sim | não | não | sim |
+| `CANTOPEN` é recusa se o caminho | é ele próprio uma pasta, ou tem laço | não é arquivo regular, ou tem laço | não é arquivo regular, ou tem laço | é ele próprio uma pasta, ou tem laço |
+
+`demo` sem `--database`, `replay`, `check-export` e `check-report` não usam banco e não registram, nem quando a saída falha. O nome reservado vale também para o `--output` do `demo` sem `--database`. `ledger-check` abre um banco, mas não é comando `control` nem runner: também não registra. A biblioteca (`Controller`, `Ledger`) continua levantando as mesmas exceções; o registro é dos comandos.
+
+### 12.4 Limites declarados
+| Limite | Vale em |
+| --- | --- |
+| Se o arquivo de incidentes também falhar (pasta do banco ausente, pasta no lugar dele, disco ainda cheio depois do rollback), sai `"recorded": false` em stderr e o arquivo fica sem a linha inteira: ausente, vazio ou com ela cortada. O código continua 2 | todos os da §12.3 |
+| Se o próprio stderr falhar, o código continua 2, mas a mensagem e a linha podem se perder. Essa falha não gera registro próprio; o de uma falha de E/S já foi gravado antes. Se o arquivo de incidentes também falhar, não resta registro | todos os da §12.3 |
+| stdout ausente desde o início (`>&-` no shell) não dá erro de escrita: o resultado não é impresso, o comando segue, o código é o do trabalho feito e não há registro por isso | toda a CLI |
+| stderr ausente desde o início (`2>&-`): a mensagem `EVO: ...` e a linha do registro não são impressas, **nem em stdout**; código e arquivo de incidentes não mudam. Em argumento inválido, o `argparse` escreve o texto de uso em stdout | toda a CLI |
+| Ctrl-C não vira recusa: o comando termina pela interrupção, com traceback e sem registro (130 no shell, em Linux). O que foi confirmado permanece (§9.3) | `demo` |
+| Outro nome para o arquivo de incidentes, como um hardlink, não é reconhecido pela regra do nome reservado | todos os da §12.3 |
+| Banco que some entre a consulta do caminho e a abertura: pode surgir um banco vazio no lugar, e o resultado é recusa sem registro | conferência final do `demo`; comandos `control`, exceto `start` |
+| Banco com conteúdo corrompido também deixa registro, com `code` `SQLITE_CORRUPT`: o registro não distingue conteúdo inválido de leitura impossível | todos os da §12.3 |
+| Processo morto, queda de energia e mídia não deixam registro: ele depende de o comando receber o erro | todos os da §12.3 |
+| Duas falhas simultâneas no mesmo banco deixam duas linhas inteiras, talvez com uma vazia entre elas, em sistema de arquivos local no Linux. Em Windows e em rede não há garantia declarada | todos os da §12.3 |
+| Falha depois do trabalho feito também dá código 2: em `start`, `resume`, `pause`, `cancel` e `demo` a mudança pode estar confirmada; em `export`, `report` e `demo --output` o arquivo pode estar completo | os citados |
+| Saída cortada fica no lugar, e repetir o comando é recusado (`EEXIST`) até o operador removê-la. Ela não passa no verificador do seu formato: `check-export` (envelope), `check-report` (relatório) ou `replay` (v1 e `demo`). Se faltar só a quebra de linha final, o conteúdo está completo e passa | `export`, `report`, `demo --output` |
