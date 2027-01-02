@@ -213,6 +213,10 @@ def prepare(work: Path) -> dict:
     """Copy the committed tree on the first segment; verify it on the next ones."""
     if git("status", "--porcelain", "--untracked-files=no", "--", *MEASURED).strip():
         raise SystemExit("commit the code first: the result is attributed to HEAD")
+    # assume-unchanged and skip-worktree hide an edit from git status.
+    flagged = git("ls-files", "-z", "-v", "--", *MEASURED).split("\0")
+    if any(entry and not entry.startswith("H ") for entry in flagged):
+        raise SystemExit("unmark the files first: the index hides edits from git status")
     tracked = [n for n in git("ls-files", "-z").split("\0") if n and not n.startswith("evidence/")]
     relevant = [n for n in tracked if n.startswith(MEASURED)]
     marker = work.parent / f"{work.name}.{MARKER}"

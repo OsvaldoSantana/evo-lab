@@ -157,3 +157,20 @@ def test_clean_tree_sees_what_git_status_hides(tmp_path: Path, mark: str) -> Non
     result = gate.clean_tree(repo, root=repo)
     assert not result["passed"], result
     assert any(line.endswith("README.md") for line in result["dirty"]), result
+
+
+@pytest.mark.parametrize("mark", ["--assume-unchanged", "--skip-worktree"])
+def test_meter_refuses_what_git_status_hides(tmp_path: Path, mark: str) -> None:
+    repo = clone(tmp_path, "marked")
+    meter = load("measure_mutation", repo)
+    assert meter.prepare(tmp_path / "clean")["commit"] == git(repo, "rev-parse", "HEAD")
+    git(repo, "update-index", mark, "src/evo/domain.py")
+    with (repo / "src/evo/domain.py").open("a", encoding="utf-8") as stream:
+        stream.write("# altered\n")
+    refusal = None
+    try:
+        meter.prepare(tmp_path / "marked-work")
+    except SystemExit as stopped:
+        refusal = str(stopped)
+    assert refusal is not None and "unmark" in refusal, refusal
+    assert not (tmp_path / "marked-work").exists()
